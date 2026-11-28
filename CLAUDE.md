@@ -144,7 +144,7 @@ App estilo Duolingo, português → **espanhol, inglês e indonésio** (bandeira
 `public/ltzin-ia.js`: balão redondo com a foto do Ltzin no canto inferior direito; abre um chat de "IA". Toda pergunta mostra "pensando..." (frase aleatória) por 1,2 a 4,5s e a resposta é SEMPRE "Depende...". Incluído (`<script src="/ltzin-ia.js?v=1" defer>`) na home, Jogos (lista), Sugestões, Fitness, SimasTV e ConverSimas. Ficou fora do SimasTelas, SimasTok e dos jogos pra não tampar os botões. Mudou o arquivo? aumenta o `?v=`.
 
 ## Tema de Natal (dez/2026)
-`public/natal.js` (neve caindo + pisca-pisca embaixo da linha arco-íris do menu; na home, no topo) incluído em todas as páginas menos o GTA 7. Fotos da galera com gorro em `public/galera/natal/` (geradas em Python: gorro posicionado pelo topo do cabelo); a home aponta pra elas no `GALERA`. Arco-íris da home tem bolas de natal no lugar de metade das estrelinhas. **Depois do Natal:** voltar `foto` pra `/galera/<nome>.jpg`, tirar o `<script src="/natal.js...>` e as bolas (bloco `i % 2 === 0` nas `estrelas`).
+`public/natal.js` (neve caindo ATRÁS do conteúdo, z-index -1 + pisca-pisca embaixo da linha arco-íris do menu; na home, no topo) incluído em todas as páginas menos o GTA 7. Fotos da galera com gorro em `public/galera/natal/` (geradas em Python: gorro posicionado pelo topo do cabelo); a home aponta pra elas no `GALERA`. Arco-íris da home tem bolas de natal no lugar de metade das estrelinhas. **Depois do Natal:** voltar `foto` pra `/galera/<nome>.jpg`, tirar o `<script src="/natal.js...>` e as bolas (bloco `i % 2 === 0` nas `estrelas`).
 Fitness agora usa o visual escuro do site (bloco `<style id="tema-simas">` no `<head>`, sobrescreve as cores e esconde o fundo de fotos `.bgart`).
 
 ## Visual

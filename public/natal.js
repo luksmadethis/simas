@@ -13,7 +13,7 @@
 @keyframes natalPisca{0%,100%{opacity:1;filter:drop-shadow(0 0 4px currentColor)}50%{opacity:.35;filter:none}}
 .sbar .natal-luzes{top:100%;margin-top:1px}
 body>.natal-luzes.topo{position:absolute;top:0;z-index:50}
-#natal-neve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99980}
+#natal-neve{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 .natal-gorro{position:relative}
 @media (prefers-reduced-motion:reduce){.natal-luzes .lamp{animation:none}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
