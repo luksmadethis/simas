@@ -319,6 +319,15 @@ header.panel{margin-bottom:20px}
 @media (prefers-reduced-motion:reduce){:root{animation:none}}
 </style>
 
+<style id="tema-simas">/* visual igual o resto do site (escuro) */
+:root,:root[data-theme],:root[data-theme="light"],:root[data-theme="dark"]{
+--bg:#0d0c12!important;--surface:#17151f!important;--sunk:#1e1b28!important;--line:#2a2733!important;
+--fg:#f3f1f7!important;--muted:#9a95a8!important;--accent:#ff6ec7!important;--accent-fg:#1a0b22!important;--accent-soft:#3a1f33!important;
+--ok:#3fc27a!important;--ok-soft:#143326!important;--lock:#5b6673!important;--gold:#e0b341!important;--danger:#ef6a55!important;--btnbg:#1e1b28!important;color-scheme:dark}
+body{background:radial-gradient(1200px 600px at 50% -200px,#2a1430 0%,transparent 70%),#0d0c12!important}
+.panel{border-radius:18px!important}
+.bgart{display:none!important}
+</style>
 </head>
 <body>
 <div style="height:6px;background:var(--rainbow);position:relative;z-index:71"></div>
@@ -1641,5 +1650,6 @@ header.panel{margin-bottom:20px}
 })();
 </script>
 <script src="/ltzin-ia.js?v=1" defer></script>
+<script src="/natal.js?v=1" defer></script>
 </body>
 </html>
