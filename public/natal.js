@@ -54,6 +54,9 @@ body>.natal-luzes.topo{position:absolute;top:0;z-index:50}
           if (p.y > H + 5) { p.y = -5; p.x = Math.random() * W; }
           g.globalAlpha = p.a; g.fillStyle = '#fff'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill();
         }
+        // sem neve em cima de vídeo/transmissão (SimasTelas, SimasTok, TV...)
+        g.globalAlpha = 1;
+        for (const v of document.querySelectorAll('video,iframe,canvas:not(#natal-neve)')) { const r = v.getBoundingClientRect(); if (r.width > 40 && r.height > 40 && r.bottom > 0 && r.top < H) g.clearRect(r.left - 2, r.top - 2, r.width + 4, r.height + 4); }
       }
       requestAnimationFrame(loop);
     }
