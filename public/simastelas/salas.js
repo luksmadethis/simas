@@ -44,6 +44,8 @@
 #chatBox.solta{outline:3px dashed ${S.cor};outline-offset:-8px}`;
   const st = document.createElement('style'); st.textContent = css + (S.tema137 ? `
 /* tema da 137 Records: verde/água neon da logo */
+.sbar,.sb-gaveta,.natal-luzes,#natal-neve{display:none!important}
+#chatBox{top:0!important}
 :root{--rainbow:linear-gradient(90deg,#b8ffd0,#5cf2b0,#2fd6c4,#5cf2b0,#b8ffd0)!important}
 body{background:radial-gradient(900px 400px at 15% -100px,rgba(92,242,176,.12),transparent 70%),#0a100e!important}
 .side,.side-head{background-color:#0c1412!important;border-color:#16302a!important}
