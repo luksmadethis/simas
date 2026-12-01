@@ -18,7 +18,9 @@ h1 span{background:linear-gradient(90deg,#e40303,#ff8c00,#ffed00,#00a83a,#2a6bff
 .sub{color:#9a95a8;margin:8px 0 26px}
 .salas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 .sala{background:#17151f;border:1px solid #2a2733;border-radius:20px;padding:22px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px}
-.sala::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c)}
+.sala::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--g,var(--c))}
+.ic{overflow:hidden}.ic img{width:100%;height:100%;object-fit:cover}
+.lgS{font:900 15px system-ui;letter-spacing:-.5px}.lgS i{font-style:normal}
 .topo{display:flex;align-items:center;gap:12px}
 .ic{font-size:34px;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:#1e1b28;border:1px solid #2a2733}
 .topo h2{font:900 22px system-ui}
@@ -35,7 +37,7 @@ h1 span{background:linear-gradient(90deg,#e40303,#ff8c00,#ffed00,#00a83a,#2a6bff
 .ping{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
 .ping.g{color:#3fc27a}.ping.o{color:#f1c40f}.ping.r{color:#ef6a55}
 .vazia{color:#6c6878;font-size:13px;padding:10px 2px}
-.entrar{display:block;text-align:center;text-decoration:none;color:#111;background:var(--c);font:900 16px system-ui;border-radius:14px;padding:14px}
+.entrar{display:block;text-align:center;text-decoration:none;color:#111;background:var(--g,var(--c));font:900 16px system-ui;border-radius:14px;padding:14px}
 .entrar:hover{filter:brightness(1.1)}
 .obs{color:#6c6878;font-size:12px;margin-top:26px;line-height:1.6}
 </style>
@@ -132,8 +134,8 @@ h1 span{background:linear-gradient(90deg,#e40303,#ff8c00,#ffed00,#00a83a,#2a6bff
 </main>
 <script>
 const SALAS = [
-  { id: 'simasturbo', nome: 'SimasTurbo', ic: '🏎️', cor: '#ff6ec7', desc: 'a sala oficial da galera do Simas' },
-  { id: '137records', nome: '137 Records', ic: '🎛️', cor: '#00e5ff', desc: 'a sala da 137 Records' }
+  { id: 'simasturbo', nome: 'SimasTurbo', ic: '<span class="lgS"><i style="color:#e40303">S</i><i style="color:#ff8c00">i</i><i style="color:#ffed00">m</i><i style="color:#00c13a">a</i><i style="color:#2a6bff">s</i></span>', cor: '#ff6ec7', grad: 'linear-gradient(90deg,#e40303,#ff8c00,#ffed00,#00a83a,#2a6bff,#9b2bc2)', desc: 'a sala oficial da galera do Simas' },
+  { id: '137records', nome: '137 Records', ic: '<img src="/simastelas/logo-137.jpg" alt="137">', cor: '#5cf2b0', grad: 'linear-gradient(90deg,#b8ffd0,#5cf2b0,#2fd6c4)', bg: 'radial-gradient(500px 220px at 20% 0%,rgba(92,242,176,.14),transparent 70%),#0b1210', desc: 'a sala da 137 Records' }
 ];
 const COLORS = ['#e40303','#ff8c00','#c99a00','#00a83a','#2a6bff','#9b2bc2','#e0457b','#1aa3a3'];
 const colorOf = s => { let h = 0; for (const ch of s) h = (h*31 + ch.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
@@ -146,8 +148,8 @@ function render() {
     const ps = pres.filter(p => p.sala === S.id && p.t && agora - p.t.toMillis() < 50000).sort((a, b) => (b.dono - a.dono) || (b.live - a.live) || a.nome.localeCompare(b.nome));
     const vivos = ps.filter(p => p.live).length, pings = ps.map(p => p.ping ?? p.net).filter(v => typeof v === 'number').sort((a, b) => a - b);
     const med = pings.length ? pings[Math.floor(pings.length / 2)] : null;
-    return `<div class="sala" style="--c:${S.cor}">
-      <div class="topo"><div class="ic">${S.ic}</div><div><h2>${esc(S.nome)}</h2><small>${esc(S.desc)}</small></div></div>
+    return `<div class="sala" style="--c:${S.cor};--g:${S.grad};${S.bg ? 'background:' + S.bg + ';border-color:' + S.cor + '44' : ''}">
+      <div class="topo"><div class="ic">${S.ic}</div><div><h2>${esc(S.nome)}</h2></div></div>
       <div class="status"><span class="chip">👥 ${ps.length} ${ps.length === 1 ? 'pessoa' : 'pessoas'}</span>${vivos ? `<span class="chip ao">🔴 ${vivos} ao vivo</span>` : ''}${med != null ? `<span class="chip">📶 ping médio <span class="ping ${cls(med)}">${med}ms</span></span>` : ''}</div>
       <div class="gente">${ps.length ? ps.map(p => { const v = p.ping ?? p.net; return `<div class="p"><span class="av" style="background:${colorOf(p.nome)}">${esc((p.nome || '?')[0].toUpperCase())}</span><b>${p.dono ? '👑 ' : ''}${esc(p.nome)}${p.cel ? ' 📱' : ''}</b>${p.live ? '<span class="tag live">AO VIVO</span>' : ''}<span class="ping ${cls(v)}">${v != null ? v + 'ms' : '—'}</span></div>`; }).join('') : '<div class="vazia">ninguém aqui agora 🦗</div>'}</div>
       <a class="entrar" href="/simastelas/?sala=${S.id}">entrar na ${esc(S.nome)} →</a>

@@ -3,7 +3,7 @@
 // - chat da sala (telasChat) que zera todo dia (só mostra o dia de hoje; workflow apaga os antigos de madrugada)
 // - arquivos: sobem pro Litterbox (até 1 GB, somem sozinhos em 24h); reserva: Cloudinary
 (function () {
-  const SALAS = { simasturbo: { nome: 'SimasTurbo', ic: '🏎️', cor: '#ff6ec7' }, '137records': { nome: '137 Records', ic: '🎛️', cor: '#00e5ff' } };
+  const SALAS = { simasturbo: { nome: 'SimasTurbo', ic: '🌈', cor: '#ff6ec7' }, '137records': { nome: '137 Records', ic: '<img src="/simastelas/logo-137.jpg" alt="" style="width:18px;height:18px;border-radius:5px;vertical-align:-4px">', cor: '#5cf2b0', tema137: true } };
   const S = SALAS[ROOM] || { nome: ROOM, ic: '📺', cor: '#ffd23f' };
   const cfg = { apiKey: "AIzaSyA0G_qSK5eEVzGnLskGS8leXCwC7XNzK0A", authDomain: "simasfitness2.firebaseapp.com", projectId: "simasfitness2", storageBucket: "simasfitness2.firebasestorage.app", messagingSenderId: "1068623437415", appId: "1:1068623437415:web:63ccdb065e991452563ec2" };
   if (typeof firebase === 'undefined') return;
@@ -42,7 +42,16 @@
 #chatUp{padding:0 12px 8px;font-size:12px;color:#9a95a8;display:none}
 #chatUp.on{display:block}#chatUp .bar{height:5px;background:#2a2733;border-radius:4px;margin-top:4px;overflow:hidden}#chatUp .bar i{display:block;height:100%;width:0;background:${S.cor}}
 #chatBox.solta{outline:3px dashed ${S.cor};outline-offset:-8px}`;
-  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  const st = document.createElement('style'); st.textContent = css + (S.tema137 ? `
+/* tema da 137 Records: verde/água neon da logo */
+:root{--rainbow:linear-gradient(90deg,#b8ffd0,#5cf2b0,#2fd6c4,#5cf2b0,#b8ffd0)!important}
+body{background:radial-gradient(900px 400px at 15% -100px,rgba(92,242,176,.12),transparent 70%),#0a100e!important}
+.side,.side-head{background-color:#0c1412!important;border-color:#16302a!important}
+.logo137{display:flex;align-items:center;gap:10px;font:900 22px system-ui;background:linear-gradient(180deg,#d4ffe4,#5cf2b0 55%,#2fd6c4);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 8px rgba(92,242,176,.45))}
+.logo137 img{width:38px;height:38px;border-radius:10px;box-shadow:0 0 14px rgba(92,242,176,.5)}
+button.primary,.btn-primary{background:linear-gradient(90deg,#5cf2b0,#2fd6c4)!important;color:#062019!important}
+` : ''); document.head.appendChild(st);
+  if (S.tema137) { const lg = document.querySelector('.side-head .logo'); if (lg) lg.outerHTML = '<div class="logo137" title="137 Records"><img src="/simastelas/logo-137.jpg" alt="137">137 Records</div>'; const fav = document.querySelector('link[rel~="icon"]'); if (fav) fav.href = '/simastelas/logo-137.jpg'; }
 
   // nome da sala + volta pro lobby
   const head = document.querySelector('.side-head');
