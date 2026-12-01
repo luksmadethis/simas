@@ -17,7 +17,9 @@
   const css = `
 #salaTag{display:inline-flex;align-items:center;gap:6px;margin:6px 0 0;font:800 12px system-ui;color:#fff;text-decoration:none;background:#1e1b28;border:1px solid #2a2733;border-radius:999px;padding:4px 10px}
 #salaTag:hover{border-color:${S.cor}}
-#chatBtn{position:fixed;left:16px;bottom:16px;z-index:900;background:#17151f;border:2px solid ${S.cor};color:#fff;border-radius:999px;padding:10px 16px;font:800 14px system-ui;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#chatBtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;background:#1e1b28;border:1px solid ${S.cor};color:#fff;border-radius:12px;padding:10px 14px;font:800 14px system-ui;cursor:pointer}
+#chatBtn:hover,#chatBtn.on{background:${S.cor};color:#111}
+#chatBtn.flut{position:fixed;left:16px;bottom:16px;width:auto;z-index:900}
 #chatBtn .n{display:none;margin-left:6px;background:#e40303;border-radius:999px;padding:0 7px;font-size:12px}
 #chatBtn.tem .n{display:inline-block}
 #chatBox{position:fixed;right:0;top:58px;bottom:0;width:min(380px,100vw);z-index:950;background:#15131d;border-left:1px solid #2a2733;display:none;flex-direction:column;font-family:system-ui,sans-serif;color:#eee;box-shadow:-10px 0 30px rgba(0,0,0,.5)}
@@ -74,7 +76,7 @@ button.primary,.btn-primary{background:linear-gradient(90deg,#5cf2b0,#2fd6c4)!im
   if (head) { const a = document.createElement('a'); a.id = 'salaTag'; a.href = '/simastelas/salas/'; a.innerHTML = `${S.ic} ${esc(S.nome)} <span style="color:#9a95a8;font-weight:600">· ${S.tema137 ? 'trocar de sala, tchê' : 'trocar sala'}</span>`; head.appendChild(a); }
   document.title = S.nome + ' · SimasTelas';
 
-  const btn = document.createElement('button'); btn.id = 'chatBtn'; btn.innerHTML = '💬 chat<span class="n">0</span>';
+  const btn = document.createElement('button'); btn.id = 'chatBtn'; btn.innerHTML = '💬 chat da sala<span class="n">0</span>';
   const box = document.createElement('div'); box.id = 'chatBox';
   const G = !!S.tema137;   // 137 = guris do sul: tudo em gauchês
   const T = { vazio: G ? 'bah, ninguém falou nada hoje, tchê 🧉' : 'ninguém falou nada hoje ainda 🦗', ph: G ? 'manda a letra, guri...' : 'manda a braba...', sub: G ? 'zera todo dia, tchê · arquivo até 1 GB, some em 24h' : 'zera todo dia (meia-noite) · arquivo até 1 GB, some em 24h', con: G ? 'peraí, guri, o chat tá conectando…' : 'chat ainda conectando…', nao: G ? 'bah, não foi, tenta de novo tchê' : 'não enviou, tenta de novo', sub2: G ? 'subindo' : 'subindo', falha: G ? 'deu ruim, tchê, não subiu ' : 'não deu pra subir ', gb: G ? 'bah, guri, máximo 1 GB por arquivo' : 'máximo 1 GB por arquivo' };
@@ -82,10 +84,11 @@ button.primary,.btn-primary{background:linear-gradient(90deg,#5cf2b0,#2fd6c4)!im
 <div id="chatMsgs"><div id="chatVazio">${T.vazio}</div></div>
 <div id="chatUp"><span></span><div class="bar"><i></i></div></div>
 <form id="chatForm"><label title="mandar arquivo">📎<input type="file" hidden multiple></label><textarea rows="1" maxlength="2000" placeholder="${T.ph}"></textarea><button type="submit" title="enviar">➤</button></form>`;
-  document.body.appendChild(btn); document.body.appendChild(box);
+  if (head) head.appendChild(btn); else { btn.classList.add('flut'); document.body.appendChild(btn); }
+  document.body.appendChild(box);
   const msgsEl = box.querySelector('#chatMsgs'), ta = box.querySelector('textarea'), fileIn = box.querySelector('input[type=file]');
   let aberto = false, naoLidas = 0, uid = null;
-  const abrir = v => { aberto = v; box.classList.toggle('aberto', v); if (v) { naoLidas = 0; badge(); msgsEl.scrollTop = msgsEl.scrollHeight; setTimeout(() => ta.focus(), 30); } };
+  const abrir = v => { aberto = v; box.classList.toggle('aberto', v); btn.classList.toggle('on', v); if (v) { naoLidas = 0; badge(); msgsEl.scrollTop = msgsEl.scrollHeight; setTimeout(() => ta.focus(), 30); } };
   const badge = () => { btn.classList.toggle('tem', naoLidas > 0); btn.querySelector('.n').textContent = naoLidas > 99 ? '99+' : naoLidas; };
   btn.onclick = () => abrir(!aberto);
   box.querySelector('header button').onclick = () => abrir(false);
