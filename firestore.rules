@@ -227,5 +227,25 @@ service cloud.firestore {
       allow update: if signedIn() && alunoOk(chave) && request.resource.data.xp >= resource.data.xp;
       allow delete: if aprovador();
     }
+    // ===== SimasTelas: salas exclusivas =====
+    // presença (lobby mostra quem tá em cada sala) e chat que zera todo dia (workflow apaga os dias velhos)
+    match /telasOn/{cid} {
+      allow read: if true;
+      allow create, update: if signedIn() && cid.size() <= 40
+        && request.resource.data.keys().hasOnly(["sala", "nome", "ping", "net", "live", "dono", "cel", "t"])
+        && request.resource.data.sala is string && request.resource.data.sala.size() <= 20
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 30;
+      allow delete: if signedIn();
+    }
+    match /telasChat/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["sala", "dia", "nome", "cid", "txt", "arq", "t"])
+        && request.resource.data.sala is string && request.resource.data.sala.size() <= 20
+        && request.resource.data.dia is string && request.resource.data.dia.size() == 10
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 30
+        && request.resource.data.txt is string && request.resource.data.txt.size() <= 2000
+        && request.resource.data.t == request.time;
+    }
   }
 }

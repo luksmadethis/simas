@@ -1,0 +1,31 @@
+name: limpar chat do SimasTelas (todo dia)
+on:
+  schedule:
+    - cron: '10 3 * * *'   # 00:10 em Brasília
+  workflow_dispatch:
+jobs:
+  limpa:
+    runs-on: ubuntu-latest
+    steps:
+      - run: npm i firebase-admin@12 --no-save --silent
+      - env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          node -e '
+          const a = require("firebase-admin");
+          a.initializeApp({ credential: a.credential.cert(JSON.parse(process.env.SA)) });
+          const db = a.firestore();
+          const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+          (async () => {
+            let n = 0;
+            for (const col of ["telasChat"]) {
+              const s = await db.collection(col).where("dia", "<", hoje).get();
+              for (let i = 0; i < s.docs.length; i += 400) { const b = db.batch(); s.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
+              n += s.size;
+            }
+            const velho = a.firestore.Timestamp.fromMillis(Date.now() - 3600e3);
+            const on = await db.collection("telasOn").where("t", "<", velho).get();
+            const b = db.batch(); on.docs.forEach(d => b.delete(d.ref)); if (on.size) await b.commit();
+            console.log("apagadas", n, "mensagens e", on.size, "presenças velhas");
+          })().catch(e => { console.error(e.message); process.exit(1); });
+          '

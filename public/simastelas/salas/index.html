@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salas · SimasTelas</title>
+<meta property="og:title" content="SimasTelas · escolhe a sala">
+<meta property="og:image" content="https://ofisimas.web.app/simastelas/og.png">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#0d0c12;color:#f3f1f7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+main{max-width:1000px;margin:0 auto;padding:34px 18px 60px}
+h1{font:900 clamp(26px,5vw,40px)/1.1 system-ui}
+h1 span{background:linear-gradient(90deg,#e40303,#ff8c00,#ffed00,#00a83a,#2a6bff,#9b2bc2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#9a95a8;margin:8px 0 26px}
+.salas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.sala{background:#17151f;border:1px solid #2a2733;border-radius:20px;padding:22px;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px}
+.sala::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c)}
+.topo{display:flex;align-items:center;gap:12px}
+.ic{font-size:34px;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;background:#1e1b28;border:1px solid #2a2733}
+.topo h2{font:900 22px system-ui}
+.topo small{color:#9a95a8;font-size:13px;display:block;margin-top:2px}
+.status{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:#1e1b28;border:1px solid #2a2733;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700}
+.chip.ao{border-color:#e40303;color:#ff6b6b}
+.gente{display:flex;flex-direction:column;gap:6px;min-height:60px}
+.p{display:flex;align-items:center;gap:10px;background:#0d0c12;border:1px solid #221f2b;border-radius:12px;padding:8px 10px;font-size:14px}
+.p .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;flex:none}
+.p b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p .tag{font-size:11px;font-weight:800;border-radius:6px;padding:2px 6px}
+.tag.live{background:#e40303;color:#fff}
+.ping{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.ping.g{color:#3fc27a}.ping.o{color:#f1c40f}.ping.r{color:#ef6a55}
+.vazia{color:#6c6878;font-size:13px;padding:10px 2px}
+.entrar{display:block;text-align:center;text-decoration:none;color:#111;background:var(--c);font:900 16px system-ui;border-radius:14px;padding:14px}
+.entrar:hover{filter:brightness(1.1)}
+.obs{color:#6c6878;font-size:12px;margin-top:26px;line-height:1.6}
+</style>
+</head>
+<body>
+<!--SNAV: menu padrão de todas as páginas. NÃO editar aqui na página: edita scripts/nav.html e roda python3 scripts/aplicar-nav.py -->
+<style>
+@view-transition{navigation:auto}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+.sbar{position:sticky;top:0;z-index:70;flex:none;height:58px;display:flex;align-items:center;gap:10px;padding:0 14px;background:rgba(13,12,18,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid #2a2733;font:700 14.5px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f3f1f7;box-sizing:border-box}
+.sbar *,.sb-gaveta *{box-sizing:border-box;margin:0}
+.sbar a,.sb-gaveta a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.sbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--rainbow,linear-gradient(90deg,#e40303,#ff8c00,#ffed00,#00a83a,#2a6bff,#9b2bc2));opacity:.85}
+.sb-logo{display:flex;align-items:center;height:42px;padding:0 8px;border-radius:12px;font-weight:900;font-size:23px;letter-spacing:-.4px;transition:transform .15s}
+.sb-logo:hover{transform:scale(1.05)}
+.sb-logo b{font-weight:900}
+.sb-links{display:flex;gap:4px;margin-left:auto}
+.sb-links a{display:flex;align-items:center;gap:7px;height:42px;padding:0 14px;border-radius:12px;color:#b5b0c4;white-space:nowrap;transition:background .15s,color .15s,transform .15s;position:relative}
+.sb-links a .i{font-size:17px;line-height:1}
+.sb-links a:hover{background:#1e1b28;color:#fff;transform:translateY(-1px)}
+.sb-links a.on{background:#241f33;color:#fff;box-shadow:inset 0 0 0 1px #4d3d72}
+.sb-links a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:3px;background:var(--rainbow,linear-gradient(90deg,#e40303,#ff8c00,#ffed00,#00a83a,#2a6bff,#9b2bc2))}
+.sb-cur,.sb-btn{display:none}
+.sb-gaveta{position:fixed;inset:58px 0 0 0;z-index:69;display:none}
+.sb-gaveta .fundo{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:opacity .2s}
+.sb-gaveta .grade{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;background:#0f0e15;border-bottom:1px solid #2a2733;transform:translateY(-12px);opacity:0;transition:transform .22s,opacity .22s;font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#f3f1f7}
+.sb-gaveta .grade a{display:flex;flex-direction:column;gap:8px;padding:16px 14px;border-radius:16px;background:#17151f;border:1px solid #2a2733;min-height:84px;transition:background .15s}
+.sb-gaveta .grade a .i{font-size:26px;line-height:1}
+.sb-gaveta .grade a.on{background:#241f33;border-color:#6b4fa0}
+.sb-gaveta .grade a:active{background:#241f33}
+.sb-gaveta.aberta{display:block}
+.sb-gaveta.mostra .fundo{opacity:1}
+.sb-gaveta.mostra .grade{transform:none;opacity:1}
+@media(max-width:940px){
+  .sb-links{display:none}
+  .sb-cur{display:flex;align-items:center;gap:7px;margin-left:4px;color:#b5b0c4;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sb-btn{display:flex;align-items:center;justify-content:center;gap:8px;margin-left:auto;height:42px;padding:0 14px;border-radius:12px;border:1px solid #2a2733;background:#17151f;color:#fff;font:800 14.5px/1 system-ui,sans-serif;cursor:pointer}
+  .sb-btn .ham{width:18px;height:12px;position:relative}
+  .sb-btn .ham i{position:absolute;left:0;right:0;height:2px;border-radius:2px;background:#fff;transition:transform .2s,opacity .2s}
+  .sb-btn .ham i:nth-child(1){top:0}.sb-btn .ham i:nth-child(2){top:5px}.sb-btn .ham i:nth-child(3){top:10px}
+  .sb-btn.x .ham i:nth-child(1){transform:translateY(5px) rotate(45deg)}
+  .sb-btn.x .ham i:nth-child(2){opacity:0}
+  .sb-btn.x .ham i:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+}
+@media(max-width:380px){.sb-cur{display:none}}
+@media (prefers-reduced-motion:reduce){.sb-gaveta .grade,.sb-gaveta .fundo{transition:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
+</style>
+<nav class="sbar" aria-label="Menu do Simas">
+  <a class="sb-logo" href="/" aria-label="Simas, voltar pra home"><b style="color:#e40303">S</b><b style="color:#ff8c00">i</b><b style="color:#ffed00">m</b><b style="color:#00c13a">a</b><b style="color:#2a6bff">s</b></a>
+  <span class="sb-cur" id="sbCur"></span>
+  <div class="sb-links" id="sbLinks">
+    <a href="/"><span class="i">🏠</span>Home</a>
+    <a href="/simastelas/"><span class="i">📺</span>SimasTelas</a>
+    <a href="/simastok/"><span class="i">🎬</span>SimasTok</a>
+    <a href="/simastv/"><span class="i">📡</span>SimasTV</a>
+    <a href="/simasclass/"><span class="i">🎓</span>SimasClass</a>
+    <a href="/jogos/"><span class="i">🎮</span>Jogos</a>
+    <a href="/simasfitness/"><span class="i">💪</span>Fitness</a>
+    <a href="/conversimas/"><span class="i">🔄</span>ConverSimas</a>
+    <a href="/sugestoes/"><span class="i">💡</span>Sugestões</a>
+  </div>
+  <button class="sb-btn" id="sbBtn" aria-expanded="false" aria-controls="sbGaveta"><span class="ham"><i></i><i></i><i></i></span>menu</button>
+</nav>
+<div class="sb-gaveta" id="sbGaveta"><div class="fundo"></div><div class="grade" id="sbGrade"></div></div>
+<script>
+(() => {
+  const links = [...document.querySelectorAll('#sbLinks a')], p = location.pathname.replace(/^\/v\//, '/simastok/');
+  let atual = null;
+  for (const a of links) { const h = a.getAttribute('href'); if (h === '/' ? p === '/' : p.startsWith(h)) { a.classList.add('on'); atual = a; } }
+  if (atual) document.getElementById('sbCur').innerHTML = atual.innerHTML;
+  const grade = document.getElementById('sbGrade');
+  for (const a of links) { const c = a.cloneNode(true); grade.appendChild(c); }
+  const gav = document.getElementById('sbGaveta'), btn = document.getElementById('sbBtn');
+  const abre = sim => {
+    btn.classList.toggle('x', sim); btn.setAttribute('aria-expanded', sim);
+    if (sim) { gav.classList.add('aberta'); requestAnimationFrame(() => requestAnimationFrame(() => gav.classList.add('mostra'))); }
+    else { gav.classList.remove('mostra'); setTimeout(() => { if (!gav.classList.contains('mostra')) gav.classList.remove('aberta'); }, 230); }
+  };
+  btn.onclick = () => abre(!gav.classList.contains('aberta'));
+  gav.querySelector('.fundo').onclick = () => abre(false);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') abre(false); });
+  // carrega a página antes do clique (navegação mais rápida)
+  const feitos = new Set();
+  const pre = e => { const a = e.target.closest && e.target.closest('a[href^="/"]'); if (!a || feitos.has(a.href)) return; feitos.add(a.href); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.appendChild(l); };
+  document.querySelectorAll('.sbar, .sb-gaveta').forEach(el => { el.addEventListener('pointerenter', pre, true); el.addEventListener('touchstart', pre, { passive: true, capture: true }); });
+})();
+</script>
+<!--/SNAV-->
+<main>
+  <h1>Salas do <span>SimasTelas</span></h1>
+  <p class="sub">escolhe a tua sala. aqui tu vê quem tá dentro, o ping de cada um e quem tá ao vivo agora.</p>
+  <div class="salas" id="salas"></div>
+  <p class="obs">cada sala tem chat próprio (zera todo dia à meia-noite) e dá pra mandar arquivo até 1 GB (o arquivo some sozinho em 24h).<br>ping = quanto tempo a conexão leva (🟢 até 100ms bom · 🟡 até 200ms ok · 🔴 acima disso ruim). a sala fica sempre com quem tem o melhor ping.</p>
+</main>
+<script>
+const SALAS = [
+  { id: 'simasturbo', nome: 'SimasTurbo', ic: '🏎️', cor: '#ff6ec7', desc: 'a sala oficial da galera do Simas' },
+  { id: '137records', nome: '137 Records', ic: '🎛️', cor: '#00e5ff', desc: 'a sala da 137 Records' }
+];
+const COLORS = ['#e40303','#ff8c00','#c99a00','#00a83a','#2a6bff','#9b2bc2','#e0457b','#1aa3a3'];
+const colorOf = s => { let h = 0; for (const ch of s) h = (h*31 + ch.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const cls = v => v == null ? '' : v <= 100 ? 'g' : v <= 200 ? 'o' : 'r';
+let pres = [];
+function render() {
+  const agora = Date.now();
+  document.getElementById('salas').innerHTML = SALAS.map(S => {
+    const ps = pres.filter(p => p.sala === S.id && p.t && agora - p.t.toMillis() < 50000).sort((a, b) => (b.dono - a.dono) || (b.live - a.live) || a.nome.localeCompare(b.nome));
+    const vivos = ps.filter(p => p.live).length, pings = ps.map(p => p.ping ?? p.net).filter(v => typeof v === 'number').sort((a, b) => a - b);
+    const med = pings.length ? pings[Math.floor(pings.length / 2)] : null;
+    return `<div class="sala" style="--c:${S.cor}">
+      <div class="topo"><div class="ic">${S.ic}</div><div><h2>${esc(S.nome)}</h2><small>${esc(S.desc)}</small></div></div>
+      <div class="status"><span class="chip">👥 ${ps.length} ${ps.length === 1 ? 'pessoa' : 'pessoas'}</span>${vivos ? `<span class="chip ao">🔴 ${vivos} ao vivo</span>` : ''}${med != null ? `<span class="chip">📶 ping médio <span class="ping ${cls(med)}">${med}ms</span></span>` : ''}</div>
+      <div class="gente">${ps.length ? ps.map(p => { const v = p.ping ?? p.net; return `<div class="p"><span class="av" style="background:${colorOf(p.nome)}">${esc((p.nome || '?')[0].toUpperCase())}</span><b>${p.dono ? '👑 ' : ''}${esc(p.nome)}${p.cel ? ' 📱' : ''}</b>${p.live ? '<span class="tag live">AO VIVO</span>' : ''}<span class="ping ${cls(v)}">${v != null ? v + 'ms' : '—'}</span></div>`; }).join('') : '<div class="vazia">ninguém aqui agora 🦗</div>'}</div>
+      <a class="entrar" href="/simastelas/?sala=${S.id}">entrar na ${esc(S.nome)} →</a>
+    </div>`;
+  }).join('');
+}
+render();
+firebase.initializeApp({ apiKey: "AIzaSyA0G_qSK5eEVzGnLskGS8leXCwC7XNzK0A", authDomain: "simasfitness2.firebaseapp.com", projectId: "simasfitness2", storageBucket: "simasfitness2.firebasestorage.app", messagingSenderId: "1068623437415", appId: "1:1068623437415:web:63ccdb065e991452563ec2" });
+firebase.firestore().collection('telasOn').onSnapshot(s => { pres = s.docs.map(d => d.data()); render(); }, e => console.warn(e));
+setInterval(render, 10000);
+</script>
+<script src="/natal.js?v=3" defer></script>
+</body>
+</html>
