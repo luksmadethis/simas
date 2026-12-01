@@ -152,7 +152,7 @@ function render() {
       <div class="topo"><div class="ic">${S.ic}</div><div><h2>${esc(S.nome)}</h2></div></div>
       <div class="status"><span class="chip">👥 ${ps.length} ${ps.length === 1 ? 'pessoa' : 'pessoas'}</span>${vivos ? `<span class="chip ao">🔴 ${vivos} ao vivo</span>` : ''}${med != null ? `<span class="chip">📶 ping médio <span class="ping ${cls(med)}">${med}ms</span></span>` : ''}</div>
       <div class="gente">${ps.length ? ps.map(p => { const v = p.ping ?? p.net; return `<div class="p"><span class="av" style="background:${colorOf(p.nome)}">${esc((p.nome || '?')[0].toUpperCase())}</span><b>${p.dono ? '👑 ' : ''}${esc(p.nome)}${p.cel ? ' 📱' : ''}</b>${p.live ? '<span class="tag live">AO VIVO</span>' : ''}<span class="ping ${cls(v)}">${v != null ? v + 'ms' : '—'}</span></div>`; }).join('') : '<div class="vazia">ninguém aqui agora 🦗</div>'}</div>
-      <a class="entrar" href="/simastelas/?sala=${S.id}">entrar na ${esc(S.nome)} →</a>
+      <a class="entrar" href="${S.id === '137records' ? '/simastelas/137/' : '/simastelas/?sala=' + S.id}">entrar na ${esc(S.nome)} →</a>
     </div>`;
   }).join('');
 }
