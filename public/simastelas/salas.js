@@ -51,19 +51,35 @@ body{background:radial-gradient(900px 400px at 15% -100px,rgba(92,242,176,.12),t
 .logo137 img{width:38px;height:38px;border-radius:10px;box-shadow:0 0 14px rgba(92,242,176,.5)}
 button.primary,.btn-primary{background:linear-gradient(90deg,#5cf2b0,#2fd6c4)!important;color:#062019!important}
 ` : ''); document.head.appendChild(st);
+  if (S.tema137) {
+    const troca = [
+      [/Faz live ai primo/g, 'Bah, faz live aí, guri'], [/ai primo/g, 'aí, guri'], [/primo/gi, 'guri'], [/mermao|mermão/gi, 'tchê'], [/caralho/gi, 'bah'],
+      [/carregando a sala…/g, 'carregando a sala, tchê…'], [/entrando…/g, 'chegando, tchê…'], [/Bota um nick aí/g, 'Bota um apelido aí'],
+      [/Não achei câmera/g, 'Bah, não achei câmera'], [/Liga a câmera primeiro/g, 'Liga a câmera antes, guri'], [/Copiado! Cola no Discord/g, 'Copiado, tchê! Cola no Discord'],
+      [/camera de volta 📷/g, 'câmera de volta, tri 📷'], [/Sem permissão pro microfone/g, 'Bah, tá sem permissão pro microfone'], [/le essa porra/g, 'lê isso aqui, tchê, bah'],
+      [/arrombado/gi, 'loco de especial'], [/PUTA Q PARIU/g, 'BAH, TCHÊ'], [/ninguém aqui/g, 'não tem vivente aqui'], [/Tá indo sem som da tela/g, 'Bah, tá indo sem som da tela']
+    ];
+    const gaucho = t => troca.reduce((a, [r, v]) => a.replace(r, v), t);
+    if (typeof toast === 'function') { const t0 = toast; window.toast = toast = m => t0(gaucho(String(m))); }
+    const walk = n => { if (n.nodeType === 3) { const v = gaucho(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } else if (n.nodeType === 1 && !/^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(n.tagName) && n.id !== 'chatMsgs') n.childNodes.forEach(walk); };
+    walk(document.body); new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(walk))).observe(document.body, { childList: true, subtree: true });
+    const tl = document.querySelector('.center-msg h1, .empty h1'); 
+  }
   if (S.tema137) { const lg = document.querySelector('.side-head .logo'); if (lg) lg.outerHTML = '<div class="logo137" title="137 Records"><img src="/simastelas/logo-137.jpg" alt="137">137 Records</div>'; const fav = document.querySelector('link[rel~="icon"]'); if (fav) fav.href = '/simastelas/logo-137.jpg'; }
 
   // nome da sala + volta pro lobby
   const head = document.querySelector('.side-head');
-  if (head) { const a = document.createElement('a'); a.id = 'salaTag'; a.href = '/simastelas/salas/'; a.innerHTML = `${S.ic} ${esc(S.nome)} <span style="color:#9a95a8;font-weight:600">· trocar sala</span>`; head.appendChild(a); }
+  if (head) { const a = document.createElement('a'); a.id = 'salaTag'; a.href = '/simastelas/salas/'; a.innerHTML = `${S.ic} ${esc(S.nome)} <span style="color:#9a95a8;font-weight:600">· ${S.tema137 ? 'trocar de sala, tchê' : 'trocar sala'}</span>`; head.appendChild(a); }
   document.title = S.nome + ' · SimasTelas';
 
   const btn = document.createElement('button'); btn.id = 'chatBtn'; btn.innerHTML = '💬 chat<span class="n">0</span>';
   const box = document.createElement('div'); box.id = 'chatBox';
-  box.innerHTML = `<header><div><b>${S.ic} chat · ${esc(S.nome)}</b><small>zera todo dia (meia-noite) · arquivo até 1 GB, some em 24h</small></div><button aria-label="fechar">×</button></header>
-<div id="chatMsgs"><div id="chatVazio">ninguém falou nada hoje ainda 🦗</div></div>
+  const G = !!S.tema137;   // 137 = guris do sul: tudo em gauchês
+  const T = { vazio: G ? 'bah, ninguém falou nada hoje, tchê 🧉' : 'ninguém falou nada hoje ainda 🦗', ph: G ? 'manda a letra, guri...' : 'manda a braba...', sub: G ? 'zera todo dia, tchê · arquivo até 1 GB, some em 24h' : 'zera todo dia (meia-noite) · arquivo até 1 GB, some em 24h', con: G ? 'peraí, guri, o chat tá conectando…' : 'chat ainda conectando…', nao: G ? 'bah, não foi, tenta de novo tchê' : 'não enviou, tenta de novo', sub2: G ? 'subindo' : 'subindo', falha: G ? 'deu ruim, tchê, não subiu ' : 'não deu pra subir ', gb: G ? 'bah, guri, máximo 1 GB por arquivo' : 'máximo 1 GB por arquivo' };
+  box.innerHTML = `<header><div><b>${S.ic} chat · ${esc(S.nome)}</b><small>${T.sub}</small></div><button aria-label="fechar">×</button></header>
+<div id="chatMsgs"><div id="chatVazio">${T.vazio}</div></div>
 <div id="chatUp"><span></span><div class="bar"><i></i></div></div>
-<form id="chatForm"><label title="mandar arquivo">📎<input type="file" hidden multiple></label><textarea rows="1" maxlength="2000" placeholder="manda a braba..."></textarea><button type="submit" title="enviar">➤</button></form>`;
+<form id="chatForm"><label title="mandar arquivo">📎<input type="file" hidden multiple></label><textarea rows="1" maxlength="2000" placeholder="${T.ph}"></textarea><button type="submit" title="enviar">➤</button></form>`;
   document.body.appendChild(btn); document.body.appendChild(box);
   const msgsEl = box.querySelector('#chatMsgs'), ta = box.querySelector('textarea'), fileIn = box.querySelector('input[type=file]');
   let aberto = false, naoLidas = 0, uid = null;
@@ -76,10 +92,10 @@ button.primary,.btn-primary{background:linear-gradient(90deg,#5cf2b0,#2fd6c4)!im
 
   const meuNome = () => (typeof nick !== 'undefined' && nick) || 'anônimo';
   async function enviar(txt, arq) {
-    if (!uid) { toast && toast('chat ainda conectando…'); return; }
+    if (!uid) { toast && toast(T.con); return; }
     await db.collection('telasChat').add({ sala: ROOM, dia: hoje(), nome: meuNome().slice(0, 30), cid: CID, txt: (txt || '').slice(0, 2000), arq: arq || null, t: FV.serverTimestamp() });
   }
-  box.querySelector('#chatForm').onsubmit = e => { e.preventDefault(); const t = ta.value.trim(); if (!t) return; ta.value = ''; ta.style.height = 'auto'; enviar(t).catch(() => toast && toast('não enviou, tenta de novo')); };
+  box.querySelector('#chatForm').onsubmit = e => { e.preventDefault(); const t = ta.value.trim(); if (!t) return; ta.value = ''; ta.style.height = 'auto'; enviar(t).catch(() => toast && toast(T.nao)); };
 
   // ---------- upload ----------
   const upEl = box.querySelector('#chatUp');
@@ -87,7 +103,7 @@ button.primary,.btn-primary{background:linear-gradient(90deg,#5cf2b0,#2fd6c4)!im
     return new Promise((ok, erro) => { const x = new XMLHttpRequest(); x.open('POST', url); x.upload.onprogress = e => e.lengthComputable && onp(e.loaded / e.total); x.onload = () => x.status < 300 ? ok(x.responseText) : erro(new Error(x.status + '')); x.onerror = () => erro(new Error('rede')); x.send(fd); });
   }
   async function mandarArquivo(f) {
-    if (f.size > 1e9) { toast && toast('máximo 1 GB por arquivo'); return; }
+    if (f.size > 1e9) { toast && toast(T.gb); return; }
     upEl.classList.add('on'); const lbl = upEl.querySelector('span'), bar = upEl.querySelector('i');
     const prog = p => { bar.style.width = (p * 100).toFixed(0) + '%'; lbl.textContent = `subindo ${f.name} · ${(p * 100).toFixed(0)}%`; };
     prog(0);
@@ -101,7 +117,7 @@ button.primary,.btn-primary{background:linear-gradient(90deg,#5cf2b0,#2fd6c4)!im
       try { const fd = new FormData(); fd.append('file', f); fd.append('upload_preset', 'nv5gv6px'); fd.append('folder', 'simastelas'); const r = JSON.parse(await sobe('https://api.cloudinary.com/v1_1/k4mjzxdz/auto/upload', fd, prog)); url = r.secure_url; } catch (e) { }
     }
     upEl.classList.remove('on');
-    if (!url) { toast && toast('não deu pra subir ' + f.name + ' 😩'); return; }
+    if (!url) { toast && toast(T.falha + f.name + ' 😩'); return; }
     await enviar('', { url, nome: f.name.slice(0, 120), tam: f.size, tipo: (f.type || '').slice(0, 60) });
   }
   const varios = async fs => { for (const f of fs) await mandarArquivo(f); };
@@ -113,7 +129,7 @@ button.primary,.btn-primary{background:linear-gradient(90deg,#5cf2b0,#2fd6c4)!im
 
   // ---------- mensagens ----------
   function render(docs) {
-    if (!docs.length) { msgsEl.innerHTML = '<div id="chatVazio">ninguém falou nada hoje ainda 🦗</div>'; return; }
+    if (!docs.length) { msgsEl.innerHTML = '<div id="chatVazio">' + T.vazio + '</div>'; return; }
     const perto = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 80;
     msgsEl.innerHTML = docs.map(d => {
       const h = d.t && d.t.toDate ? d.t.toDate().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
