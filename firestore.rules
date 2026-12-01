@@ -188,6 +188,26 @@ service cloud.firestore {
         && request.resource.data.pts >= resource.data.pts;
       allow delete: if aprovador();
     }
+    // ===== SimasTank: perfil por NOME (tank/{chave}) =====
+    // Mesmo nome em outro aparelho = mesmo perfil. XP só sobe. Ranking de level, kills da semana e moedas sai daqui.
+    function tankOk(chave) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(["nome", "pers", "vit", "der", "emp", "kills", "xp", "semana", "killsSem", "moedas"])
+        && chave.matches('^[a-z0-9_-]{1,24}$')
+        && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 14
+        && d.pers is string && d.pers.size() <= 20
+        && d.semana is string && d.semana.size() <= 12
+        && d.xp is int && d.xp >= 0 && d.xp <= 100000000
+        && d.vit is int && d.vit >= 0 && d.der is int && d.der >= 0 && d.emp is int && d.emp >= 0
+        && d.kills is int && d.kills >= 0 && d.killsSem is int && d.killsSem >= 0 && d.killsSem <= d.kills
+        && d.moedas is int && d.moedas >= 0 && d.moedas <= 100000000;
+    }
+    match /tank/{chave} {
+      allow read: if signedIn();
+      allow create: if signedIn() && tankOk(chave);
+      allow update: if signedIn() && tankOk(chave) && request.resource.data.xp >= resource.data.xp;
+      allow delete: if aprovador();
+    }
     // ===== SimasClass (aprender línguas): progresso por NOME =====
     // Doc = nome normalizado (alunos/{chave}); quem entra com o mesmo nome em outro aparelho continua o progresso.
     // Login anônimo obrigatório; XP total só sobe; liga semanal usa semana + xpSemana.

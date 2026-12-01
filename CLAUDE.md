@@ -13,7 +13,7 @@ Site do grupo de amigos **Simas** em **https://ofisimas.web.app**, hospedado no 
 - `/simastv/`: SimasTV, player onde cola um link (m3u8, mp4/webm/mp3 ou YouTube) e assiste direto no site
 - `/conversimas/`: ConverSimas, baixa vídeo do TikTok/Instagram/X em MP4 (até 1080p) ou MP3
 - `/simasclass/`: SimasClass, aprender espanhol, inglês e indonésio estilo Duolingo (trilha, liga semanal, voz gravada)
-- `/jogos/`: aba de joguinhos (hoje: `/jogos/gta7/`, `/jogos/galado-pula/`, `/jogos/dorme-patroa/` e `/jogos/malandro-hero/`)
+- `/jogos/`: aba de joguinhos (hoje: `/jogos/gta7/`, `/jogos/galado-pula/`, `/jogos/dorme-patroa/`, `/jogos/malandro-hero/` e `/jogos/simastank/`)
 
 O site é interno da galera. O tom dos textos é **escrachado de propósito**: palavrão, português chucro, minúsculo com erros e CAPS em palavras de destaque, e piada interna.
 **Nunca usar a palavra "panela"** (pedido do dono).
@@ -128,6 +128,12 @@ Piadas internas já usadas: "aqui pagou papai #constancia", "duas serie de levan
   - 16 segredos escondidos (`SEGREDOS` em `06-missoes.js`, piadas internas, um é a galinha Galado em Juazeiro); todos = Platina Simas.
   - Trailer: `public/jogos/gta7/trailer.mp4` (30s, gerado por canvas em headless, "gráficos meramente ilustrativos"), com trilha ORIGINAL sintetizada (drone, braams, tambores, risers sincronizados com os cortes). Fontes em `fontes/gta7/trailer/` (`trailer.html` = desenho, `render.py` = grava os quadros com ffmpeg, `musica.py` = gera `trilha.wav`; junta com `ffmpeg -i trailer.mp4 -i trilha.wav -c:v copy -c:a aac`). Passa na home (destaque `#lancamento`, mudo com botão "ligar o som"), no card de Jogos e no fundo da tela inicial (mudos).
   - **Rádio Poli FM** toca a playlist do YouTube `PLBEAC-rzONdU7x12z0eO76SSCLHIx-lhL` pelo player oficial (quadrado 200x200 visível, `#radio`), na tela inicial e no carro com a Poli FM. Sem YouTube (arquivo local) cai numa batida de funk gerada. As outras rádios são geradas na hora (WebAudio).
+- **SimasTank** (`/jogos/simastank/`): DDTank da galera (artilharia por turno). Um arquivo só (`index.html`) + mp3 (`musica-simas/rio/recife.mp3`, `turno.mp3`, `winlose.mp3`) + `capa.jpg`. Nasceu como artefato do Claude e veio pro site.
+  - 15 personagens, 5 armas (caixa de Monjaro, bosta, botijão do Cas, raio do Ltzin, pedra) + PirocoMissel (carta raríssima), 3 arenas (Arena Simas chão indestrutível, Rio e Recife destrutíveis). Vida 2200, estamina 250 (habilidades M/N/C/Z/X/V/G/H, avião F a cada 3 rodadas), ângulo 20-90° (180° no avião), vento muda aos poucos, POW (B), poção 1x (Q, +400). Acertar a si mesmo ou parceiro = metade do dano e nunca mata.
+  - Menu: ONLINE / CONTRA BOTS (1v1 ou 2v2 + arena) / INVENTÁRIO / LOJA / RANKING. Cartas no fim só no online (15s, quem ganha abre 2, quem perde 1).
+  - **Online** (PeerJS 1.5.4 + TURN do SimasTelas, estrela): até 5 salas, o dono hospeda com ID fixo `simastank-sala-N` (N=1..5) e repassa tudo; senha opcional. Na sala o dono escolhe 1v1/2v2 e a arena; quem entra cai na vaga equilibrada e pode trocar clicando (não deixa um lado vazio). Quem tá na vez manda o próprio tiro (tiro/exp/mov/res), o dono decide turno, vento, fim e cartas. Ping a cada poucos segundos, quem some 15s sai. **Dono saiu = sala fecha.** `ON_VERSAO` no script: mudou o protocolo, aumenta.
+  - Perfil por NOME no Firestore `tank/{chave}` (regra `tankOk()`: campos fixos, XP só sobe). Ranking de level, kills da semana e moedas sai daí; TOP 5 por level no card de `/jogos/`. Itens/skins do inventário ficam no localStorage.
+  - Teste local do online: copiar o `index.html` pra `teste.html` com o `fontes/gta7/teste/peer-mock.js` embutido antes do script (duas abas no mesmo navegador). **Não commitar o teste.html.**
 - **Som no celular como mídia** (os 3 jogos): `public/jogos/som-midia.js` faz o som tocar mesmo com o iPhone no silencioso (pede `navigator.audioSession.type = 'playback'` e, no primeiro toque, toca um `<audio>` de silêncio em loop que passa a página pro canal de mídia). Jogo novo precisa incluir esse script.
 
 ## SimasClass (/simasclass/)
