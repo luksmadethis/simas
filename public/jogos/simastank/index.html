@@ -301,12 +301,15 @@ button.slotI{cursor:pointer;background:var(--pn2)}button.slotI:hover{border-colo
 .slotI b{position:absolute;top:4px;right:4px;font:800 9px Nunito;background:var(--ouro);color:#3b1600;border-radius:5px;padding:1px 4px}
 .slotI.eq{border-color:var(--ouro);background:#2e2614;box-shadow:0 0 12px rgba(255,200,61,.35)}
 .slotI.lend{border-color:#b65cff}.slotI.lend span{background:linear-gradient(90deg,#ff4d5e,#ffb12b,#3df07a,#3db7ff,#b65cff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.invPerfil{margin-top:16px;border:2px solid var(--ln);border-radius:18px;padding:14px 16px;background:rgba(13,12,18,.4)}
+.invPerfil{margin-bottom:12px;border:2px solid var(--ln);border-radius:16px;padding:8px 14px;background:rgba(13,12,18,.4);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr);gap:14px;align-items:center}
+.invPerfil .ipTopo{margin:0;gap:12px}.invPerfil .perfNome{font-size:22px}.invPerfil .perfXp{font-size:12px}.invPerfil .tiles.t6{margin:0;gap:6px}.invPerfil .tiles.t6 div{padding:5px 4px}.invPerfil .tiles.t6 b{font-size:20px}.invPerfil .tiles.t6 span{font-size:11px}.invPerfil .vazio{grid-column:1/-1;margin:0}.invPerfil .perfNv{margin:2px 0}.invPerfil .perfNv b{font-size:18px}
 .ipTopo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-bottom:12px}
 .tiles.t6{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles.t6 b{font-size:28px}.tiles.t6 div{padding:10px 6px}
 .nmodal .pn.persBox{width:min(760px,94vw);max-height:90vh;overflow:auto}.persBox .grade{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
 .invEsq .invPalco{flex:1}
-@media(max-width:860px){.invGrid{grid-template-columns:minmax(0,1fr)}.invDir{border-left:0;padding-left:0;border-top:2px solid var(--ln);padding-top:14px}.tiles.t6{grid-template-columns:repeat(3,minmax(0,1fr))}.ipTopo{grid-template-columns:minmax(0,1fr)}}
+/* inventário cabe na tela sem rolar (PC): slots acompanham a altura da janela */
+@media(min-width:861px){#s-inventario .pn{padding-top:14px;padding-bottom:14px}#s-inventario .cab{margin-bottom:8px}#s-inventario .cab h2{font-size:34px}.slotsInv{--sl:min(calc((100% - 30px)/4),calc((100vh - 425px)/4));grid-template-columns:repeat(4,var(--sl));justify-content:center}.invPalco{min-height:0}#s-inventario .invGrid{padding:10px}}
+@media(max-width:860px){.invPerfil{grid-template-columns:minmax(0,1fr)}.invGrid{grid-template-columns:minmax(0,1fr)}.invDir{border-left:0;padding-left:0;border-top:2px solid var(--ln);padding-top:14px}.tiles.t6{grid-template-columns:repeat(3,minmax(0,1fr))}.ipTopo{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.slotsInv{gap:6px}.slotI span{font-size:10px}}
 .invTopo{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:10px;flex:1}
 .equipCos{display:flex;flex-direction:column;gap:10px}
@@ -433,6 +436,7 @@ button.slotI{cursor:pointer;background:var(--pn2)}button.slotI:hover{border-colo
 <section class="tela" id="s-inventario">
   <div class="pn">
     <div class="cab"><h2>inventário</h2><button class="mini fecha" data-ir="menu" aria-label="fechar">✕</button></div>
+    <div class="invPerfil" id="invPerfil"></div>
     <div class="invGrid">
       <div class="invEsq">
         <div class="invTopo"><div class="palco invPalco"><canvas id="cvInv"></canvas><div class="etq" id="invNome"></div></div><div class="equipCos"><button class="eqS" id="eqCabeca" data-tipo="cabeca"><canvas></canvas><span>cabeça</span></button><button class="eqS" id="eqCostas" data-tipo="costas"><canvas></canvas><span>costas</span></button><button class="eqS" id="eqBalao" data-tipo="balao"><canvas></canvas><span>balão</span></button></div></div>
@@ -441,7 +445,6 @@ button.slotI{cursor:pointer;background:var(--pn2)}button.slotI:hover{border-colo
       </div>
       <div class="invDir"><div class="slotsInv" id="slotsInv"></div><p class="rod" id="invInfo"></p></div>
     </div>
-    <div class="invPerfil" id="invPerfil"></div>
   </div>
 </section>
 <section class="tela" id="s-perfil">
@@ -1818,7 +1821,7 @@ function fechaCartas(){
 $('cartas').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!CT)return;const eu=CT.jog.find(j=>j.eu);if(!eu||eu.resta<=0){if(eu)toast('já abriu tuas cartas');return}if(CT.dono[+b.dataset.c])return toast('essa já foi');const ci=+b.dataset.c;if(CT.online){if(NET.host)hostPega(NET.meu,ci);else manda({t:'pega',i:ci});return}pegaCarta(ci,eu)});
 
 /* ================= INVENTÁRIO (personagem + itens + perfil numa tela) ================= */
-const SLOTS_INV=20;
+const SLOTS_INV=16;
 function rInv(){
  const ch=ACH(S.pers);$('invNome').innerHTML='';const n=document.createElement('span');n.textContent=ch.nome;const sm=document.createElement('small');sm.textContent=ch.papel;$('invNome').append(n,sm);
  $('invPeles').innerHTML=PELES.map((p,i)=>`<button aria-label="tom ${i+1}" data-pl="${i}" class="${pele(ch.id)===i?'sel':''}" style="background:${p}"></button>`).join('')+(S.dourado&&S.dourado[ch.id]?`<button aria-label="skin dourada" data-pl="ouro" class="ouro ${pele(ch.id)==='ouro'?'sel':''}"></button>`:'');
