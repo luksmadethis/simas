@@ -203,6 +203,26 @@ service cloud.firestore {
         && d.kills is int && d.kills >= 0 && d.killsSem is int && d.killsSem >= 0 && d.killsSem <= d.kills
         && d.moedas is int && d.moedas >= 0 && d.moedas <= 100000000;
     }
+    // ===== SimasTank: saguão (quem tá no jogo) e convites pra sala =====
+    match /tankOn/{chave} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && chave.matches('^[a-z0-9_-]{1,24}$')
+        && request.resource.data.keys().hasOnly(["nome", "st", "sala", "t"])
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 14
+        && request.resource.data.st in ["menu", "sala", "jogo"]
+        && request.resource.data.sala is int && request.resource.data.t is int;
+      allow delete: if signedIn();
+    }
+    match /tankConv/{chave} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && chave.matches('^[a-z0-9_-]{1,24}$')
+        && request.resource.data.keys().hasOnly(["tipo", "de", "sala", "senha", "t"])
+        && request.resource.data.tipo in ["conv", "resp"]
+        && request.resource.data.de is string && request.resource.data.de.size() <= 14
+        && request.resource.data.sala is int && request.resource.data.senha is string && request.resource.data.senha.size() <= 20
+        && request.resource.data.t is int;
+      allow delete: if signedIn();
+    }
     // ===== SimasTank: inventário/personagem/moedas por NOME (sincroniza entre aparelhos) =====
     match /tankSave/{chave} {
       allow read: if signedIn();

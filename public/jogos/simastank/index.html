@@ -239,6 +239,9 @@ h4{font:20px 'Lilita One';font-weight:400;margin:6px 0}
 .camLado.d{right:88px}
 @media(max-height:520px){#bHabs{display:grid;grid-template-columns:repeat(2,46px);gap:4px;padding:4px;transform:translateY(-46%)}#bHabs .hab{width:46px;min-height:34px;font-size:13px;padding:2px 1px}#bHabs .hab svg{width:18px;height:18px}.camLado.d{right:110px}}
 #bMus.off{opacity:.5;text-decoration:line-through}
+.sag{width:min(520px,94vw)!important}#sagLista{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:6px;text-align:left}
+.sagI{display:flex;align-items:center;gap:10px;background:var(--pn2);border:2px solid #4b4060;border-radius:12px;padding:6px 10px;font-weight:800}.sagI b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sagI .mini{min-height:30px;padding:2px 10px}
+.sagI .st{font-size:12px;border-radius:8px;padding:2px 8px}.st.jogo{background:#4a1620;color:#ffb3bd}.st.sala{background:#2c2244;color:#d6c8ff}.st.menu{background:#14432a;color:#8ff0b4}
 .nmodal{position:fixed;inset:0;z-index:35;display:none;place-items:center;background:rgba(5,4,10,.7)}.nmodal.on{display:grid}.nmodal .pn{width:min(420px,92vw);text-align:center}.nmodal h2{font:40px/1 'Lilita One';font-weight:400;margin:0 0 8px}
 .nmodal input,.busca input{width:100%;font:800 18px Nunito,sans-serif;background:var(--pn2);color:var(--ink);border:2px solid var(--ln);border-radius:12px;padding:10px 12px;min-height:46px;text-align:center}
 .busca{display:flex;gap:8px;margin-top:16px}.busca input{text-align:left;font-size:16px}
@@ -446,7 +449,7 @@ button.slotI{cursor:pointer;background:var(--pn2)}button.slotI:hover{border-colo
 </section>
 <section class="tela" id="s-sala">
   <div class="pn">
-    <div class="cab"><h2 id="salaTit">sala</h2><button class="mini" id="salaSair">sair da sala</button><p id="salaSub"></p></div>
+    <div class="cab"><h2 id="salaTit">sala</h2><button class="mini" id="salaSaguao">👥 saguão</button><button class="mini" id="salaSair">sair da sala</button><p id="salaSub"></p></div>
     <div class="dif" id="salaArena" style="align-items:center;font-weight:900;color:var(--mu);margin-bottom:12px"></div>
     <div class="times salaTimes" id="salaTimes"><div class="sTime az" id="sTime0"></div><div class="vs">VS</div><div class="sTime vm" id="sTime1"></div></div>
     <div class="onLinha" style="margin-top:12px"><button class="b go" id="salaComecar" style="flex:1">COMEÇAR</button><button class="b go2" id="salaPronto" style="flex:1">TÔ PRONTO</button><button class="mini" id="salaModo"></button></div>
@@ -499,6 +502,8 @@ button.slotI{cursor:pointer;background:var(--pn2)}button.slotI:hover{border-colo
 </main>
 <div class="cartasM" id="cartasM"><div class="cartasTopo"><b id="cTempo">15</b><div><h2>fim do jogo</h2><p id="cInfo"></p></div></div><div class="cartas" id="cartas"></div></div>
 <div class="nmodal" id="persM"><div class="pn persBox"><h2>troca personagem</h2><div class="grade" id="persGrade"></div><button class="b cinza" id="persX" style="width:100%;margin-top:12px">FECHAR</button></div></div>
+<div class="nmodal" id="saguaoM"><div class="pn sag"><h2>👥 saguão</h2><p class="rod" style="margin:0 0 8px">quem tá no SimasTank agora. convida pra tua sala!</p><div id="sagLista"><p class="vazio">carregando...</p></div><button class="b" id="sagX" style="margin-top:10px;width:100%">fechar</button></div></div>
+<div class="nmodal" id="convM"><div class="pn"><h2>📨 convite!</h2><p id="convTxt"></p><div class="botoes" style="width:100%;grid-template-columns:1fr 1fr"><button class="b go" id="convSim">ACEITAR</button><button class="b" id="convNao">recusar</button></div></div></div>
 <div class="nmodal" id="nomeM"><div class="pn"><h2>qual teu nome?</h2><p>é por ele que teu perfil, nível e kills ficam salvos. usa sempre o mesmo.</p><input id="nomeIn" maxlength="14" placeholder="teu nome"><div class="botoes" style="margin:12px auto 0"><button class="b go" id="nomeOk">ENTRAR</button><button class="b cinza" id="nomeX">agora não</button></div></div></div>
 <section class="tela" id="s-batalha">
   <canvas id="cvArena"></canvas>
@@ -874,7 +879,7 @@ function vai(n){
  if(n==='sala'&&!NET.sala)n='online';
  if(tela==='sala'&&n!=='sala'&&n!=='batalha'&&NET.sala&&!(G&&G.online)){saiSala()}
  if(tela==='batalha'&&n!=='batalha')musicaPara();
- tela=n;document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));
+ tela=n;try{presencaJa()}catch(e){}document.querySelectorAll('.tela').forEach(s=>s.classList.toggle('on',s.id==='s-'+n));
  if(n==='inventario')rInv();
  if(n==='loja'){if(aba==='mochila')verArma=S.arma;rLoja()}
  if(n==='jogar'){rJogar();rArenas()}
@@ -1914,6 +1919,38 @@ $('ferBtn').onclick=()=>{
  }
 };
 
+/* ================= SAGUÃO: quem tá no jogo + convites ================= */
+/* tankOn/{chave} = {nome, st:'menu'|'sala'|'jogo', sala, t}; tankConv/{chave} = {tipo:'conv'|'resp', de, sala, senha, t} */
+const ON_VIVO=70000;let presT=null,convOff=null,convK='',convAtual=null;
+function meuStatus(){return (tela==='batalha'&&G&&!G.fim)?'jogo':NET.sala?'sala':'menu'}
+async function presenca(){const k=chave(S.nome);if(!k)return;const db=await dbP;if(!db)return;try{await db.doc('tankOn/'+k).set({nome:String(S.nome).slice(0,14),st:meuStatus(),sala:NET.sala?(NET.sala.n|0):0,t:Date.now()})}catch(e){}ouveConvites()}
+function presencaJa(){clearTimeout(presT);presT=setTimeout(presenca,400)}
+setInterval(presenca,25000);
+addEventListener('pagehide',()=>{const k=chave(S.nome);if(k&&BANCO)try{BANCO.doc('tankOn/'+k).delete()}catch(e){}});
+async function rSaguao(){
+ const L=$('sagLista'),db=await dbP;if(!db){L.innerHTML='<p class="vazio">sem conexão com o banco aqui.</p>';return}
+ let lista=[];try{const q=await db.collection('tankOn').where('t','>',Date.now()-ON_VIVO).get();lista=q.docs.map(d=>({k:d.id,...d.data()}))}catch(e){L.innerHTML='<p class="vazio">não deu pra carregar.</p>';return}
+ const eu=chave(S.nome),minha=NET.sala?NET.sala.n|0:0;lista=lista.filter(p=>p.k!==eu).sort((a,b)=>(a.st==='jogo')-(b.st==='jogo')||String(a.nome).localeCompare(b.nome));
+ if(!lista.length){L.innerHTML='<p class="vazio">só tu aqui por enquanto. chama a galera no zap!</p>';return}
+ L.innerHTML=lista.map(p=>{const st=p.st==='jogo'?'jogo':p.st==='sala'?'sala':'menu',txt=st==='jogo'?'Em Partida':st==='sala'?`na sala ${p.sala|0}`:'Online',junto=minha&&st==='sala'&&(p.sala|0)===minha;
+  return `<div class="sagI"><b>${escH(p.nome||p.k)}</b><span class="st ${st}">${junto?'aqui na sala':txt}</span>${st==='jogo'||junto?'':`<button class="mini" data-conv="${escH(p.k)}">convidar</button>`}</div>`}).join('');
+}
+$('salaSaguao').onclick=()=>{$('saguaoM').classList.add('on');rSaguao();clearInterval(rSaguao.iv);rSaguao.iv=setInterval(()=>{if($('saguaoM').classList.contains('on'))rSaguao();else clearInterval(rSaguao.iv)},8000)};
+$('sagX').onclick=()=>$('saguaoM').classList.remove('on');
+$('sagLista').addEventListener('click',async e=>{const b=e.target.closest('[data-conv]');if(!b||!NET.sala)return;const db=await dbP;if(!db)return;b.disabled=true;b.textContent='enviado ✓';
+ try{await db.doc('tankConv/'+b.dataset.conv).set({tipo:'conv',de:String(S.nome).slice(0,14),sala:NET.sala.n|0,senha:NET.host?String(NET.sala.senha||'').slice(0,20):'',t:Date.now()});bip(880,.1,'triangle')}catch(err){b.textContent='falhou';b.disabled=false}});
+async function ouveConvites(){
+ const k=chave(S.nome);if(!k||k===convK)return;const db=await dbP;if(!db||!db.doc('tankConv/'+k).onSnapshot)return;if(convOff)convOff();convK=k;
+ convOff=db.doc('tankConv/'+k).onSnapshot(snap=>{if(!snap.exists)return;const d=snap.data()||{};if(Date.now()-(+d.t||0)>90000)return;
+  if(d.tipo==='resp'){toast(`${String(d.de||'?').slice(0,14)} recusou teu convite`);snap.ref.delete().catch(()=>{});return}
+  if(meuStatus()==='jogo'||(NET.sala&&(NET.sala.n|0)===(d.sala|0))){snap.ref.delete().catch(()=>{});return}
+  convAtual={...d,ref:snap.ref};$('convTxt').innerHTML=`<b>${escH(String(d.de||'?').slice(0,14))}</b> te chamou pra <b>sala ${d.sala|0}</b> do SimasTank. bora?`;$('convM').classList.add('on');caching()},()=>{});
+}
+$('convSim').onclick=async()=>{const c=convAtual;convAtual=null;$('convM').classList.remove('on');if(!c)return;try{await c.ref.delete()}catch(e){}
+ if(NET.sala&&!(G&&G.online))saiSala();irPara('online');setTimeout(()=>entraSala(c.sala|0,c.senha||''),300)};
+$('convNao').onclick=async()=>{const c=convAtual;convAtual=null;$('convM').classList.remove('on');if(!c)return;try{await c.ref.delete()}catch(e){}
+ const db=await dbP;const dk=chave(c.de);if(db&&dk)try{await db.doc('tankConv/'+dk).set({tipo:'resp',de:String(S.nome).slice(0,14),sala:c.sala|0,senha:'',t:Date.now()})}catch(e){}};
+
 /* ================= CARTAS DO FIM DE JOGO (só multiplayer) ================= */
 /* quem ganhou abre 2, quem perdeu abre 1; ninguém abre a mesma carta; 15 s e volta pra sala.
    w = peso (quanto menor, mais raro). skin dourada: 0,1% por carta; PirocoMissel: 0,05% */
@@ -2395,7 +2432,7 @@ function loop(n){
   px.save();px.translate(w*.78,h*.32+Math.sin(t*2)*6);px.rotate(Math.sin(t*1.4)*.15);const r=Math.min(w*.13,h*.2);px.fillStyle='rgba(255,200,61,.14)';px.beginPath();px.arc(0,0,r*1.3,0,7);px.fill();px.scale(r,r);proj(px,a.id);px.restore()}
  requestAnimationFrame(loop);
 }
-topo();history.replaceState(null,'','#menu');rota();if(chave(S.nome)){puxaSave().then(()=>atualizaFC())}requestAnimationFrame(loop);if(!chave(S.nome))setTimeout(()=>pedeNome(),400);
+topo();history.replaceState(null,'','#menu');rota();if(chave(S.nome)){puxaSave().then(()=>atualizaFC());presenca()}requestAnimationFrame(loop);if(!chave(S.nome))setTimeout(()=>pedeNome(),400);
 }
 </script>
 </body>
