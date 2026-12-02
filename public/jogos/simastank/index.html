@@ -1096,6 +1096,8 @@ function volley(){
 function stepP(p){
  if(p.espera)return;
  p.vx+=G.vento*KW*DT;p.vy+=GRAV*DT;p.x+=p.vx*DT;p.y+=p.vy*DT;p.t+=DT;
+ /* parede invisível nas laterais: só o boneco (avião) bate e cai na beirada; tiro normal passa direto */
+ if(p.av&&(p.x<8||p.x>WW-8)){if(p.remoto){p.espera=true;return}p.x=cl(p.x,8,WW-8);p.vx=0;bip(160,.12,'square',.06);G.treme=Math.min(14,G.treme+4);explode(p);return}
  if(p.x<-300||p.x>WW+300||p.y>WH+80){if(p.remoto){p.espera=p.oculto=true;return}sumiu(p);return}
  if(!p.av)for(const c of G.chars){if(c.morto||c.voando||(c===p.dono&&p.t<.3))continue;const [cx,cy]=centro(c);if(Math.hypot(cx-p.x,cy-p.y)<HB+((p.gig||1)-1)*8){if(p.remoto){p.espera=true;return}p.alvo=c;p.cabeca=Math.hypot(c.x-p.x,c.y-2.55*SC-p.y)<1.05*SC;explode(p);return}}
  if(solid(p.x,p.y)||(p.gig>1&&solid(p.x,p.y+9*p.gig*.5))){if(p.remoto){p.espera=true;return}explode(p)}
