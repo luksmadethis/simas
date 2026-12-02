@@ -204,6 +204,25 @@ h4{font:20px 'Lilita One';font-weight:400;margin:6px 0}
 #bEmo.on{display:flex}#bEmo button{appearance:none;width:62px;height:62px;border-radius:12px;border:2px solid #4b4060;background:#1d1829;cursor:pointer;padding:3px}#bEmo button:hover{border-color:var(--ouro)}#bEmo canvas{width:100%;height:100%}
 #s-batalha.espec .bBot,#s-batalha.espec #bLado,#s-batalha.espec .toque{display:none}
 #s-batalha.espec::after{content:'👁 ASSISTINDO · Enter pra falar no chat · ESC pra sair';position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(40,30,70,.9);border:2px solid #9b7bff;color:#e6dcff;font:900 14px Nunito,sans-serif;padding:8px 16px;border-radius:12px;pointer-events:none;white-space:nowrap}
+.ferr{width:min(1100px,96vw)}
+.ferGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;border:2px solid var(--ln);border-radius:18px;padding:14px;background:linear-gradient(160deg,rgba(120,40,20,.35),rgba(13,12,18,.5))}
+.ferEsq{display:flex;flex-direction:column;gap:10px}.bigorna{position:relative;aspect-ratio:1.25;border-radius:16px;background:radial-gradient(circle at 50% 55%,#5a2a18,#2a120c);border:2px solid #8a4a20;overflow:hidden}
+.bigorna .fs{position:absolute;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:14px;border:3px solid #c98a3a;background:#1d1210;display:grid;place-items:center;cursor:pointer;color:#c9a07a;font:900 12px Nunito;text-align:center;padding:4px;box-shadow:inset 0 0 12px rgba(0,0,0,.6)}
+.bigorna .fs canvas{width:100%;height:100%}.bigorna .fs.item{width:30%;border-color:#ffc83d;box-shadow:0 0 18px rgba(255,200,61,.35)}.bigorna .fs .lv{position:absolute;bottom:3px;right:6px;font:900 13px Nunito;color:#ffe9a0;text-shadow:0 1px 0 #000}
+.bigorna .seta{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:900 34px Nunito;color:#ffc83d;text-shadow:0 2px 0 #000}
+.bigorna.bate{animation:bate .18s 6}@keyframes bate{50%{transform:translate(2px,-3px) rotate(.6deg)}}
+.bigorna .faisca{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#ffe23d;box-shadow:0 0 8px #ff9a3d;animation:faisca .7s ease-out forwards}@keyframes faisca{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.bigorna .res{position:absolute;inset:auto 0 8px 0;text-align:center;font:clamp(18px,3vw,30px) 'Lilita One';text-shadow:0 3px 0 #000}.res.ok{color:#7ee08a}.res.nao{color:#ff6b7a}
+.ferInfo{background:rgba(13,12,18,.6);border:2px solid var(--ln);border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px;line-height:1.5}.ferInfo .tot{font:22px 'Lilita One';color:#7ee08a}.ferInfo .sub{color:var(--mu)}
+.ferDir h4{display:flex;align-items:baseline;gap:8px;margin:0 0 8px}.ferDir h4 small{font:800 12px Nunito;color:#ffc83d}.ferDir .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#ffc83d;color:#3b1600;font:900 14px Nunito}
+.ferItens{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;max-height:300px;overflow:auto;margin-bottom:14px;padding:2px}
+.ferItens button,.ferPedras button{position:relative;appearance:none;aspect-ratio:1;border:2px solid #4b4060;border-radius:12px;background:var(--pn2);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;font:inherit}
+.ferItens button canvas,.ferPedras button canvas{width:90%;height:56%}.ferItens button span,.ferPedras button span{font:12px/1.05 'Lilita One';text-align:center}
+.ferItens button.sel{border-color:#ffc83d;background:#2e2614}.ferItens button.dest{border-color:#3db7ff;background:#13283a}.ferItens button:disabled{opacity:.35;cursor:default}
+.ferItens .lvB{left:4px;top:4px}
+.ferPedras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ferPedras .pd>button[data-pa]{aspect-ratio:1.5}.ferPedras .pd>.mini{aspect-ratio:auto;min-height:30px;display:block}.bigorna{aspect-ratio:1.5}.ferPedras .pd{display:flex;flex-direction:column;gap:4px}.ferPedras .pd .mini{min-height:30px;padding:2px 6px;font-size:12px}
+.ferPedras button .qt{position:absolute;right:6px;bottom:4px;font:900 14px Nunito;color:#fff;text-shadow:0 1px 0 #000}
+@media(max-width:860px){.ferGrid{grid-template-columns:minmax(0,1fr)}}
 .aviso{position:absolute;left:50%;top:28%;transform:translateX(-50%);font:clamp(26px,5vw,46px) 'Lilita One';text-shadow:0 4px 0 #000,0 0 20px #000;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center;max-width:94vw}
 .aviso.on{opacity:1}
 @media(max-width:820px){.bBot{grid-template-columns:auto minmax(0,1fr) auto;gap:6px}.bArma{display:none}#bMini{width:120px;height:66px}.placar{min-width:120px;font-size:12px}.bAng{min-width:0;font-size:20px}.bAng canvas{width:40px;height:40px}.meio{padding:4px 8px}}
@@ -284,7 +303,7 @@ h4{font:20px 'Lilita One';font-weight:400;margin:6px 0}
 .carta:hover:not(.aberta) .verso{filter:brightness(1.12)}
 .carta .frente em{font:clamp(14px,2vw,22px)/1 'Lilita One';font-style:normal;word-break:break-word}.carta .frente small{font-weight:800;font-size:11px;color:#cfc6dc}.carta .frente i{font-style:normal;font-weight:900;font-size:11px;color:#1a0d2a;background:#fff;border-radius:6px;padding:1px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .carta.minha .frente{border-color:#ffe23d;box-shadow:0 0 18px rgba(255,226,61,.6)}.carta.outro .frente{border-color:#ff8a95}.carta.sobra{opacity:.5}
-em.moeda{color:#ffc83d}em.xp{color:#7ee08a}em.ouro{color:#f2c230;text-shadow:0 0 10px #f2c230}em.piroco{background:linear-gradient(90deg,#ff4d5e,#ffb12b,#3df07a,#3db7ff,#b65cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+em.pedra{color:#9fd8ff;text-shadow:0 0 10px #4aa8ff}em.moeda{color:#ffc83d}em.xp{color:#7ee08a}em.ouro{color:#f2c230;text-shadow:0 0 10px #f2c230}em.piroco{background:linear-gradient(90deg,#ff4d5e,#ffb12b,#3df07a,#3db7ff,#b65cff);-webkit-background-clip:text;background-clip:text;color:transparent}
 @media(max-width:700px){.cartas{grid-template-columns:repeat(5,minmax(0,1fr))}.cartasTopo b{font-size:44px;min-width:54px}.cartasTopo h2{font-size:26px}}
 .carta .frente .cimg{width:86%;height:46%;display:block;flex:none}
 .carta .frente{justify-content:flex-start;padding-top:8px}
@@ -298,6 +317,8 @@ em.moeda{color:#ffc83d}em.xp{color:#7ee08a}em.ouro{color:#f2c230;text-shadow:0 0
 button.slotI{cursor:pointer;background:var(--pn2)}button.slotI:hover{border-color:#8a76a8}
 .slotI.vazio{border-style:dashed;border-color:#2e2840}
 .slotI canvas{width:90%;height:52%}.slotI span{font:13px/1.05 'Lilita One';text-align:center}
+.lvB{position:absolute;left:4px;top:4px;font:800 10px Nunito;font-style:normal;background:linear-gradient(90deg,#3db7ff,#b65cff);color:#fff;border-radius:5px;padding:1px 5px}
+.fcB{display:inline-block;font:900 13px Nunito;color:#ffe9a0;background:linear-gradient(90deg,#7a3a00,#c46a00);border:1px solid #ffc83d;border-radius:8px;padding:1px 8px;vertical-align:middle}.fcB.grande{font-size:18px;margin:4px 0}.fcS{display:block;font:800 11px Nunito;color:#ffd27a;margin-top:-2px}
 .slotI b{position:absolute;top:4px;right:4px;font:800 9px Nunito;background:var(--ouro);color:#3b1600;border-radius:5px;padding:1px 4px}
 .slotI.eq{border-color:var(--ouro);background:#2e2614;box-shadow:0 0 12px rgba(255,200,61,.35)}
 .slotI.lend{border-color:#b65cff}.slotI.lend span{background:linear-gradient(90deg,#ff4d5e,#ffb12b,#3df07a,#3db7ff,#b65cff);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -358,6 +379,7 @@ button.slotI{cursor:pointer;background:var(--pn2)}button.slotI:hover{border-colo
       <button class="b go" data-ir="online">ONLINE</button>
       <button class="b go2" data-ir="jogar">CONTRA BOTS</button>
       <button class="b" data-ir="inventario">INVENTÁRIO</button>
+      <button class="b" data-ir="ferreiro">⚒ FERREIRO</button>
       <button class="b" data-ir="loja">LOJA</button>
       <button class="b" data-ir="ranking">RANKING</button>
     </div>
@@ -444,6 +466,19 @@ button.slotI{cursor:pointer;background:var(--pn2)}button.slotI:hover{border-colo
         <button class="b" id="trocaPers" style="width:100%">TROCAR PERSONAGEM</button>
       </div>
       <div class="invDir"><div class="slotsInv" id="slotsInv"></div><p class="rod" id="invInfo"></p></div>
+    </div>
+  </div>
+</section>
+<section class="tela" id="s-ferreiro">
+  <div class="pn ferr">
+    <div class="cab"><h2>⚒ ferreiro</h2><button class="mini fecha" data-ir="menu" aria-label="fechar">✕</button></div>
+    <div class="tabs" id="ferTabs"><button class="tab on" data-fab="forte">Fortalecimento</button><button class="tab" data-fab="transf">Transferência</button></div>
+    <div class="ferGrid">
+      <div class="ferEsq"><div class="bigorna" id="ferBig"></div><div class="ferInfo" id="ferInfo"></div><button class="b go" id="ferBtn">FORTALECER</button></div>
+      <div class="ferDir">
+        <h4><b class="num">1</b> equipamento <small id="ferH1">primeiro escolhe o equip que quer fortalecer</small></h4><div class="ferItens" id="ferItens"></div>
+        <div id="ferPedBox"><h4><b class="num">2</b> pedras <small>toca na pedra pra colocar (até 3)</small></h4><div class="ferPedras" id="ferPedras"></div></div>
+      </div>
     </div>
   </div>
 </section>
@@ -543,6 +578,17 @@ const ARMAS=[
  {id:'pedra',nome:'Pedrada',preco:0,v:[200,180,130,30,40],ang:[20,65],desc:'estilingue e pedra. o clássico de quem tá liso.'}
 ];
 /* batalha: valores fáceis de ajustar */
+/* FERREIRO: nível 1..7 de arma, chapéu e asa. pedras I/II/III dão chance por nível atual (soma das pedras, máx 100%) */
+const NIV_MAX=7,TRANSF_CUSTO=3000;
+const PEDRAS_UP=[null,{n:1,id:'up1',nome:'Pedra de Upgrade I',preco:1000,c1:'#bfe8ff',c2:'#1f6fd6'},{n:2,id:'up2',nome:'Pedra de Upgrade II',preco:2500,c1:'#f0c8ff',c2:'#7a2fd6'},{n:3,id:'up3',nome:'Pedra de Upgrade III',preco:4000,c1:'#ffd0b0',c2:'#c41f3a'}];
+const CHANCE_UP=[null,[0,80,45,25,12,6,3],[0,100,70,40,22,12,6],[0,100,90,60,35,18,10]]; /* CHANCE_UP[pedra][nível atual] em % */
+const nivItem=id=>{const v=(S.niv&&S.niv[id])|0;return v>=1&&v<=NIV_MAX?v:1};
+const tipoItem=id=>AA(id)?'arma':((ACZ(id)||{}).tipo||'');
+const upavel=id=>['arma','cabeca','costas'].includes(tipoItem(id));
+const bonusArma=L=>1+.04*(L-1),armadura=L=>.015*(L-1),agil=L=>.04*(L-1),stExtra=(lc,ls)=>Math.round(15*((lc-1)+(ls-1))/12);
+const nvA=c=>(c&&c.nv&&c.nv.a)||1,nvC=c=>(c&&c.nv&&c.nv.c)||1,nvS=c=>(c&&c.nv&&c.nv.s)||1;
+const stMax=c=>STAMINA+stExtra(nvC(c),nvS(c));
+const nvMeu=()=>({a:nivItem(S.arma),c:S.cos.cabeca?nivItem(S.cos.cabeca):1,s:S.cos.costas?nivItem(S.cos.costas):1});
 const STAMINA=250,PASSO=5,VENTO_MAX=5,VENTO_PASSO=1.2,AVIAO_CD=3;
 /* invisível (tecla E): some pros inimigos por 2 turnos teus, volta se tomar dano; recarga de 2 turnos */
 const INVIS_DUR=2,INVIS_CD=2;
@@ -570,10 +616,10 @@ const rad=g=>g*Math.PI/180, meio=a=>(a.ang[0]+a.ang[1])/2;
 
 /* ================= SAVE ================= */
 const KEY='simastank-v2';
-const novo=()=>({nome:'',moedas:3000,pers:'nerivan',pele:{},armas:['pedra'],arma:'pedra',modo:'bot1',dif:'tio',arena:'simas',cosm:[],cos:{cabeca:null,costas:null}});
+const novo=()=>({nome:'',moedas:3000,pers:'nerivan',pele:{},armas:['pedra'],arma:'pedra',modo:'bot1',dif:'tio',arena:'simas',cosm:[],cos:{cabeca:null,costas:null},niv:{},pedras:{1:0,2:0,3:0}});
 let S=novo();
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&typeof r==='object')S=Object.assign(novo(),r);else{const v=JSON.parse(localStorage.getItem('simastank-save')||'null');if(v){S.nome=v.nome||'';S.pers=v.pers||S.pers;S.pele=v.pele||{}}}}catch(e){}
-if(!Array.isArray(S.cosm))S.cosm=[];if(!S.cos||typeof S.cos!=='object')S.cos={cabeca:null,costas:null,balao:null};
+if(!Array.isArray(S.cosm))S.cosm=[];if(!S.niv||typeof S.niv!=='object')S.niv={};if(!S.pedras||typeof S.pedras!=='object')S.pedras={1:0,2:0,3:0};if(!S.cos||typeof S.cos!=='object')S.cos={cabeca:null,costas:null,balao:null};
 S.armas=S.armas.filter(AA);if(!S.armas.includes('pedra'))S.armas.unshift('pedra');if(!S.armas.includes(S.arma))S.arma='pedra';if(!ACH(S.pers))S.pers='nerivan';
 const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const pele=id=>S.pele[id]??(CHARS.find(c=>c.id===id)?.pd??2);
@@ -799,7 +845,7 @@ let tela='menu',verPers=S.pers,aba='armas',verArma=S.arma;
 function vai(n){
  if(n==='personagens'||n==='mochila')n='inventario';
  if(n!=='loja')aba='armas';
- if(!['menu','jogar','inventario','loja','batalha','perfil','ranking','online','sala'].includes(n))n='menu';
+ if(!['menu','jogar','inventario','loja','batalha','perfil','ranking','online','sala','ferreiro'].includes(n))n='menu';
  if(n==='sala'&&!NET.sala)n='online';
  if(tela==='sala'&&n!=='sala'&&n!=='batalha'&&NET.sala&&!(G&&G.online)){saiSala()}
  if(tela==='batalha'&&n!=='batalha')musicaPara();
@@ -812,6 +858,7 @@ function vai(n){
  if(n==='sala')rSala();
  if(n==='perfil'){const pk=perfilPedido||chave(S.nome);perfilPedido=null;rPerfil(pk)}
  if(n==='ranking')rRanking();
+ if(n==='ferreiro')rFerreiro();
  window.scrollTo(0,0);
 }
 function irPara(n){if(location.hash==='#'+n)vai(n);else location.hash=n}
@@ -848,7 +895,7 @@ function rLoja(){
  $('lojaTit').textContent=mo?'inventário':'loja do simas';
  $('lojaSub').textContent=mo?'tua mochila: escolhe qual arma tu leva pra batalha. as habilidades vêm de graça e gastam stamina.':'arma comprada é tua pra sempre. depois é só equipar.';
  $('tabs').innerHTML='';$('tabs').style.display='none';
- if(mo){if(!AA(verArma))verArma=S.arma}else if(!AA(verArma)&&!ACZ(verArma))verArma=S.arma;
+ if(mo){if(!AA(verArma))verArma=S.arma}else if(!AA(verArma)&&!ACZ(verArma)&&!pedraDe(verArma))verArma=S.arma;
  if(!mo)$('lojaSub').textContent='tudo que comprar é teu pra sempre. arma tu equipa aqui; chapéu, asa e balão de fala tu equipa no inventário.';
  if(mo){const a=AA(S.arma);
   $('lado').innerHTML=`<h4>arma equipada</h4><div class="slotG"><canvas data-arm="${a.id}"></canvas><div><b>${a.nome}</b><span class="angs">melhor ângulo ${a.ang[0]}° a ${a.ang[1]}°</span></div></div>
@@ -856,14 +903,28 @@ function rLoja(){
   <h4 style="margin-top:16px">habilidades da batalha · stamina ${STAMINA} por turno</h4><div class="hl">${HAB.map(h=>`<div><b>${h.nome}</b><span>${h.d} · tecla ${h.tecla}</span><em>${h.custo} stm</em></div>`).join('')}<div><b>POW</b><span>enche tomando e causando dano e +25% a cada turno · não gasta stamina · tecla B</span><em>grátis</em></div><div><b>poção</b><span>cura ${POCAO} de vida, uma por partida · tecla Q</span><em>grátis</em></div></div><p class="rod">pode empilhar até zerar: +2 +50% +10% gasta os 250. +2 +2 gasta 240 e sobra 10 pra andar.</p>`;
  }else{
   const sec=(tp,tit)=>`<h4 style="margin-top:16px">${tit}</h4><div class="itens">${COSM.filter(c=>c.tipo===tp).map(cardCos).join('')}</div>`;
-  $('lado').innerHTML=`<h4>armas</h4><div class="itens">${ARMAS.map(i=>{const tem=S.armas.includes(i.id);return `<button class="it ${verArma===i.id?'sel':''} ${i.lendaria?'lend':''}" data-ver="${i.id}"><canvas data-arm="${i.id}"></canvas><b>${i.nome}</b><span class="pr ${tem?'tem':''}">${S.arma===i.id?'equipada':tem?'já é tua':i.lendaria?'lendária · só nas cartas':preco(i.preco)}</span></button>`}).join('')}</div>`+sec('cabeca','chapéus (cabeça)')+sec('costas','asas (costas)')+sec('balao','balões de fala (aparecem no chat)');
+  $('lado').innerHTML=`<h4>armas</h4><div class="itens">${ARMAS.map(i=>{const tem=S.armas.includes(i.id);return `<button class="it ${verArma===i.id?'sel':''} ${i.lendaria?'lend':''}" data-ver="${i.id}"><canvas data-arm="${i.id}"></canvas><b>${i.nome}</b><span class="pr ${tem?'tem':''}">${S.arma===i.id?'equipada':tem?'já é tua':i.lendaria?'lendária · só nas cartas':preco(i.preco)}</span></button>`}).join('')}</div>`+sec('cabeca','chapéus (cabeça)')+sec('costas','asas (costas)')+sec('balao','balões de fala (aparecem no chat)')+`<h4 style="margin-top:16px">pedras de upgrade (usa no ferreiro)</h4><div class="itens">${[1,2,3].map(n=>{const P=PEDRAS_UP[n];return `<button class="it ${verArma===P.id?'sel':''}" data-ver="${P.id}"><canvas data-ped="${n}"></canvas><b>${P.nome}</b><span class="pr">${preco(P.preco)} · tem ${S.pedras[n]|0}</span></button>`}).join('')}</div>`;
+  document.querySelectorAll('#lado canvas[data-ped]').forEach(c=>{const [x,w,h]=fit(c);x.clearRect(0,0,w,h);desenhaPedra(x,+c.dataset.ped,w/2,h/2,Math.min(w,h)*.34)});
   document.querySelectorAll('#lado canvas[data-cos]').forEach(c=>iconeCos(c,c.dataset.cos));
  }
  rDet();
  document.querySelectorAll('#lado canvas[data-arm]').forEach(c=>icone(c,c.dataset.arm,1));
 }
+function desenhaPedra(x,n,cx,cy,r){
+ const P=PEDRAS_UP[n]||PEDRAS_UP[1];x.save();x.translate(cx,cy);
+ const g=x.createRadialGradient(0,0,r*.1,0,0,r*1.6);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,r*1.5,0,7);x.fill();
+ const pts=[[0,-1],[.62,-.55],[.78,.15],[.4,.9],[-.42,.92],[-.8,.2],[-.6,-.58]].map(([a,b])=>[a*r,b*r]);
+ const gg=x.createLinearGradient(-r,-r,r,r);gg.addColorStop(0,P.c1);gg.addColorStop(1,P.c2);x.fillStyle=gg;x.strokeStyle='rgba(10,10,30,.75)';x.lineWidth=Math.max(1.5,r*.06);
+ x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill();x.stroke();
+ x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=Math.max(1,r*.04);x.beginPath();x.moveTo(0,-r);x.lineTo(-.1*r,-.05*r);x.lineTo(.4*r,.9*r);x.moveTo(-.1*r,-.05*r);x.lineTo(-.8*r,.2*r);x.moveTo(-.1*r,-.05*r);x.lineTo(.78*r,.15*r);x.stroke();
+ x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.ellipse(-.3*r,-.45*r,r*.16,r*.08,-.6,0,7);x.fill();
+ x.fillStyle='#fff';x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=3;x.font=`${Math.round(r*.55)}px 'Lilita One',sans-serif`;x.textAlign='center';x.strokeText(['','I','II','III'][n],r*.55,r*.85);x.fillText(['','I','II','III'][n],r*.55,r*.85);x.textAlign='start';x.restore();
+}
+const pedraDe=id=>PEDRAS_UP.find(q=>q&&q.id===id);
+function compraPedra(n){const P=PEDRAS_UP[n];if(S.moedas<P.preco){bip(150,.25,'sawtooth');toast(`tá liso. faltam ${(P.preco-S.moedas).toLocaleString('pt-BR')} SimasCoins`);return false}S.moedas-=P.preco;S.pedras[n]=(S.pedras[n]|0)+1;salva();topo();caching();toast(`comprou ${P.nome} (tem ${S.pedras[n]})`);return true}
 const cardCos=c=>{const tem=S.cosm.includes(c.id);return `<button class="it ${verArma===c.id?'sel':''} ${c.tipo==='costas'?'raro':''}" data-ver="${c.id}"><canvas data-cos="${c.id}"></canvas><b>${c.nome}</b><span class="pr ${tem?'tem':''}">${tem?'já é teu':preco(c.preco)}</span></button>`};
 function rDet(){
+ const pd=pedraDe(verArma);if(pd){const n=pd.n,ch=CHANCE_UP[n];$('det').innerHTML=`<h3>${pd.nome}</h3><p class="desc">bota no ferreiro junto com uma arma, chapéu ou asa pra tentar subir o nível. pode usar até 3 pedras de uma vez (as chances somam). falhou, a pedra quebra mas o item não perde nível.</p><div class="tags"><span>tu tem ${S.pedras[n]|0}</span><span>nível máx ${NIV_MAX}</span></div><p class="angs">chance por pedra: ${ch.slice(1).map((v,i)=>`Lv${i+1}→${i+2}: ${v}%`).join(' · ')}</p><button class="b go" id="acao" style="width:100%">COMPRAR · ${pd.preco.toLocaleString('pt-BR')}</button>`;$('acao').onclick=()=>{if(compraPedra(n))rLoja()};return}
  const cz=ACZ(verArma);if(cz){const tem=S.cosm.includes(cz.id);$('det').innerHTML=`<h3>${cz.nome}</h3><p class="desc">${cz.desc}</p><div class="tags"><span>${cz.tipo==='cabeca'?'vai na cabeça':cz.tipo==='balao'?'balão do chat':'vai nas costas'}</span>${cz.tipo==='costas'?'<span>item raro</span>':''}</div>${tem?`<button class="b cinza" disabled style="width:100%">JÁ É TEU · EQUIPA NO INVENTÁRIO</button>`:`<button class="b go" id="acao" style="width:100%">COMPRAR · ${cz.preco.toLocaleString('pt-BR')}</button>`}`;const b=$('acao');if(b)b.onclick=()=>compraCos(cz);return}
  const a=AA(verArma)||AA('pedra'),tem=S.armas.includes(a.id);
  const bt=!tem&&a.lendaria?`<button class="b cinza" disabled style="width:100%">SÓ NAS CARTAS DO ONLINE</button>`:!tem?`<button class="b go" id="acao" style="width:100%">COMPRAR · ${a.preco.toLocaleString('pt-BR')}</button>`:S.arma===a.id?`<button class="b cinza" disabled style="width:100%">EQUIPADA</button>`:`<button class="b go" id="acao" style="width:100%">EQUIPAR</button>`;
@@ -871,7 +932,7 @@ function rDet(){
  const b=$('acao');if(b)b.onclick=()=>tem?equipa(a):compra(a);
 }
 function compraCos(c){if(S.moedas<c.preco){bip(150,.25,'sawtooth');toast(`tá liso. faltam ${(c.preco-S.moedas).toLocaleString('pt-BR')} SimasCoins`);return}S.moedas-=c.preco;S.cosm.push(c.id);salva();caching();topo();toast(`${c.nome} comprado! tá no inventário`);rLoja()}
-function equipa(a){S.arma=a.id;salva();bip(760);toast(`${a.nome} equipada`);rLoja()}
+function equipa(a){setTimeout(atualizaFC,50);S.arma=a.id;salva();bip(760);toast(`${a.nome} equipada`);rLoja()}
 function compra(a){
  if(S.moedas<a.preco){bip(150,.25,'sawtooth');toast(`tá liso. faltam ${(a.preco-S.moedas).toLocaleString('pt-BR')} SimasCoins`);return}
  S.moedas-=a.preco;S.armas.push(a.id);S.arma=a.id;salva();caching();topo();toast(`${a.nome} comprada e equipada`);rLoja();
@@ -1086,7 +1147,7 @@ function novaBatalha(){
  const aid=FAB[S.arena]?S.arena:pega(Object.keys(FAB));
  A=constroi(aid);
  const eu=ACH(S.pers),outros=CHARS.filter(c=>c.id!==eu.id).sort(()=>Math.random()-.5);
- const mk=(ch,time,bot,nome,arma)=>({ch,time,bot,nome,arma,hp:VIDA,x:0,y:0,vy:0,lado:time?-1:1,ang:meio(AA(arma)),st:STAMINA,morto:false,voando:false,cdAviao:0,dor:0,ult:null,pow:0,pocao:true,i:Math.random()*9});
+ const mk=(ch,time,bot,nome,arma)=>({ch,time,bot,nome,arma,nv:bot?{a:1,c:1,s:1}:nvMeu(),hp:VIDA,x:0,y:0,vy:0,lado:time?-1:1,ang:meio(AA(arma)),st:STAMINA,morto:false,voando:false,cdAviao:0,dor:0,ult:null,pow:0,pocao:true,i:Math.random()*9});
  const t0=[mk(eu,0,false,S.nome||eu.nome,S.arma)],t1=[];
  if(m.n===2)t0.push(mk(outros[0],0,true,outros[0].nome,pega(ARMAS.filter(a=>!a.lendaria)).id));
  for(let i=0;i<m.n;i++){const o=outros[i+1],ad=mk(o,1,true,o.nome,pega(ARMAS.filter(a=>!a.lendaria)).id);if(m.teste){ad.online=true;ad.nome=o.nome+' (online)'}t1.push(ad)}
@@ -1114,7 +1175,7 @@ function proximoTurno(){
 }
 function aplicaTurno(extra){
  const c=G.chars[G.ordem[G.vez]];if(!c)return;G.atual=c;G.turno++;G.extra=!!extra;G.atirou=false;G.angDir=0;G.resEnviado=false;G.resOk=false;G.espera=0;G.espT=0;G.esperaVoo=0;G.projs=[];G.cutin=null;
- c.st=extra?Math.floor(STAMINA/2):STAMINA;if(c.cdAviao>0&&!extra)c.cdAviao--;if(!extra){if(c.invis>0){c.invis--;if(!c.invis)G.txts.push({x:c.x,y:c.y-70,t:0,txt:'VISÍVEL',cor:'#9fe7ff',g:16})}if(c.cdInvis>0)c.cdInvis--}G.buff=0;G.buffN=0;for(const k of G.chars)if(k.fant)k.fant.st=FANT_ST;G.usos=[];G.powOn=false;ganhaPow(c,POW_TURNO);for(const k of G.chars){if(k.angAntes!=null&&k.ang>90){k.ang=k.angAntes}k.angAntes=null;k.ang=cl(Math.round(k.ang),ANG_MIN,90)}G.tempo=TEMPO;G.poder=0;G.carrega=false;G.fase='mira';G.andaAcc=0;G.movT=0;
+ c.st=extra?Math.floor(stMax(c)/2):stMax(c);if(c.cdAviao>0&&!extra)c.cdAviao--;if(!extra){if(c.invis>0){c.invis--;if(!c.invis)G.txts.push({x:c.x,y:c.y-70,t:0,txt:'VISÍVEL',cor:'#9fe7ff',g:16})}if(c.cdInvis>0)c.cdInvis--}G.buff=0;G.buffN=0;for(const k of G.chars)if(k.fant)k.fant.st=FANT_ST;G.usos=[];G.powOn=false;ganhaPow(c,POW_TURNO);for(const k of G.chars){if(k.angAntes!=null&&k.ang>90){k.ang=k.angAntes}k.angAntes=null;k.ang=cl(Math.round(k.ang),ANG_MIN,90)}G.tempo=TEMPO;G.poder=0;G.carrega=false;G.fase='mira';G.andaAcc=0;G.movT=0;
  G.tick=0;if(c.bot)G.bot={f:'pensa',t:rnd(.6,1.1)};if(extra){bip(660,.1,'triangle',.07);setTimeout(()=>bip(990,.25,'triangle',.07),110);sorte(ehMeu(c)?'Deu sorte, é sua vez de novo':c.nome+' deu sorte, joga de novo')}else if(ehMeu(c)){toca(SOM.turno);aviso('tua vez!',1)}
  rHabsB();rPlacar();rFant();
 }
@@ -1176,7 +1237,7 @@ function explode(p){
  const a=AA(p.arma),R=RAIO[p.arma]*(p.pw==='massa'?1.8:p.pw==='tres'?1.25:1);efeito(p.x,p.y,p.pw&&p.arma==='raio'?'roxo':p.arma,R);G.treme=Math.min(14,G.treme+7);
  let total=0;const danos=[];
  for(const c of G.chars){if(c.morto||c.voando)continue;const [cx,cy]=centro(c),d=Math.hypot(cx-p.x,cy-p.y);if(d>R+HB)continue;
-  const def=AA(c.arma).v[2];let dmg=a.v[0]*(1+a.v[1]/500)*(1-def/(def+500))*p.mult*(1-.45*Math.min(1,d/(R+HB)));
+  const def=AA(c.arma).v[2]*bonusArma(nvA(c));let dmg=a.v[0]*bonusArma(nvA(p.dono))*(1+a.v[1]/500)*(1-def/(def+500))*(1-armadura(nvC(c)))*p.mult*(1-.45*Math.min(1,d/(R+HB)));
   const cab=p.cabeca&&c===p.alvo,crit=Math.random()<a.v[4]/1000+(cab?CRIT_CABECA:0),proprio=c===p.dono||c.time===p.dono.time;if(cab)G.txts.push({x:cx,y:cy-62,t:0,txt:'NA CABEÇA!',cor:'#ffffff',g:16});if(crit)dmg*=1.5;if(proprio)dmg*=AUTO_DANO; /* tiro próprio ou do parceiro */dmg=Math.round(dmg);if(dmg>0)apareceu(c);c.hp=Math.max(proprio?1:0,c.hp-dmg);c.dor=.8;c.ultAtk=p.dono;ganhaPow(c,dmg*POW_RECEBE);if(c.time!==p.dono.time)ganhaPow(p.dono,dmg*POW_CAUSA);total+=dmg;
   G.txts.push({x:cx,y:cy-40,t:0,txt:(crit?'CRÍTICO -':'-')+dmg,cor:crit?'#ffe23d':'#ff5a6b',g:crit?24:19});danos.push([idxDe(c),dmg,crit?1:0,cab?1:0]);
   if(c.hp<=0)morre(c,'foi de base')}
@@ -1211,7 +1272,7 @@ function andar(c,dir){
 }
 function fisica(dt){for(const c of G.chars){if(c.morto||c.voando)continue;if(c.dor>0)c.dor-=dt;
  if(!solid(c.x,c.y+1)){c.vy=Math.min(900,c.vy+GRAV*dt);let mv=c.vy*dt;while(mv>0){if(solid(c.x,c.y+1)){c.vy=0;break}c.y++;mv--}if(c.y>WH+40)morre(c,'caiu no limbo')}else c.vy=0}}
-const custoPasso=c=>1/(1+AA(c.arma).v[3]/250); /* ~1 de stamina por px (agilidade alta gasta menos) */
+const custoPasso=c=>(1-agil(nvS(c)))/(1+AA(c.arma).v[3]*bonusArma(nvA(c))/250); /* ~1 de stamina por px (agilidade alta gasta menos) */
 function anda(c,dir,dt,lim){c.lado=dir;G.andaAcc+=70*dt;let n=0;while(G.andaAcc>=1&&(lim==null||n<lim)){G.andaAcc--;const k=custoPasso(c);if(c.st<k||!andar(c,dir)){G.andaAcc=0;return n||-1}c.st-=k;n++}return n}
 
 /* ================= POW e POÇÃO ================= */
@@ -1530,7 +1591,7 @@ function hud(t){
  const ref=ehMeu(c)?c:meuChar();
  const pv=ehMeu(c)?G.poder:0;$('bForca').style.width=pv+'%';$('bForcaN').textContent=ehMeu(c)?Math.round(pv):'?';
  const u=$('bUlt');if(ref&&ref.ult!=null){u.style.display='block';u.style.left=ref.ult+'%'}else u.style.display='none';
- const sc=c||ref;$('bStam').style.width=(sc?sc.st/STAMINA*100:0)+'%';$('bStamN').textContent=sc?Math.floor(sc.st):'';
+ const sc=c||ref;$('bStam').style.width=(sc?sc.st/stMax(sc)*100:0)+'%';$('bStamN').textContent=sc?Math.floor(sc.st):'';
  if(c&&Math.floor(c.st)!==G.stHud)rHabsB();
  if(ref){$('bAngN').textContent=Math.round(ref.ang);if(G.armaHud!==ref.arma){G.armaHud=ref.arma;icone($('bArmaC'),ref.arma,1)}desenhaDial(ref)}
  desenhaPow(t||0);
@@ -1693,7 +1754,16 @@ function nivel(xp){let l=1,r=Math.max(0,xp|0);while(r>=proxNivel(l)){r-=proxNive
 const chave=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24);
 function semanaAtual(){const d=new Date(Date.now()-3*3600e3),t=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())),dia=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dia);const ano=t.getUTCFullYear(),sem=Math.ceil(((t-Date.UTC(ano,0,1))/864e5+1)/7);return ano+'-S'+String(sem).padStart(2,'0')}
 const num=v=>{v=Number(v);return isFinite(v)&&v>0?Math.floor(v):0};
-const limpaPerfil=(k,d)=>({k,nome:String(d&&d.nome||k).slice(0,14),pers:ACH(d&&d.pers)?d.pers:'nerivan',vit:num(d&&d.vit),der:num(d&&d.der),emp:num(d&&d.emp),kills:num(d&&d.kills),xp:num(d&&d.xp),moedas:num(d&&d.moedas),semana:String(d&&d.semana||''),killsSem:num(d&&d.killsSem)});
+const FC_ARMA={pedra:60,bosta:90,monjaro:120,bujao:150,raio:200,piroco:500};
+function calcFC(p){
+ const jog=p.vit+p.der+p.emp,pct=jog?p.vit/jog:.5,peso=Math.min(1,jog/10),lv=L=>1+.25*(L-1);
+ let fc=300+nivel(p.xp).l*30+(pct-.5)*1000*peso+(FC_ARMA[S.arma]||60)*lv(nivItem(S.arma));
+ if(ACZ(S.cos.cabeca))fc+=ACZ(S.cos.cabeca).preco/25*lv(nivItem(S.cos.cabeca));
+ if(ACZ(S.cos.costas))fc+=ACZ(S.cos.costas).preco/25*lv(nivItem(S.cos.costas));
+ if(ACZ(S.cos.balao))fc+=ACZ(S.cos.balao).preco/50;
+ return Math.max(0,Math.round(fc));
+}
+const limpaPerfil=(k,d)=>({k,nome:String(d&&d.nome||k).slice(0,14),pers:ACH(d&&d.pers)?d.pers:'nerivan',vit:num(d&&d.vit),der:num(d&&d.der),emp:num(d&&d.emp),kills:num(d&&d.kills),xp:num(d&&d.xp),moedas:num(d&&d.moedas),semana:String(d&&d.semana||''),killsSem:num(d&&d.killsSem),fc:num(d&&d.fc)});
 /* no site: Firestore (coleção tank/{chave}, login anônimo). no artefato do Claude: banco do artefato. sem nada: só neste navegador */
 const FB_CFG={apiKey:"AIzaSyA0G_qSK5eEVzGnLskGS8leXCwC7XNzK0A",authDomain:"simasfitness2.firebaseapp.com",projectId:"simasfitness2",storageBucket:"simasfitness2.firebasestorage.app",messagingSenderId:"1068623437415",appId:"1:1068623437415:web:63ccdb065e991452563ec2"};
 const dbP=(async()=>{
@@ -1708,7 +1778,7 @@ const LKEY='simastank-perfis';
 function locais(){try{return JSON.parse(localStorage.getItem(LKEY)||'{}')||{}}catch(e){return {}}}
 function guardaLocal(k,p){try{const L=locais();L[k]=p;localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}}
 async function lePerfil(k){const db=await dbP;if(db){try{const s=await db.doc('perfis/'+k).get();if(s.exists)return limpaPerfil(k,s.data());return locais()[k]?limpaPerfil(k,locais()[k]):null}catch(e){}}return locais()[k]?limpaPerfil(k,locais()[k]):null}
-async function gravaPerfil(p){const {k,...corpo}=p;guardaLocal(k,corpo);const db=await dbP;if(db){try{await db.doc('perfis/'+k).set(corpo);return true}catch(e){}}return false}
+async function gravaPerfil(p){if(p.k===chave(S.nome)){p.fc=calcFC(p);S.fcUlt=p.fc;salva()}const {k,...corpo}=p;guardaLocal(k,corpo);const db=await dbP;if(db){try{await db.doc('perfis/'+k).set(corpo);return true}catch(e){}}return false}
 async function todosPerfis(){const db=await dbP;if(db){try{const q=await db.collection('perfis').limit(1000).get();return q.docs.map(d=>limpaPerfil(d.id,d.data()))}catch(e){}}return Object.entries(locais()).map(([k,d])=>limpaPerfil(k,d))}
 /* fim de partida: venc 0 = ganhou, 1 = perdeu, -1 = empate */
 async function registraPartida(venc,kills,multi){
@@ -1737,7 +1807,7 @@ async function rPerfil(k){
  const meu=k===chave(S.nome),d=p||limpaPerfil(k,{nome:meu?S.nome:k,pers:meu?S.pers:'nerivan'});
  if(!p&&!meu){box.innerHTML=`<p class="vazio">não achei ninguém chamado "${escH(k)}".</p>`;return}
  const nv=nivel(d.xp),jog=d.vit+d.der+d.emp,pct=jog?Math.round(d.vit/jog*100):0,ks=d.semana===semanaAtual()?d.killsSem:0;
- box.innerHTML=`<div class="perfTopo"><canvas id="perfCv"></canvas><div><div class="perfNome">${escH(d.nome)}${meu?' <small>(tu)</small>':''}</div>
+ box.innerHTML=`<div class="perfTopo"><canvas id="perfCv"></canvas><div><div class="perfNome">${escH(d.nome)}${meu?' <small>(tu)</small>':''}</div><div class="fcB grande">FC ${(meu?calcFC(d):d.fc).toLocaleString('pt-BR')}</div>
   <div class="perfNv"><b>nível ${nv.l}</b><span>${nv.r} / ${nv.need} XP</span></div><div class="xpbar"><i style="width:${nv.r/nv.need*100}%"></i></div><div class="perfXp">${d.xp.toLocaleString('pt-BR')} XP no total</div></div></div>
   <div class="tiles"><div><b>${d.vit}</b><span>vitórias</span></div><div><b>${d.der}</b><span>derrotas</span></div><div><b>${pct}%</b><span>de vitória</span></div><div><b>${jog}</b><span>partidas</span></div><div><b>${d.kills}</b><span>kills no total</span></div><div><b>${ks}</b><span>kills na semana</span></div></div>
   ${meu&&!p?'<p class="rod">joga uma partida pra estrear o perfil.</p>':''}`;
@@ -1747,18 +1817,77 @@ $('buscaBt').onclick=()=>{const k=chave($('buscaIn').value);if(k){bip(600);rPerf
 $('buscaIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('buscaBt').click()});
 
 /* ranking */
-let abaRank='level';
+let abaRank='fc';
 async function rRanking(){
- $('rkTabs').innerHTML=[['level','level'],['kills','kills da semana'],['moedas','moedas']].map(([k,n])=>`<button class="tab ${abaRank===k?'on':''}" data-rk="${k}">${n}</button>`).join('');
- $('rkNota').textContent=abaRank==='moedas'?'quem tem mais SimasCoins (atualiza no fim de cada partida).':abaRank==='kills'?'zera toda segunda (horário de Brasília). no perfil continua o total.':'quem tem mais XP fica em cima.';
+ $('rkTabs').innerHTML=[['fc','FC'],['level','level'],['kills','kills da semana'],['moedas','moedas']].map(([k,n])=>`<button class="tab ${abaRank===k?'on':''}" data-rk="${k}">${n}</button>`).join('');
+ $('rkNota').textContent=abaRank==='fc'?'força de combate: level, % de vitória e os itens equipados (raridade e nível do ferreiro).':abaRank==='moedas'?'quem tem mais SimasCoins (atualiza no fim de cada partida).':abaRank==='kills'?'zera toda segunda (horário de Brasília). no perfil continua o total.':'quem tem mais XP fica em cima.';
  const L=$('rkLista');L.innerHTML='<p class="vazio">carregando...</p>';
  const todos=await todosPerfis(),sem=semanaAtual(),eu=chave(S.nome);
- const lista=abaRank==='moedas'?todos.filter(p=>p.moedas>0).sort((a,b)=>b.moedas-a.moedas):abaRank==='level'?todos.filter(p=>p.xp>0).sort((a,b)=>b.xp-a.xp):todos.filter(p=>p.semana===sem&&p.killsSem>0).sort((a,b)=>b.killsSem-a.killsSem);
+ const lista=abaRank==='fc'?todos.filter(p=>p.fc>0).sort((a,b)=>b.fc-a.fc):abaRank==='moedas'?todos.filter(p=>p.moedas>0).sort((a,b)=>b.moedas-a.moedas):abaRank==='level'?todos.filter(p=>p.xp>0).sort((a,b)=>b.xp-a.xp):todos.filter(p=>p.semana===sem&&p.killsSem>0).sort((a,b)=>b.killsSem-a.killsSem);
  if(!(await dbP))$('rkNota').textContent+=' (sem banco aqui: o ranking é só deste navegador)';
- L.innerHTML=lista.length?lista.slice(0,50).map((p,i)=>`<button class="rk ${p.k===eu?'eu':''}" data-perfil="${escH(p.k)}"><span class="pos">${i+1}</span><span class="rn">${escH(p.nome)}</span><span class="rv">${abaRank==='level'?'nível '+nivel(p.xp).l+' &nbsp;<small>'+p.xp+' XP</small>':(abaRank==='moedas'?p.moedas.toLocaleString('pt-BR')+' SimasCoins':p.killsSem+' kills')}</span></button>`).join(''):'<p class="vazio">ninguém ainda. vai jogar!</p>';
+ L.innerHTML=lista.length?lista.slice(0,50).map((p,i)=>`<button class="rk ${p.k===eu?'eu':''}" data-perfil="${escH(p.k)}"><span class="pos">${i+1}</span><span class="rn">${escH(p.nome)}</span><span class="rv">${abaRank==='fc'?'FC '+p.fc.toLocaleString('pt-BR'):abaRank==='level'?'nível '+nivel(p.xp).l+' &nbsp;<small>'+p.xp+' XP</small>':(abaRank==='moedas'?p.moedas.toLocaleString('pt-BR')+' SimasCoins':p.killsSem+' kills')}</span></button>`).join(''):'<p class="vazio">ninguém ainda. vai jogar!</p>';
 }
 $('rkTabs').addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;bip(500);abaRank=b.dataset.rk;rRanking()});
 $('rkLista').addEventListener('click',e=>{const b=e.target.closest('[data-perfil]');if(!b)return;bip(600);perfilPedido=b.dataset.perfil;if(location.hash==='#perfil')vai('perfil');else location.hash='perfil'});
+
+/* ================= FERREIRO ================= */
+const FR={aba:'forte',item:null,ped:[],orig:null,dest:null,ocupado:false};
+function itensUp(){return [...S.armas.filter(AA),...S.cosm.filter(id=>ACZ(id)&&upavel(id))]}
+function iconeItem(cv,id){if(AA(id))icone(cv,id,1);else iconeCos(cv,id)}
+const nomeItem=id=>(AA(id)||ACZ(id)||{}).nome||'?';
+function efeitoTxt(id,L){const t=tipoItem(id);if(t==='arma')return `dano, defesa e agilidade +${Math.round((bonusArma(L)-1)*100)}%`;if(t==='cabeca')return `armadura ${Math.round(armadura(L)*1000)/10}% menos dano`;return `agilidade: anda gastando ${Math.round(agil(L)*100)}% menos`}
+function chanceUp(){if(!FR.item)return 0;const L=nivItem(FR.item);if(L>=NIV_MAX)return 0;return Math.min(100,FR.ped.reduce((s,n)=>s+CHANCE_UP[n][L],0))}
+function rFerreiro(){
+ document.querySelectorAll('#ferTabs [data-fab]').forEach(b=>b.classList.toggle('on',b.dataset.fab===FR.aba));
+ const big=$('ferBig'),info=$('ferInfo'),btn=$('ferBtn'),lista=itensUp();
+ if(FR.item&&!lista.includes(FR.item))FR.item=null;
+ if(FR.aba==='forte'){
+  $('ferPedBox').hidden=false;$('ferH1').textContent='primeiro escolhe o equip que quer fortalecer';
+  const pos=[[50,19],[17,62],[83,62]];
+  big.innerHTML=`<div class="fs item" style="left:50%;top:62%" data-fs="item">${FR.item?`<canvas data-fi="${FR.item}"></canvas><span class="lv">Lv${nivItem(FR.item)}</span>`:'equip'}</div>`+pos.map(([l,t],i)=>`<div class="fs" style="left:${l}%;top:${t}%" data-fs="${i}">${FR.ped[i]?`<canvas data-fp="${FR.ped[i]}"></canvas>`:'pedra'}</div>`).join('');
+  const L=FR.item?nivItem(FR.item):0,ch=chanceUp();
+  info.innerHTML=!FR.item?'<span class="sub">escolhe uma arma, chapéu ou asa ali do lado →</span>':L>=NIV_MAX?`<b>${escH(nomeItem(FR.item))}</b> já tá no nível máximo (${NIV_MAX})! 🔥<br><span class="sub">${efeitoTxt(FR.item,L)}</span>`:
+   `<b>${escH(nomeItem(FR.item))}</b> Lv${L} → Lv${L+1}<br><span class="sub">agora: ${efeitoTxt(FR.item,L)}<br>depois: ${efeitoTxt(FR.item,L+1)}${tipoItem(FR.item)!=='arma'?`<br>chapéu + asa no Lv7 = +15 de stamina`:''}</span><br>${FR.ped.length?FR.ped.map(n=>`pedra ${['','I','II','III'][n]}: +${CHANCE_UP[n][L]}%`).join(' · '):'<span class="sub">bota até 3 pedras</span>'}<br>chance de sucesso: <span class="tot">${ch}%</span>`;
+  btn.textContent='FORTALECER';btn.disabled=FR.ocupado||!FR.item||!FR.ped.length||L>=NIV_MAX;
+  $('ferPedras').innerHTML=[1,2,3].map(n=>{const P=PEDRAS_UP[n],livre=(S.pedras[n]|0)-FR.ped.filter(k=>k===n).length;return `<div class="pd"><button data-pa="${n}" ${livre<=0||FR.ped.length>=3?'disabled':''} title="${P.nome}"><canvas data-fp="${n}"></canvas><span>${P.nome.replace('Pedra de Upgrade','Pedra')}</span><b class="qt">x${livre}</b></button><button class="mini" data-pc="${n}">comprar ${P.preco.toLocaleString('pt-BR')}</button></div>`}).join('');
+  $('ferItens').innerHTML=lista.map(id=>`<button data-fsel="${id}" class="${FR.item===id?'sel':''}"><canvas data-fi="${id}"></canvas><span>${escH(nomeItem(id))}</span>${nivItem(id)>1?`<i class="lvB">Lv${nivItem(id)}</i>`:''}</button>`).join('')||'<p class="vazio">tu não tem item ainda</p>';
+ }else{
+  $('ferPedBox').hidden=true;$('ferH1').textContent='toca na ORIGEM (o nível sai dela) e depois no DESTINO (mesmo tipo)';
+  big.innerHTML=`<div class="fs item" style="left:24%;top:46%">${FR.orig?`<canvas data-fi="${FR.orig}"></canvas><span class="lv">Lv${nivItem(FR.orig)}</span>`:'origem'}</div><div class="seta">➜</div><div class="fs item" style="left:76%;top:46%;border-color:#3db7ff">${FR.dest?`<canvas data-fi="${FR.dest}"></canvas><span class="lv">Lv${nivItem(FR.dest)}</span>`:'destino'}</div>`;
+  const ok=FR.orig&&FR.dest&&nivItem(FR.orig)>1;
+  info.innerHTML=`passa o nível de um item pro outro do <b>mesmo tipo</b> (arma→arma, chapéu→chapéu, asa→asa).<br>custa <b>${TRANSF_CUSTO.toLocaleString('pt-BR')} SimasCoins</b>. o destino fica com o nível da origem e a origem volta pro Lv1.`+(FR.orig&&FR.dest?`<br><b>${escH(nomeItem(FR.orig))}</b> Lv${nivItem(FR.orig)} ➜ <b>${escH(nomeItem(FR.dest))}</b> (Lv${nivItem(FR.dest)} → Lv${nivItem(FR.orig)})`:'')+(FR.orig&&nivItem(FR.orig)<=1?'<br><span class="sub">a origem tá no Lv1, não tem nível pra passar</span>':'');
+  btn.textContent=`TRANSFERIR · ${TRANSF_CUSTO.toLocaleString('pt-BR')}`;btn.disabled=FR.ocupado||!ok;
+  const tO=FR.orig&&tipoItem(FR.orig);
+  $('ferItens').innerHTML=lista.map(id=>`<button data-fsel="${id}" class="${FR.orig===id?'sel':FR.dest===id?'dest':''}" ${tO&&!FR.dest&&id!==FR.orig&&tipoItem(id)!==tO?'disabled':''}><canvas data-fi="${id}"></canvas><span>${escH(nomeItem(id))}</span>${nivItem(id)>1?`<i class="lvB">Lv${nivItem(id)}</i>`:''}</button>`).join('');
+ }
+ document.querySelectorAll('#s-ferreiro canvas[data-fi]').forEach(c=>iconeItem(c,c.dataset.fi));
+ document.querySelectorAll('#s-ferreiro canvas[data-fp]').forEach(c=>{const [x,w,h]=fit(c);x.clearRect(0,0,w,h);desenhaPedra(x,+c.dataset.fp,w/2,h/2,Math.min(w,h)*.36)});
+}
+$('ferTabs').addEventListener('click',e=>{const b=e.target.closest('[data-fab]');if(!b||FR.ocupado)return;FR.aba=b.dataset.fab;FR.orig=FR.dest=null;bip(500);rFerreiro()});
+$('ferItens').addEventListener('click',e=>{const b=e.target.closest('[data-fsel]');if(!b||FR.ocupado)return;const id=b.dataset.fsel;bip(620);
+ if(FR.aba==='forte'){FR.item=FR.item===id?null:id}
+ else{if(FR.orig===id){FR.orig=null;FR.dest=null}else if(FR.dest===id)FR.dest=null;else if(!FR.orig)FR.orig=id;else if(tipoItem(id)===tipoItem(FR.orig))FR.dest=id;else{toast('só passa pro mesmo tipo (arma→arma, chapéu→chapéu, asa→asa)');return}}
+ rFerreiro()});
+$('ferPedras').addEventListener('click',e=>{if(FR.ocupado)return;const c=e.target.closest('[data-pc]');if(c){if(compraPedra(+c.dataset.pc))rFerreiro();return}const b=e.target.closest('[data-pa]');if(!b)return;const n=+b.dataset.pa;if(FR.ped.length>=3)return;if((S.pedras[n]|0)-FR.ped.filter(k=>k===n).length<=0)return;FR.ped.push(n);bip(760);rFerreiro()});
+$('ferBig').addEventListener('click',e=>{const f=e.target.closest('[data-fs]');if(!f||FR.ocupado||FR.aba!=='forte')return;const k=f.dataset.fs;if(k==='item')FR.item=null;else FR.ped.splice(+k,1);bip(400);rFerreiro()});
+function faiscas(n){const big=$('ferBig');for(let i=0;i<n;i++){const d=document.createElement('i');d.className='faisca';const a=Math.random()*6.28,r=60+Math.random()*120;d.style.setProperty('--dx',Math.cos(a)*r+'px');d.style.setProperty('--dy',Math.sin(a)*r+'px');big.append(d);setTimeout(()=>d.remove(),800)}}
+$('ferBtn').onclick=()=>{
+ if(FR.ocupado)return;const big=$('ferBig');
+ if(FR.aba==='forte'){
+  const id=FR.item,L=id?nivItem(id):0;if(!id||!FR.ped.length||L>=NIV_MAX)return;
+  for(const n of FR.ped)if((S.pedras[n]|0)<=0)return toast('faltou pedra');
+  const ch=chanceUp(),usadas=FR.ped.slice();for(const n of usadas)S.pedras[n]--;FR.ped=[];salva();
+  FR.ocupado=true;$('ferBtn').disabled=true;big.classList.add('bate');let k=0;const iv=setInterval(()=>{bip(180+Math.random()*80,.06,'square',.07);faiscas(6);if(++k>=5)clearInterval(iv)},200);
+  setTimeout(()=>{big.classList.remove('bate');const ok=Math.random()*100<ch;FR.ocupado=false;
+   if(ok){S.niv[id]=L+1;salva();caching();faiscas(30)}else bip(120,.4,'sawtooth',.07);
+   rFerreiro();const r=document.createElement('div');r.className='res '+(ok?'ok':'nao');r.textContent=ok?`✨ SUCESSO! ${nomeItem(id)} agora é Lv${L+1}`:'💥 FALHOU... as pedras quebraram';$('ferBig').append(r);setTimeout(()=>r.remove(),2600);
+   if(ok)atualizaFC()},1300);
+ }else{
+  const o=FR.orig,d=FR.dest;if(!o||!d||nivItem(o)<=1||tipoItem(o)!==tipoItem(d))return;
+  if(S.moedas<TRANSF_CUSTO){bip(150,.25,'sawtooth');return toast(`tá liso. faltam ${(TRANSF_CUSTO-S.moedas).toLocaleString('pt-BR')} SimasCoins`)}
+  S.moedas-=TRANSF_CUSTO;S.niv[d]=nivItem(o);S.niv[o]=1;salva();topo();faiscas(24);caching();toast(`${nomeItem(d)} agora é Lv${S.niv[d]}`);FR.orig=FR.dest=null;rFerreiro();atualizaFC();
+ }
+};
 
 /* ================= CARTAS DO FIM DE JOGO (só multiplayer) ================= */
 /* quem ganhou abre 2, quem perdeu abre 1; ninguém abre a mesma carta; 15 s e volta pra sala.
@@ -1766,6 +1895,7 @@ $('rkLista').addEventListener('click',e=>{const b=e.target.closest('[data-perfil
 const PREMIOS=[
  {t:'moeda',v:50,w:30},{t:'moeda',v:100,w:24},{t:'moeda',v:500,w:9},{t:'moeda',v:1000,w:3.5},{t:'moeda',v:2000,w:1.2},
  {t:'xp',v:10,w:20},{t:'xp',v:25,w:9},{t:'xp',v:50,w:3},
+ {t:'pedra',v:1,w:.5},{t:'pedra',v:2,w:.5},
  {t:'ouro',w:.1},{t:'piroco',w:.05}];
 const CARTAS_N=21,CARTAS_SEG=15;
 function sorteiaPremio(){const tot=PREMIOS.reduce((s,p)=>s+p.w,0);let r=Math.random()*tot;for(const p of PREMIOS){if((r-=p.w)<0)return {...p}}return {...PREMIOS[0]}}
@@ -1789,6 +1919,7 @@ function rCartas(){
 function textoPremio(p,j){
  if(p.t==='moeda')return ['moeda',`+${p.v.toLocaleString('pt-BR')}`,'SimasCoins'];
  if(p.t==='xp')return ['xp',`+${p.v} XP`,'experiência'];
+ if(p.t==='pedra')return ['pedra',p.v===2?'PEDRA II':'PEDRA I','pedra de upgrade'];
  if(p.t==='ouro')return ['ouro','SKIN DOURADA',(ACH(j&&j.pers||S.pers)||{}).nome||''];
  return ['piroco','PIROCOMISSEL','arma lendária'];
 }
@@ -1796,6 +1927,7 @@ function desenhaPremio(cv,p,j){
  const [x,w,h]=fit(cv);x.clearRect(0,0,w,h);const cx=w/2,cy=h/2,r=Math.min(w,h)*.42;x.lineWidth=1;
  if(p.t==='moeda'){const n=p.v>=2000?6:p.v>=1000?5:p.v>=500?4:p.v>=100?2:1,rr2=r*.42;for(let k=0;k<n;k++){const ox=cx+(k%3-1)*rr2*.9*(n>2?1:0)+(n<=2?(k-(n-1)/2)*rr2*1.1:0),oy=cy+r*.35-Math.floor(k/3)*rr2*.55-(k%2)*rr2*.15;const g=x.createRadialGradient(ox-rr2*.3,oy-rr2*.3,1,ox,oy,rr2);g.addColorStop(0,'#fff3b0');g.addColorStop(.5,'#ffc83d');g.addColorStop(1,'#b8860b');x.fillStyle=g;x.beginPath();x.arc(ox,oy,rr2,0,7);x.fill();x.strokeStyle='#7a5200';x.lineWidth=2;x.stroke();x.fillStyle='#6b4a00';x.font=`${Math.round(rr2*1.1)}px 'Lilita One',sans-serif`;x.textAlign='center';x.fillText('S',ox,oy+rr2*.38)}x.textAlign='start'}
  else if(p.t==='xp'){x.save();x.translate(cx,cy);x.fillStyle='#3df07a';x.strokeStyle='#145a2a';x.lineWidth=3;x.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr3=k%2?r*.45:r;x.lineTo(Math.cos(a)*rr3,Math.sin(a)*rr3)}x.closePath();x.fill();x.stroke();x.fillStyle='#0d3a1a';x.font=`${Math.round(r*.55)}px 'Lilita One',sans-serif`;x.textAlign='center';x.fillText('XP',0,r*.2);x.restore()}
+ else if(p.t==='pedra'){desenhaPedra(x,p.v===2?2:1,cx,cy,r*.8)}
  else if(p.t==='ouro'){const ch=ACH(j&&j.pers||S.pers)||CHARS[0];x.fillStyle='rgba(242,194,48,.25)';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();boneco(x,cx-r*.12,cy+r*.95,r*.42,ch,{t:performance.now()/1000,pele:'ouro',arma:'pedra',mira:-.6})}
  else{x.fillStyle='rgba(182,92,255,.25)';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.save();x.translate(cx-r*.75,cy+r*.35);x.scale(r*.5,r*.5);lancador(x,'piroco');x.restore();x.save();x.translate(cx+r*.35,cy-r*.3);x.rotate(-.5);x.scale(r*.42,r*.42);x.strokeStyle='#5a3a24';x.lineWidth=.07;proj(x,'pirocoRGB');x.restore()}
 }
@@ -1810,6 +1942,7 @@ function aplicaPremio(p){
  if(p.t==='ouro'){S.dourado=S.dourado||{};if(S.dourado[S.pers]){p.t='moeda';p.v=2000;toast('já tinha a dourada desse, virou 2000 SimasCoins')}else{S.dourado[S.pers]=true;toast(`SKIN DOURADA do ${ACH(S.pers).nome}! escolhe ela na cor do personagem`)}}
  if(p.t==='piroco'){if(S.armas.includes('piroco')){p.t='moeda';p.v=2000;toast('já tinha a PirocoMissel, virou 2000 SimasCoins')}else{S.armas.push('piroco');toast('PIROCOMISSEL desbloqueada! tá na mochila')}}
  if(p.t==='moeda'){S.moedas+=p.v;topo()}
+ if(p.t==='pedra'){const n=p.v===2?2:1;S.pedras[n]=(S.pedras[n]|0)+1;toast(`ganhou uma ${PEDRAS_UP[n].nome}! usa no ferreiro`)}
  salva();if(p.t==='xp'||p.t==='moeda')somaPerfil(p.t==='xp'?p.v:0);
 }
 async function somaPerfil(xp){const k=chave(S.nome);if(!k)return;const p=(await lePerfil(k))||limpaPerfil(k,{nome:S.nome});p.xp+=xp;p.moedas=S.moedas;p.nome=S.nome;await gravaPerfil(p)}
@@ -1826,22 +1959,24 @@ function rInv(){
  const ch=ACH(S.pers);$('invNome').innerHTML='';const n=document.createElement('span');n.textContent=ch.nome;const sm=document.createElement('small');sm.textContent=ch.papel;$('invNome').append(n,sm);
  $('invPeles').innerHTML=PELES.map((p,i)=>`<button aria-label="tom ${i+1}" data-pl="${i}" class="${pele(ch.id)===i?'sel':''}" style="background:${p}"></button>`).join('')+(S.dourado&&S.dourado[ch.id]?`<button aria-label="skin dourada" data-pl="ouro" class="ouro ${pele(ch.id)==='ouro'?'sel':''}"></button>`:'');
  const it=[...S.armas.filter(AA),...S.cosm.filter(ACZ)];
- $('slotsInv').innerHTML=Array.from({length:Math.max(SLOTS_INV,it.length)},(_,i)=>{const id=it[i];if(!id)return '<div class="slotI vazio"></div>';const cz=ACZ(id);if(cz){const eq=S.cos[cz.tipo]===id;return `<button class="slotI cos ${eq?'eq':''}" data-cos="${id}" draggable="true" title="${escH(cz.nome)} (${TIPO_NOME[cz.tipo]})"><canvas data-cosi="${id}"></canvas><span>${escH(cz.nome)}</span>${eq?'<b>no corpo</b>':''}</button>`}const a=AA(id);return `<button class="slotI ${S.arma===id?'eq':''} ${a.lendaria?'lend':''}" data-eq="${id}" title="${escH(a.nome)}"><canvas data-arm="${id}"></canvas><span>${escH(a.nome)}</span>${S.arma===id?'<b>equipada</b>':''}</button>`}).join('');
+ $('slotsInv').innerHTML=Array.from({length:Math.max(SLOTS_INV,it.length)},(_,i)=>{const id=it[i];if(!id)return '<div class="slotI vazio"></div>';const cz=ACZ(id);if(cz){const eq=S.cos[cz.tipo]===id;return `<button class="slotI cos ${eq?'eq':''}" data-cos="${id}" draggable="true" title="${escH(cz.nome)} (${TIPO_NOME[cz.tipo]})"><canvas data-cosi="${id}"></canvas><span>${escH(cz.nome)}</span>${eq?'<b>no corpo</b>':''}${upavel(id)&&nivItem(id)>1?`<i class="lvB">Lv${nivItem(id)}</i>`:''}</button>`}const a=AA(id);return `<button class="slotI ${S.arma===id?'eq':''} ${a.lendaria?'lend':''}" data-eq="${id}" title="${escH(a.nome)}"><canvas data-arm="${id}"></canvas><span>${escH(a.nome)}</span>${S.arma===id?'<b>equipada</b>':''}${nivItem(id)>1?`<i class="lvB">Lv${nivItem(id)}</i>`:''}</button>`}).join('');
  document.querySelectorAll('#slotsInv canvas[data-arm]').forEach(c=>icone(c,c.dataset.arm,1));document.querySelectorAll('#slotsInv canvas[data-cosi]').forEach(c=>iconeCos(c,c.dataset.cosi));
  for(const tp of ['cabeca','costas','balao']){const b=$({cabeca:'eqCabeca',costas:'eqCostas',balao:'eqBalao'}[tp]),id=S.cos[tp];b.classList.toggle('cheio',!!id);b.title=id?`${ACZ(id).nome} (toca pra tirar)`:({cabeca:'arrasta ou toca num chapéu',costas:'arrasta ou toca numa asa',balao:'arrasta ou toca num balão'}[tp]);b.querySelector('span').textContent=id?ACZ(id).nome:({cabeca:'cabeça',costas:'costas',balao:'balão'}[tp]);const cv=b.querySelector('canvas');if(id)iconeCos(cv,id);else{const [q,w,h]=fit(cv);q.clearRect(0,0,w,h)}}
  const a=AA(S.arma);$('invInfo').textContent=`equipada: ${a.nome} · melhor ângulo ${a.ang[0]}° a ${a.ang[1]}° · toca num item pra equipar`;
  rInvPerfil();
 }
+let fcT=null;function atualizaFC(){clearTimeout(fcT);fcT=setTimeout(async()=>{const k=chave(S.nome);if(!k)return;const p=(await lePerfil(k))||limpaPerfil(k,{nome:S.nome});if(calcFC(p)!==p.fc||!p.fc){await gravaPerfil(p)}else{S.fcUlt=p.fc;salva()}},800)}
 async function rInvPerfil(){
  const box=$('invPerfil'),k=chave(S.nome);
  if(!k){box.innerHTML='<p class="vazio">bota teu nome pra ter perfil. <button class="mini" id="invNomeBt">botar meu nome</button></p>';$('invNomeBt').onclick=()=>pedeNome(()=>rInv());return}
  const p=(await lePerfil(k))||limpaPerfil(k,{nome:S.nome}),nv=nivel(p.xp),jog=p.vit+p.der+p.emp,pct=jog?Math.round(p.vit/jog*100):0,ks=p.semana===semanaAtual()?p.killsSem:0;
  if(tela!=='inventario')return;
- box.innerHTML=`<div class="ipTopo"><div><div class="perfNome">${escH(S.nome)}</div><div class="perfXp">${p.xp.toLocaleString('pt-BR')} XP no total</div></div><div class="ipNv"><div class="perfNv"><b>nível ${nv.l}</b><span>${nv.r} / ${nv.need} XP</span></div><div class="xpbar"><i style="width:${nv.r/nv.need*100}%"></i></div></div></div>
+ const fcv=calcFC(p);S.fcUlt=fcv;if(fcv!==p.fc)atualizaFC();
+ box.innerHTML=`<div class="ipTopo"><div><div class="perfNome">${escH(S.nome)} <span class="fcB">FC ${fcv.toLocaleString('pt-BR')}</span></div><div class="perfXp">${p.xp.toLocaleString('pt-BR')} XP no total</div></div><div class="ipNv"><div class="perfNv"><b>nível ${nv.l}</b><span>${nv.r} / ${nv.need} XP</span></div><div class="xpbar"><i style="width:${nv.r/nv.need*100}%"></i></div></div></div>
   <div class="tiles t6"><div><b>${p.vit}</b><span>vitórias</span></div><div><b>${p.der}</b><span>derrotas</span></div><div><b>${pct}%</b><span>de vitória</span></div><div><b>${jog}</b><span>partidas</span></div><div><b>${p.kills}</b><span>kills no total</span></div><div><b>${ks}</b><span>kills na semana</span></div></div>`;
 }
 $('invPeles').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b)return;S.pele[S.pers]=b.dataset.pl==='ouro'?'ouro':+b.dataset.pl;salva();bip(700);rInv()});
-function vesteCos(id){const c=ACZ(id);if(!c||!S.cosm.includes(id))return;if(S.cos[c.tipo]===id){S.cos[c.tipo]=null;bip(300);toast(`${c.nome} tirado`)}else{S.cos[c.tipo]=id;bip(760);toast(`${c.nome} equipado`)}salva();rInv()}
+function vesteCos(id){setTimeout(atualizaFC,50);const c=ACZ(id);if(!c||!S.cosm.includes(id))return;if(S.cos[c.tipo]===id){S.cos[c.tipo]=null;bip(300);toast(`${c.nome} tirado`)}else{S.cos[c.tipo]=id;bip(760);toast(`${c.nome} equipado`)}salva();rInv()}
 $('slotsInv').addEventListener('click',e=>{const cb=e.target.closest('[data-cos]');if(cb){vesteCos(cb.dataset.cos);return}});
 $('slotsInv').addEventListener('dragstart',e=>{const cb=e.target.closest('[data-cos]');if(!cb){e.preventDefault();return}e.dataTransfer.setData('text/plain',cb.dataset.cos);e.dataTransfer.effectAllowed='move'});
 document.querySelectorAll('.eqS').forEach(sl=>{sl.addEventListener('dragover',e=>{e.preventDefault();sl.classList.add('alvo')});sl.addEventListener('dragleave',()=>sl.classList.remove('alvo'));
@@ -1939,14 +2074,14 @@ function iconeCos(cv,id){const [x,w,h]=fit(cv);x.clearRect(0,0,w,h);const c=ACZ(
 /* ================= ONLINE (PeerJS, sem servidor pago) =================
    Até 5 salas. O dono da sala vira o "hub" com o ID fixo simastank-sala-N e repassa tudo (estrela).
    Quem joga o turno decide o próprio tiro (dano, buraco, mortes) e manda pros outros; o dono decide turno, vento e fim. */
-const ON_PREF='simastank-sala-',ON_MAX=5,ON_VERSAO='5';
+const ON_PREF='simastank-sala-',ON_MAX=5,ON_VERSAO='6';
 const ON_XT={username:'000000002110340597',credential:'U4qy8QoeIvlClfNWfeKEe5H5SEg='},ON_MT={username:'548494ace23c20cd695390e4',credential:'8J1k5FjHjBiCcjCh'};
 const ON_PEER={debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.relay.metered.ca:80']},{urls:['turn:free.expressturn.com:3478','turn:free.expressturn.com:3478?transport=tcp'],...ON_XT},{urls:'turn:global.relay.metered.ca:80',...ON_MT},{urls:'turns:global.relay.metered.ca:443?transport=tcp',...ON_MT}]}};
 const NET={visto:new Map(),vistoHost:0,peer:null,host:false,conns:new Map(),conn:null,meu:null,sala:null,saindo:false,pend:new Map()};
 const temPeer=()=>typeof Peer!=='undefined';
-const meuInfo=()=>({nome:String(S.nome||'???').slice(0,14),pers:S.pers,pele:pele(S.pers),arma:S.arma,cos:{cabeca:S.cos.cabeca||null,costas:S.cos.costas||null,balao:S.cos.balao||null}});
+const meuInfo=()=>({nome:String(S.nome||'???').slice(0,14),pers:S.pers,pele:pele(S.pers),arma:S.arma,cos:{cabeca:S.cos.cabeca||null,costas:S.cos.costas||null,balao:S.cos.balao||null},nv:nvMeu(),fc:S.fcUlt||calcFC({vit:0,der:0,emp:0,xp:0})});
 function limpaInfo(i){i=i||{};const p=ACH(i.pers)?i.pers:'nerivan',pl=i.pele==='ouro'?'ouro':(Number.isInteger(i.pele)&&i.pele>=0&&i.pele<PELES.length?i.pele:2),cos=i.cos||{};
- return {nome:String(i.nome||'???').slice(0,14),pers:p,pele:pl,arma:AA(i.arma)?i.arma:'pedra',cos:{cabeca:ACZ(cos.cabeca)?cos.cabeca:null,costas:ACZ(cos.costas)?cos.costas:null,balao:ACZ(cos.balao)&&ACZ(cos.balao).tipo==='balao'?cos.balao:null}}}
+ return {nome:String(i.nome||'???').slice(0,14),pers:p,pele:pl,arma:AA(i.arma)?i.arma:'pedra',cos:{cabeca:ACZ(cos.cabeca)?cos.cabeca:null,costas:ACZ(cos.costas)?cos.costas:null,balao:ACZ(cos.balao)&&ACZ(cos.balao).tipo==='balao'?cos.balao:null},nv:{a:cl(i.nv&&i.nv.a|0||1,1,NIV_MAX),c:cl(i.nv&&i.nv.c|0||1,1,NIV_MAX),s:cl(i.nv&&i.nv.s|0||1,1,NIV_MAX)},fc:cl(i.fc|0,0,1000000)}}
 function onStatus(t){const e=$('onStatus');if(e)e.textContent=t||''}
 
 /* peer de cliente (pra listar e entrar) */
@@ -2107,7 +2242,7 @@ function rSala(){
  $('salaArena').innerHTML='arena: '+ARENAS.filter(a=>FAB[a.id]).map(a=>`<button class="tab ${s.arena===a.id?'on':''}" data-sarena="${a.id}" ${dono?'':'disabled'}>${a.nome}</button>`).join('');
  const slot=(l,i)=>{const id=s.slots[l][i];if(i>=s.modo)return `<button class="sSlot fech" data-sv="${l},${i}" ${dono?'':'disabled'}>${dono?'fechada · toca pra abrir (2v2)':'fechada'}</button>`;
   if(!id)return `<button class="sSlot livre" data-sv="${l},${i}">vaga livre · toca pra ir pra cá</button>`;
-  const j=s.jog[id]||{};return `<div class="sSlot cheio ${id===NET.meu?'eu':''}"><canvas data-sj="${escH(id)}"></canvas><b>${escH(j.nome||'?')}</b>${id===s.dono?'<span class="tag">dono</span>':''}${id===NET.meu?'<span class="tag az">tu</span>':''}${id===s.dono?'':(s.pronto||{})[id]?'<span class="tag ok">✓ pronto</span>':'<span class="tag esp">esperando</span>'}${dono&&id!==s.dono&&!s.emJogo?`<button class="mini ban" data-ban="${escH(id)}" title="banir da sala">🚫 banir</button>`:''}</div>`};
+  const j=s.jog[id]||{};return `<div class="sSlot cheio ${id===NET.meu?'eu':''}"><canvas data-sj="${escH(id)}"></canvas><b>${escH(j.nome||'?')}</b><small class="fcS">FC ${(j.fc|0).toLocaleString('pt-BR')}</small>${id===s.dono?'<span class="tag">dono</span>':''}${id===NET.meu?'<span class="tag az">tu</span>':''}${id===s.dono?'':(s.pronto||{})[id]?'<span class="tag ok">✓ pronto</span>':'<span class="tag esp">esperando</span>'}${dono&&id!==s.dono&&!s.emJogo?`<button class="mini ban" data-ban="${escH(id)}" title="banir da sala">🚫 banir</button>`:''}</div>`};
  $('sTime0').innerHTML='<h4>time azul</h4>'+slot(0,0)+slot(0,1);$('sTime1').innerHTML='<h4>time vermelho</h4>'+slot(1,0)+slot(1,1);
  document.querySelectorAll('#salaTimes canvas[data-sj]').forEach(cv=>{const j=s.jog[cv.dataset.sj];if(j)mini(cv,ACH(j.pers)||CHARS[0],{pele:j.pele,cos:j.cos,arma:j.arma,mira:-rad(meio(AA(j.arma)||ARMAS[0]))})});
  const a=contaLado(s.slots,0),b=contaLado(s.slots,1),falta=faltaPronto(s),euPronto=!!(s.pronto||{})[NET.meu];
@@ -2136,7 +2271,7 @@ $('onLista').addEventListener('click',e=>{const b=e.target.closest('[data-entra]
 /* ---------- partida online ---------- */
 function iniciaOnline(dd,souHost){
  A=constroi(FAB[dd.arena]?dd.arena:'simas');
- const chars=dd.chars.map(d=>{const i=limpaInfo(d);return {id:d.id,local:d.id===NET.meu,ch:ACH(i.pers),time:d.time===1?1:0,bot:false,nome:i.nome,arma:i.arma,pele:i.pele,cos:i.cos,hp:VIDA,x:Math.round(d.x),y:Math.round(d.y),vy:0,lado:d.time?-1:1,ang:meio(AA(i.arma)),st:STAMINA,morto:false,voando:false,cdAviao:0,dor:0,ult:null,pow:0,pocao:true,i:Math.random()*9}});
+ const chars=dd.chars.map(d=>{const i=limpaInfo(d);return {id:d.id,local:d.id===NET.meu,ch:ACH(i.pers),time:d.time===1?1:0,bot:false,nome:i.nome,arma:i.arma,pele:i.pele,cos:i.cos,nv:i.nv,hp:VIDA,x:Math.round(d.x),y:Math.round(d.y),vy:0,lado:d.time?-1:1,ang:meio(AA(i.arma)),st:STAMINA,morto:false,voando:false,cdAviao:0,dor:0,ult:null,pow:0,pocao:true,i:Math.random()*9}});
  G={online:true,multi:true,chars,ordem:dd.ordem.slice(),vez:dd.vez,turno:0,vento:dd.vento,fase:'inicio',iniT:2,tempo:TEMPO,poder:0,carrega:false,usos:[],projs:[],parts:[],txts:[],raios:[],baloes:[],balT:1.5,cam:{x:0,y:0,ok:false},treme:0,fim:false,pausa:false,andaAcc:0,vw:1150,armaHud:'',camModo:'fixa',camLivre:{x:WW/2,y:WH/2},camAnda:0,pid:1,espera:0};
  $('bCam').textContent='câmera: no boneco';$('bCam').classList.remove('livre');$('bFimM').classList.remove('on');$('bPausaM').classList.remove('on');$('bChat').innerHTML='';$('bChatBox').classList.remove('on');$('bFant').classList.remove('on');$('bEmo').classList.remove('on');
  G.esp=!G.chars.some(c=>c.local);G.cavas=[];$('s-batalha').classList.toggle('espec',G.esp);
@@ -2209,7 +2344,7 @@ function fimJogadaOnline(dt){
 function hostCartas(jog){const deck=Array.from({length:CARTAS_N},sorteiaPremio);manda({t:'cartas',deck,jog});abreCartasOnline(deck,jog)}
 function abreCartasOnline(deck,jog){
  const lista=(jog||[]).map(j=>({id:j.id,nome:String(j.nome||'?').slice(0,14),pers:ACH(j.pers)?j.pers:'nerivan',venceu:!!j.venceu,eu:j.id===NET.meu}));
- abreCartas(lista,()=>{G=null;musicaPara();if(NET.host&&NET.sala){NET.sala.emJogo=false;NET.sala.pronto={};mandaSala()}irPara(NET.sala?'sala':'online')},(Array.isArray(deck)?deck:[]).slice(0,CARTAS_N).map(p=>{const t=['moeda','xp','ouro','piroco'].includes(p&&p.t)?p.t:'moeda';return {t,v:Math.max(0,Math.min(2000,p&&p.v|0))}}),true);
+ abreCartas(lista,()=>{G=null;musicaPara();if(NET.host&&NET.sala){NET.sala.emJogo=false;NET.sala.pronto={};mandaSala()}irPara(NET.sala?'sala':'online')},(Array.isArray(deck)?deck:[]).slice(0,CARTAS_N).map(p=>{const t=['moeda','xp','ouro','piroco','pedra'].includes(p&&p.t)?p.t:'moeda';return {t,v:t==='pedra'?(p.v===2?2:1):Math.max(0,Math.min(2000,p&&p.v|0))}}),true);
 }
 function hostPega(id,i){if(!CT||!CT.online||CT.fim)return;i=i|0;const j=CT.jog.find(k=>k.id===id);if(!j||j.resta<=0||CT.dono[i])return;manda({t:'pegou',i,id});pegaCarta(i,j)}
 
@@ -2223,7 +2358,8 @@ function loop(n){
  else{x.fillStyle='rgba(13,12,18,.35)';x.fillRect(0,0,W,H)}
  if(tela==='inventario'){const c=$('cvInv'),[px,w,h]=fit(c);px.clearRect(0,0,w,h);px.fillStyle='#2f6b3a';px.beginPath();px.ellipse(w/2,h-20,w*.42,22,0,0,7);px.fill();const s2=Math.min(w/7,h/6.2);boneco(px,w*.56,h-22,s2,ACH(S.pers),{t,arma:S.arma,mira:-rad(meio(AA(S.arma)))+Math.sin(t*1.3)*.1});if(S.cos.balao&&ACZ(S.cos.balao))desenhaBalao(px,S.cos.balao,w*.5,h-22-s2*4.9,'olha meu balão',t)}
  if(tela==='personagens'){const c=$('cvPers'),[px,w,h]=fit(c);px.clearRect(0,0,w,h);px.fillStyle='#2f6b3a';px.beginPath();px.ellipse(w/2,h-20,w*.42,24,0,0,7);px.fill();const s=Math.min(w/5.2,h/5.6);boneco(px,w/2-s*.4,h-22,s,ACH(verPers),{t,arma:S.arma,mira:-rad(meio(AA(S.arma)))+Math.sin(t*1.3)*.1})}
- if(tela==='loja'&&ACZ(verArma)){const c=$('cvLoja'),[px,w,h]=fit(c);px.clearRect(0,0,w,h);const cz=ACZ(verArma);px.fillStyle='#2f6b3a';px.beginPath();px.ellipse(w*.42,h-18,w*.3,18,0,0,7);px.fill();const s=Math.min(w/7,h/5.4)*(cz.tipo==='balao'?.62:1);boneco(px,w*.4,h-20,s,ACH(S.pers),{t,arma:S.arma,mira:-.5,cos:Object.assign({},S.cos,{[cz.tipo]:cz.id})});if(cz.tipo==='balao')desenhaBalao(px,cz.id,w*.4,h-20-s*4.6,'salve galera, bora!',t)}
+ if(tela==='loja'&&pedraDe(verArma)){const c=$('cvLoja'),[px,w,h]=fit(c);px.clearRect(0,0,w,h);desenhaPedra(px,pedraDe(verArma).n,w/2,h/2+Math.sin(t*2)*6,Math.min(w,h)*.3)}
+ else if(tela==='loja'&&ACZ(verArma)){const c=$('cvLoja'),[px,w,h]=fit(c);px.clearRect(0,0,w,h);const cz=ACZ(verArma);px.fillStyle='#2f6b3a';px.beginPath();px.ellipse(w*.42,h-18,w*.3,18,0,0,7);px.fill();const s=Math.min(w/7,h/5.4)*(cz.tipo==='balao'?.62:1);boneco(px,w*.4,h-20,s,ACH(S.pers),{t,arma:S.arma,mira:-.5,cos:Object.assign({},S.cos,{[cz.tipo]:cz.id})});if(cz.tipo==='balao')desenhaBalao(px,cz.id,w*.4,h-20-s*4.6,'salve galera, bora!',t)}
  else if(tela==='loja'){const c=$('cvLoja'),[px,w,h]=fit(c);px.clearRect(0,0,w,h);const a=AA(verArma)||AA('pedra');
   px.fillStyle='#2f6b3a';px.beginPath();px.ellipse(w*.3,h-18,w*.24,18,0,0,7);px.fill();
   const s=Math.min(w/9,h/5),cx=w*.25,gy=h-20,ox=cx+.3*s,oy=gy-1.15*s,R=s*3.4;
@@ -2234,7 +2370,7 @@ function loop(n){
   px.save();px.translate(w*.78,h*.32+Math.sin(t*2)*6);px.rotate(Math.sin(t*1.4)*.15);const r=Math.min(w*.13,h*.2);px.fillStyle='rgba(255,200,61,.14)';px.beginPath();px.arc(0,0,r*1.3,0,7);px.fill();px.scale(r,r);proj(px,a.id);px.restore()}
  requestAnimationFrame(loop);
 }
-topo();history.replaceState(null,'','#menu');rota();requestAnimationFrame(loop);if(!chave(S.nome))setTimeout(()=>pedeNome(),400);
+topo();history.replaceState(null,'','#menu');rota();if(chave(S.nome))atualizaFC();requestAnimationFrame(loop);if(!chave(S.nome))setTimeout(()=>pedeNome(),400);
 }
 </script>
 </body>
