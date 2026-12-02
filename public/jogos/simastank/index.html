@@ -621,7 +621,32 @@ let S=novo();
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&typeof r==='object')S=Object.assign(novo(),r);else{const v=JSON.parse(localStorage.getItem('simastank-save')||'null');if(v){S.nome=v.nome||'';S.pers=v.pers||S.pers;S.pele=v.pele||{}}}}catch(e){}
 if(!Array.isArray(S.cosm))S.cosm=[];if(!S.niv||typeof S.niv!=='object')S.niv={};if(!S.pedras||typeof S.pedras!=='object')S.pedras={1:0,2:0,3:0};if(!S.cos||typeof S.cos!=='object')S.cos={cabeca:null,costas:null,balao:null};
 S.armas=S.armas.filter(AA);if(!S.armas.includes('pedra'))S.armas.unshift('pedra');if(!S.armas.includes(S.arma))S.arma='pedra';if(!ACH(S.pers))S.pers='nerivan';
-const salva=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const salva=(semSync)=>{if(!semSync&&syncOk)S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!semSync)try{agendaSync()}catch(e){}};
+/* ===== save na nuvem por NOME (tankSave/{chave}): inventário, personagem, moedas, níveis e pedras vão junto entre aparelhos ===== */
+const SYNC_CAMPOS=['moedas','pers','pele','armas','arma','cosm','cos','niv','pedras','dourado','fcUlt'];
+let syncOk=false,syncTim=null,syncK='';
+function agendaSync(){if(!syncOk||!chave(S.nome))return;clearTimeout(syncTim);syncTim=setTimeout(empurraSave,1200)}
+async function empurraSave(){const k=chave(S.nome);if(!k||!syncOk||k!==syncK)return;const db=await dbP;if(!db)return;const d={};for(const c of SYNC_CAMPOS)if(S[c]!==undefined)d[c]=S[c];try{await db.doc('tankSave/'+k).set({d:JSON.stringify(d),t:Math.round(+S.t||Date.now())})}catch(e){}}
+const riqueza=o=>(o.armas||[]).length*3+(o.cosm||[]).length*3+Object.values(o.niv||{}).reduce((a,b)=>a+(b|0),0)+(o.moedas|0)/5000;
+async function puxaSave(){
+ const k=chave(S.nome);syncOk=false;syncK=k;if(!k)return;const db=await dbP;if(!db){syncOk=true;return}
+ let r=null,rt=0;try{const doc=await db.doc('tankSave/'+k).get();if(doc.exists){const x=doc.data();r=JSON.parse(x.d||'{}');rt=+x.t||0}}catch(e){}
+ if(k!==chave(S.nome))return;
+ if(r){
+  const uni=(a,b)=>[...new Set([...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])])];
+  const armas=uni(S.armas,r.armas),cosm=uni(S.cosm,r.cosm),dour=Object.assign({},r.dourado||{},S.dourado||{});
+  const remotaGanha=S.t?rt>S.t:riqueza(r)>riqueza(S);
+  if(remotaGanha){for(const c of SYNC_CAMPOS)if(r[c]!==undefined)S[c]=r[c];if(!S.t)S.moedas=Math.max(S.moedas|0,r.moedas|0)}
+  else if(!S.t)S.moedas=Math.max(S.moedas|0,r.moedas|0);
+  S.armas=armas.filter(AA);S.cosm=cosm.filter(ACZ);S.dourado=dour;
+  if(!S.armas.includes('pedra'))S.armas.unshift('pedra');if(!S.armas.includes(S.arma))S.arma='pedra';if(!ACH(S.pers))S.pers='nerivan';
+  if(!S.niv||typeof S.niv!=='object')S.niv={};if(!S.pedras||typeof S.pedras!=='object')S.pedras={1:0,2:0,3:0};if(!S.cos||typeof S.cos!=='object')S.cos={cabeca:null,costas:null,balao:null};
+  for(const tp of ['cabeca','costas','balao'])if(S.cos[tp]&&!S.cosm.includes(S.cos[tp]))S.cos[tp]=null;
+ }
+ if(!S.t)S.t=Date.now();syncOk=true;salva(true);empurraSave();
+ try{topo();if(['inventario','loja','ferreiro','menu'].includes(tela))vai(tela)}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&chave(S.nome)&&!(typeof G!=='undefined'&&G&&!G.fim))puxaSave()});
 const pele=id=>S.pele[id]??(CHARS.find(c=>c.id===id)?.pd??2);
 
 /* ================= SOM ================= */
@@ -867,7 +892,7 @@ addEventListener('hashchange',rota);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ir]');if(b){bip(440);const d=b.dataset.ir;if(('#'+d)===location.hash)rota();else location.hash=d}});
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 function topo(){$('moedas').textContent=S.moedas.toLocaleString('pt-BR')}
-const nick=$('nick');nick.value=S.nome;nick.addEventListener('input',()=>{S.nome=nick.value.trim().slice(0,14);salva()});
+const nick=$('nick');nick.value=S.nome;nick.addEventListener('input',()=>{S.nome=nick.value.trim().slice(0,14);syncOk=false;salva(true)});
 const preco=n=>n?'<span class="coin" style="padding:0;border:0;background:none;font-size:16px"><i style="width:18px;height:18px;font-size:11px">S</i></span>'+n.toLocaleString('pt-BR'):'grátis';
 
 /* personagens */
@@ -1792,10 +1817,10 @@ async function registraPartida(venc,kills,multi){
 /* nome pra entrar */
 let depoisNome=null;
 function pedeNome(cb){depoisNome=cb||null;$('nomeIn').value=S.nome||'';$('nomeM').classList.add('on');setTimeout(()=>$('nomeIn').focus(),50)}
-function confirmaNome(){const n=$('nomeIn').value.trim().slice(0,14);if(!chave(n)){toast('bota um nome com letra ou número');return}S.nome=n;salva();nick.value=n;$('nomeM').classList.remove('on');bip(700);const cb=depoisNome;depoisNome=null;if(cb)cb();else if(tela==='perfil')rPerfil(chave(n))}
+function confirmaNome(){const n=$('nomeIn').value.trim().slice(0,14);if(!chave(n)){toast('bota um nome com letra ou número');return}S.nome=n;salva(true);puxaSave();nick.value=n;$('nomeM').classList.remove('on');bip(700);const cb=depoisNome;depoisNome=null;if(cb)cb();else if(tela==='perfil')rPerfil(chave(n))}
 $('nomeOk').onclick=confirmaNome;$('nomeIn').addEventListener('keydown',e=>{if(e.key==='Enter')confirmaNome()});
 $('nomeX').onclick=()=>{$('nomeM').classList.remove('on');depoisNome=null};
-nick.addEventListener('change',()=>{if(tela==='perfil')rPerfil(chave(S.nome))});
+nick.addEventListener('change',()=>{puxaSave();if(tela==='perfil')rPerfil(chave(S.nome))});
 
 /* tela de perfil */
 let perfilVer=null,perfilPedido=null;
@@ -2370,7 +2395,7 @@ function loop(n){
   px.save();px.translate(w*.78,h*.32+Math.sin(t*2)*6);px.rotate(Math.sin(t*1.4)*.15);const r=Math.min(w*.13,h*.2);px.fillStyle='rgba(255,200,61,.14)';px.beginPath();px.arc(0,0,r*1.3,0,7);px.fill();px.scale(r,r);proj(px,a.id);px.restore()}
  requestAnimationFrame(loop);
 }
-topo();history.replaceState(null,'','#menu');rota();if(chave(S.nome))atualizaFC();requestAnimationFrame(loop);if(!chave(S.nome))setTimeout(()=>pedeNome(),400);
+topo();history.replaceState(null,'','#menu');rota();if(chave(S.nome)){puxaSave().then(()=>atualizaFC())}requestAnimationFrame(loop);if(!chave(S.nome))setTimeout(()=>pedeNome(),400);
 }
 </script>
 </body>

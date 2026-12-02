@@ -203,6 +203,15 @@ service cloud.firestore {
         && d.kills is int && d.kills >= 0 && d.killsSem is int && d.killsSem >= 0 && d.killsSem <= d.kills
         && d.moedas is int && d.moedas >= 0 && d.moedas <= 100000000;
     }
+    // ===== SimasTank: inventário/personagem/moedas por NOME (sincroniza entre aparelhos) =====
+    match /tankSave/{chave} {
+      allow read: if signedIn();
+      allow write: if signedIn() && chave.matches('^[a-z0-9_-]{1,24}$')
+        && request.resource.data.keys().hasOnly(["d", "t"])
+        && request.resource.data.d is string && request.resource.data.d.size() <= 30000
+        && request.resource.data.t is int;
+      allow delete: if aprovador();
+    }
     match /tank/{chave} {
       allow read: if signedIn();
       allow create: if signedIn() && tankOk(chave);
