@@ -1367,6 +1367,7 @@ function desenhaFant(x,c,t){
  x.restore();
 }
 function desenhaEss(x,t){
+ if(!meuFant())return; /* essência só aparece pra quem tá fantasma */
  for(const e of G.ess||[]){const p=.5+.5*Math.sin(t*4+e.id),y=e.y+Math.sin(t*2+e.id)*4;x.save();x.globalCompositeOperation='lighter';
   const g=x.createRadialGradient(e.x,y,1,e.x,y,16+p*5);g.addColorStop(0,'rgba(200,240,255,.95)');g.addColorStop(.35,'rgba(60,160,255,.7)');g.addColorStop(1,'rgba(30,90,255,0)');x.fillStyle=g;x.beginPath();x.arc(e.x,y,16+p*5,0,7);x.fill();
   x.fillStyle='rgba(180,230,255,.8)';for(let i=0;i<3;i++){const a=t*3+i*2.1+e.id;x.beginPath();x.arc(e.x+Math.cos(a)*11,y+Math.sin(a)*8,1.6,0,7);x.fill()}x.restore()}
