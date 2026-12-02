@@ -138,6 +138,7 @@ Piadas internas já usadas: "aqui pagou papai #constancia", "duas serie de levan
   - **Munição vermelha** quando o tiro só tem atributo de dano. **Aura dourada** (estilo super sayajin) em quem tá com POW cheio. Turno extra mostra faixa verde grande (`sorte()`).
   - **Fantasma**: quem morre vira fantasma (cinza transparente), ganha energia todo turno (`FANT_ST`) e voa pra onde tocar no mapa. A cada turno aparecem **essências azuis** (até `ESS_MAX`); fantasma pega encostando. Na vez do parceiro, 15 essências = +20% de dano no tiro dele (máx 2x por turno). Online: `fant`, `ess`, `buff`, essências novas vão junto do `turno`.
   - **Emotes** (botão 😀): bravo, chorando, joinha, diabinho surpreso, desenhados em canvas (`desenhaEmote`), aparecem em cima do boneco. Online `{t:'emo'}`.
+  - Sala sem duplicata: `arrumaSala()` roda antes de mandar o estado (tira vaga de quem não tá mais conectado, vaga repetida e "?"), só a conexão atual de cada peer conta (`NET.conns.get(id)===c`), mesmo nome entrando de novo derruba a conexão velha, e o botão ENTRAR não dispara 2x (`NET.entrando`).
   - Sala: dono pode **banir** (🚫 na vaga, toca 2x); banido não volta naquela sala (por nome).
   - Sem "moedas de teste" nem botão de zerar save: começa com 3.000 e o resto ganha jogando. Acertar a si mesmo ou parceiro = metade do dano e nunca mata.
   - Menu: ONLINE / CONTRA BOTS (1v1 ou 2v2 + arena) / INVENTÁRIO / LOJA / RANKING. Cartas no fim só no online (15s, quem ganha abre 2, quem perde 1).
