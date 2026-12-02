@@ -1673,7 +1673,7 @@ document.querySelectorAll('.camLado').forEach(b=>{const d=+b.dataset.cam,off=()=
 function rArenas(){
  if(!FAB[S.arena]&&S.arena!=='sorteio')S.arena='simas';
  $('arenas').innerHTML=ARENAS.map(a=>`<button class="arena ${S.arena===a.id?'sel':''}" data-arena="${a.id}"><canvas data-prev="${a.id}"></canvas><b>${a.nome}</b><span>${a.desc}</span></button>`).join('');
- let i=0;const ids=['simas','rio','recife','sorteio'];
+ let i=0;const ids=ARENAS.map(a=>a.id);
  const prox=()=>{const id=ids[i++];if(!id)return;const c=document.querySelector(`[data-prev="${id}"]`);if(!c)return;const [x,w,h]=fit(c);
   if(id==='sorteio'){const g=x.createLinearGradient(0,0,w,h);ARCO.forEach((k,j)=>g.addColorStop(j/5,k));x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(13,12,18,.55)';x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font="64px 'Lilita One',sans-serif";x.textAlign='center';x.fillText('?',w/2,h/2+22);x.textAlign='start'}
   else{const a=pronta(id),sh=Math.min(WH,WW*h/w),sy=WH-sh;for(const im of [a.bg,a.tv,a.dv])x.drawImage(im,0,sy,WW,sh,0,0,w,h)}
