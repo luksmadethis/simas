@@ -959,7 +959,7 @@ $('comecar').onclick=()=>{if(!chave(S.nome)){pedeNome(()=>$('comecar').click());
 /* mundo de 1800x1000; física em px/s. ajusta aqui */
 const WW=1800,WH=1000,GRAV=620,KV=11.5,KW=26,DT=1/120,TEMPO=20,VIDA=2200,SC=11,HB=18,TRI=.7,PREMIO={vit:400,der:100};
 const SVG_AV='<svg viewBox="0 0 24 24" aria-label="avião"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
-const SOM={};try{SOM.fim=new Audio('winlose.mp3');SOM.turno=new Audio('turno.mp3');for(const k in SOM)SOM[k].preload='auto'}catch(e){}
+const SOM={};try{SOM.fim=new Audio('winlose.mp3');SOM.sucesso=new Audio('sucesso.mp3');SOM.sucesso.volume=.35;SOM.turno=new Audio('turno.mp3');for(const k in SOM)SOM[k].preload='auto'}catch(e){}
 function toca(a){try{if(!a)return;a.currentTime=0;const p=a.play();if(p)p.catch(()=>{})}catch(e){}}
 function tique(alto){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type='square';o.frequency.value=alto?2100:1600;f.type='highpass';f.frequency.value=900;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05);o.connect(f).connect(g).connect(AC.destination);o.start(t);o.stop(t+.06)}catch(e){}}
 const AUTO_DANO=.5; /* se acertar a si mesmo ou o parceiro de time: metade do dano e nunca morre (fica no mínimo com 1) */
@@ -1879,7 +1879,7 @@ $('ferBtn').onclick=()=>{
   const ch=chanceUp(),usadas=FR.ped.slice();for(const n of usadas)S.pedras[n]--;FR.ped=[];salva();
   FR.ocupado=true;$('ferBtn').disabled=true;big.classList.add('bate');let k=0;const iv=setInterval(()=>{bip(180+Math.random()*80,.06,'square',.07);faiscas(6);if(++k>=5)clearInterval(iv)},200);
   setTimeout(()=>{big.classList.remove('bate');const ok=Math.random()*100<ch;FR.ocupado=false;
-   if(ok){S.niv[id]=L+1;salva();caching();faiscas(30)}else bip(120,.4,'sawtooth',.07);
+   if(ok){S.niv[id]=L+1;salva();toca(SOM.sucesso);faiscas(30)}else bip(120,.4,'sawtooth',.07);
    rFerreiro();const r=document.createElement('div');r.className='res '+(ok?'ok':'nao');r.textContent=ok?`✨ SUCESSO! ${nomeItem(id)} agora é Lv${L+1}`:'💥 FALHOU... as pedras quebraram';$('ferBig').append(r);setTimeout(()=>r.remove(),2600);
    if(ok)atualizaFC()},1300);
  }else{
