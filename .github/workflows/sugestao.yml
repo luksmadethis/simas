@@ -3,8 +3,11 @@ on:
   workflow_dispatch:
     inputs:
       id:
-        description: id da sugestão
-        required: true
+        description: id da sugestão (ou deixa vazio e usa o texto)
+        required: false
+      texto:
+        description: pedaço do texto da sugestão (se não souber o id)
+        required: false
       status:
         description: nova, aprovada, feita ou recusada
         required: true
@@ -16,14 +19,23 @@ jobs:
       - env:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           ID: ${{ inputs.id }}
+          TX: ${{ inputs.texto }}
           ST: ${{ inputs.status }}
         run: |
           node -e '
           const a = require("firebase-admin");
           if (!["nova","aprovada","feita","recusada"].includes(process.env.ST)) throw new Error("status invalido");
-          if (!/^[A-Za-z0-9]{10,40}$/.test(process.env.ID)) throw new Error("id invalido");
           a.initializeApp({ credential: a.credential.cert(JSON.parse(process.env.SA)) });
-          const ref = a.firestore().doc("sugestoes/" + process.env.ID);
-          ref.get().then(d => { if (!d.exists) throw new Error("nao existe"); return ref.update({ status: process.env.ST }); })
-            .then(() => console.log("ok", process.env.ID, process.env.ST));
+          const db = a.firestore();
+          (async () => {
+            let ids = [];
+            if (process.env.ID) { if (!/^[A-Za-z0-9]{10,40}$/.test(process.env.ID)) throw new Error("id invalido"); ids = [process.env.ID]; }
+            else {
+              const tx = (process.env.TX || "").toLowerCase().trim(); if (tx.length < 4) throw new Error("passa o id ou um texto");
+              const s = await db.collection("sugestoes").get();
+              ids = s.docs.filter(d => Object.values(d.data()).some(v => typeof v === "string" && v.toLowerCase().includes(tx))).map(d => d.id);
+              if (ids.length !== 1) throw new Error("achou " + ids.length + " sugestoes com esse texto");
+            }
+            for (const id of ids) { const ref = db.doc("sugestoes/" + id); const d = await ref.get(); if (!d.exists) throw new Error("nao existe"); await ref.update({ status: process.env.ST }); console.log("ok", id, process.env.ST); }
+          })().catch(e => { console.error(e.message); process.exit(1); });
           '
