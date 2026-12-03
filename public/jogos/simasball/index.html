@@ -12,6 +12,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="/jogos/som-midia.js"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:#0d0c12;color:#f3f1f7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none}
@@ -155,6 +156,10 @@ h3{color:#ffd23f}
 #stats .sl{display:flex;align-items:center;gap:7px;background:rgba(5,7,12,.6);border-radius:8px;padding:3px 8px;text-shadow:0 1px 2px #000}
 #stats .sl i{width:7px;height:7px;border-radius:50%;flex:none}#stats .sn{width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #stats .sl span:not(.sn){min-width:28px;color:#cfcbd9}#stats .ss{height:4px}
+.salaL{display:flex;align-items:center;gap:10px;background:#061009;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px}
+.salaL b{flex:1}.salaL small{color:#9a95a8}.salaL button{background:#ffd23f;color:#111;border:0;border-radius:10px;padding:8px 14px;font:900 13px system-ui;cursor:pointer}.salaL button:disabled{opacity:.4}
+#lobby.cli #modoJogo button,#lobby.cli #mapa button,#lobby.cli #modo button,#lobby.cli #nivel button,#lobby.cli #tipoP button,#lobby.cli #lim button{pointer-events:none}
+#lobby.cli #modoJogo button:not(.on),#lobby.cli #mapa button:not(.on),#lobby.cli #modo button:not(.on),#lobby.cli #nivel button:not(.on),#lobby.cli #tipoP button:not(.on),#lobby.cli #lim button:not(.on){opacity:.45}
 /* escudo */
 .escBox{display:flex;justify-content:center}.escBox .escudo{width:96px;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
 .escBox.medio .escudo{width:110px}
@@ -268,6 +273,10 @@ h3{color:#ffd23f}
   <p class="dica">só quem fez o pré-cadastro tem. já tão equipados na tua conta.</p>
   <p style="font:900 18px system-ui;margin-top:14px" id="preRel"></p>
   <div class="lado"><button id="preSair">🚪 sair da conta</button></div></div></div>
+<div class="tela esc" id="salas"><div class="caixa" style="width:min(520px,100%)">
+  <b style="font:900 22px system-ui">🌐 Salas online</b><p class="dica" style="text-align:left">entra numa sala aberta ou volta e cria a tua</p>
+  <div id="listaSalas" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
+  <div class="lado"><button id="salasAtu">🔄 atualizar</button><button id="salasVolta">⬅ voltar</button></div></div></div>
 <div class="tela esc" id="menu">
   <div class="caixa">
     <div id="topo"><span class="coin" id="coins">🪙 0</span><span class="rk" id="rkTopo"></span></div>
@@ -376,7 +385,7 @@ addEventListener('resize', tam); tam();
 const K = {};
 addEventListener('keydown', e => { const digitando = e.target && /INPUT|TEXTAREA/.test(e.target.tagName);
   if (e.code === 'Enter' && !digitando && chatVisivel()) { e.preventDefault(); document.getElementById('chatTxt').focus(); return; }
-  if (!digitando && E && E.voto && !E.voto.euVotei && (e.code === 'KeyY' || e.code === 'KeyN')) { votaEu(e.code === 'KeyY'); return; }
+  if (!digitando && E && E.voto && !E.voto.euVotei && (e.code === 'KeyY' || e.code === 'KeyN')) { NET.on ? votaOn(e.code === 'KeyY') : votaEu(e.code === 'KeyY'); return; }
   if (digitando) { if (e.code === 'Escape') e.target.blur(); return; }
   K[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (e.code === 'Escape' && E && !E.fim) pausar(!E.menu); });
 addEventListener('keyup', e => { K[e.code] = false; });
@@ -401,6 +410,7 @@ function controle(j) {
     if (ehToque && (TQ.x || TQ.y)) { x = TQ.x; y = TQ.y; }
     return { x, y, chute: !!(K.KeyX || K.Space || TQ.chute), corre: !!(K.ShiftLeft || K.ShiftRight) };
   }
+  if (j.ctrl === 3) { const i = NET.inputs[j.id] || {}; return { x: +i.x || 0, y: +i.y || 0, chute: !!i.c, corre: false }; }
   if (j.ctrl === 2) return { x: (K.KeyL ? 1 : 0) - (K.KeyJ ? 1 : 0), y: (K.KeyK ? 1 : 0) - (K.KeyI ? 1 : 0), chute: !!K.KeyU, corre: !!K.KeyO };
   return bot(j);
 }
@@ -450,9 +460,10 @@ function meuTime() { const v = SALA && SALA.vagas.find(x => x.eu); return v ? v.
 function novaPartida() {
   CAMPO = montaCampo(); const BOI = cfg.jogo === 'boiolagem';
   const jogs = [], idx = { r: 0, b: 0 };
-  for (const v of SALA.vagas) jogs.push({ time: v.time, ctrl: v.eu ? 1 : 0, nome: v.nome, look: v.look, x: 0, y: 0, vx: 0, vy: 0, r: R_JOG, chutando: false, podeChutar: true, idx: idx[v.time]++ });
+  for (const v of SALA.vagas) jogs.push({ time: v.time, ctrl: v.eu ? 1 : v.id && !v.bot ? 3 : 0, id: v.id || null, nome: v.nome, look: v.look, x: 0, y: 0, vx: 0, vy: 0, r: R_JOG, chutando: false, podeChutar: true, idx: idx[v.time]++ });
   E = { jogs, bola: { x: 0, y: 0, vx: 0, vy: 0, r: R_BOLA }, gols: { r: 0, b: 0 }, tempo: 0, max: cfg.tipo === 'tempo' && cfg.lim ? cfg.lim * 60 : 0, saida: 'r', boi: BOI, pwr: [], pwrT: 4, part: [], rastro: [], estado: 'saida', espera: 0, pausa: false, prorroga: false, fim: false };
   posicionar(); atualizaStats();
+  E.remoto = NET.on && !NET.host; if (NET.host) { NET.inputs = {}; enviaTodos({ t: 'inicio', sala: SALA, cfg }); }
   fechaTelas();
   document.getElementById('toque').classList.toggle('on', ehToque);
   const tx = { volei: 'VÔLEI! 🏐', basquete: 'BASQUETE! 🏀', boiolagem: 'BOIOLAGEM LIBERADA 🏳️‍🌈' }[cfg.jogo] || 'BORA!';
@@ -463,9 +474,10 @@ function novaPartida() {
 let SALA = null;
 // bola e rastro são individuais: cada um vê na própria tela a bola e o rastro que equipou
 function bolaDaSala() { return SAVE.eq.bola; }
-const meuLook = () => ({ rosto: SAVE.eq.rosto || null, bola: SAVE.eq.bola || null, uni: SAVE.eq.uni || null, chapeu: SAVE.eq.chapeu || null, borda: SAVE.eq.borda || null, nome: SAVE.eq.nome || null });
+const meuLook = () => ({ come: SAVE.eq.come || null, rosto: SAVE.eq.rosto || null, bola: SAVE.eq.bola || null, uni: SAVE.eq.uni || null, chapeu: SAVE.eq.chapeu || null, borda: SAVE.eq.borda || null, nome: SAVE.eq.nome || null });
 function lookBot() { const pega = c => { const l = ITENS.filter(i => i.cat === c); return Math.random() < 0.55 ? l[Math.floor(Math.random() * l.length)].id : null; }; return { uni: pega('uni'), chapeu: pega('chapeu'), borda: Math.random() < 0.3 ? pega('borda') : null, nome: Math.random() < 0.4 ? pega('nome') : null }; }
-function criarSala() {
+function criarSala() { if (typeof Peer !== 'undefined') return criaSalaOnline(); criarSalaLocal(); }
+function criarSalaLocal() {
   const meu = NOME(); try { localStorage.setItem('simasball-nome', meu); } catch (e) { }
   SALA = { nome: 'Sala do ' + meu, vagas: [{ time: 'r', nome: meu, eu: true, dono: true, pronto: false, look: meuLook(), pts: SAVE.pts }] };
   completaBots(); abreLobby();
@@ -476,6 +488,7 @@ function completaBots() {
   // se tem mais humano do que cabe, nada some: só os bots saem
 }
 function abreLobby() {
+  const cli = NET.on && !NET.host;
   const eu = SALA.vagas.find(v => v.eu); eu.look = meuLook(); eu.pts = SAVE.pts; eu.nome = NOME();
   document.getElementById('salaNome').textContent = '🏟️ ' + SALA.nome;
   document.getElementById('salaInfo').textContent = MODOS[cfg.jogo].ic + ' ' + MODOS[cfg.jogo].nome + (MODOS[cfg.jogo].mapas ? ' · ' + MAPAS[cfg.mapa].nome : '') + ' · ' + cfg.modo + 'x' + cfg.modo;
@@ -483,24 +496,27 @@ function abreLobby() {
   const M = document.getElementById('mapa'); M.innerHTML = Object.entries(MAPAS).map(([k, m]) => `<button data-v="${k}" class="${k === cfg.mapa ? 'on' : ''}">${m.ic || ''} ${m.nome}</button>`).join('');
   document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
   document.getElementById('mapaDica').textContent = MODOS[cfg.jogo].dica + (MODOS[cfg.jogo].mapas && MAPAS[cfg.mapa].dica && cfg.mapa !== 'classico' ? ' · mapa: ' + MAPAS[cfg.mapa].dica : '');
-  J.querySelectorAll('button').forEach(b => b.onclick = () => { cfg.jogo = b.dataset.v; abreLobby(); });
-  M.querySelectorAll('button').forEach(b => b.onclick = () => { cfg.mapa = b.dataset.v; abreLobby(); });
-  const tp = cfg.tipo === 'tempo'; document.getElementById('tipoP').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === cfg.tipo); b.onclick = () => { cfg.tipo = b.dataset.t; abreLobby(); }; });
+  J.querySelectorAll('button').forEach(b => b.onclick = () => { if (cli) return; cfg.jogo = b.dataset.v; abreLobby(); });
+  M.querySelectorAll('button').forEach(b => b.onclick = () => { if (cli) return; cfg.mapa = b.dataset.v; abreLobby(); });
+  const tp = cfg.tipo === 'tempo'; document.getElementById('tipoP').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === cfg.tipo); b.onclick = () => { if (cli) return; cfg.tipo = b.dataset.t; abreLobby(); }; });
   document.getElementById('lim').innerHTML = (tp ? [[3, '3 min'], [5, '5 min'], [0, 'sem limite de tempo']] : [[3, '3 gols'], [5, '5 gols'], [0, 'sem limite']]).map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('');
-  for (const id of ['modo', 'nivel', 'lim']) { const el = document.getElementById(id); el.querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.v === cfg[id]); b.onclick = () => { cfg[id] = +b.dataset.v; if (id === 'modo') completaBots(); abreLobby(); }; }); }
+  for (const id of ['modo', 'nivel', 'lim']) { const el = document.getElementById(id); el.querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.v === cfg[id]); b.onclick = () => { if (cli) return; cfg[id] = +b.dataset.v; if (id === 'modo') completaBots(); abreLobby(); }; }); }
   for (const t of ['r', 'b']) {
     const el = document.getElementById(t === 'r' ? 'vR' : 'vB'), vs = SALA.vagas.filter(v => v.time === t);
-    let html = vs.map(v => `<div class="vaga ${v.eu ? 'eu' : ''} tr${TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop())}" style="--tc:${tier(v.pts || 0).cor}" data-i="${SALA.vagas.indexOf(v)}"><span class="tg">${tier(v.pts || 0).ic} ${tier(v.pts || 0).nome}</span>${v.bot ? '<button class="x" title="tirar bot">×</button>' : ''}<canvas width="168" height="168"></canvas><b class="nm">${esc(v.nome)}${v.dono ? ' 👑' : ''}</b><span class="st ${v.pronto ? 'ok' : ''}">${v.bot ? '🤖 bot' : v.pronto ? '✓ PRONTO' : 'esperando'}</span></div>`).join('');
+    let html = vs.map(v => `<div class="vaga ${v.eu ? 'eu' : ''} tr${TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop())}" style="--tc:${tier(v.pts || 0).cor}" data-i="${SALA.vagas.indexOf(v)}"><span class="tg">${tier(v.pts || 0).ic} ${tier(v.pts || 0).nome}</span>${v.bot && !cli ? '<button class="x" title="tirar bot">×</button>' : ''}<canvas width="168" height="168"></canvas><b class="nm">${esc(v.nome)}${v.dono ? ' 👑' : ''}</b><span class="st ${v.pronto ? 'ok' : ''}">${v.bot ? '🤖 bot' : v.pronto ? '✓ PRONTO' : 'esperando'}</span></div>`).join('');
     for (let k = vs.length; k < cfg.modo; k++) html += `<div class="vaga vazia" data-t="${t}">＋ vaga livre<br><small>clica pra pôr bot${SALA.vagas.find(v => v.eu).time !== t ? ' ou trocar de time' : ''}</small></div>`;
     el.innerHTML = html;
     el.querySelectorAll('.vaga[data-i]').forEach(c => { const v = SALA.vagas[+c.dataset.i]; const cv2 = c.querySelector('canvas'); avatar(cv2, v); const nm = c.querySelector('.nm'); if (v.look && v.look.nome) { const it = ITENS.find(i => i.id === v.look.nome); if (it) { nm.style.color = it.css || ''; if (it.anim) nm.classList.add('nm-' + it.anim); } } const x = c.querySelector('.x'); if (x) x.onclick = () => { SALA.vagas.splice(+c.dataset.i, 1); abreLobby(); }; });
-    el.querySelectorAll('.vaga.vazia').forEach(c => c.onclick = () => { const eu = SALA.vagas.find(v => v.eu); if (eu.time !== c.dataset.t && confirm2()) { eu.time = c.dataset.t; eu.pronto = false; } else { const usados = new Set(SALA.vagas.map(v => v.nome.toLowerCase())); const n = NOMES_BOT.find(x => !usados.has(x.toLowerCase())) || 'Bot'; SALA.vagas.push({ time: c.dataset.t, nome: n, bot: true, pronto: true, look: lookBot(), pts: Math.floor(Math.random() * 1600) }); } abreLobby(); });
+    el.querySelectorAll('.vaga.vazia').forEach(c => c.onclick = () => { if (cli) { if (SALA.vagas.find(v => v.eu).time !== c.dataset.t) envia({ t: 'troca', time: c.dataset.t }); return; } const eu = SALA.vagas.find(v => v.eu); if (eu.time !== c.dataset.t && confirm2()) { eu.time = c.dataset.t; eu.pronto = false; } else { const usados = new Set(SALA.vagas.map(v => v.nome.toLowerCase())); const n = NOMES_BOT.find(x => !usados.has(x.toLowerCase())) || 'Bot'; SALA.vagas.push({ time: c.dataset.t, nome: n, bot: true, pronto: true, look: lookBot(), pts: Math.floor(Math.random() * 1600) }); } abreLobby(); });
   }
   const euV = SALA.vagas.find(v => v.eu), todos = SALA.vagas.every(v => v.pronto), doisLados = ['r', 'b'].every(t => SALA.vagas.some(v => v.time === t));
-  const bp = document.getElementById('pronto'); bp.textContent = euV.pronto ? '❌ CANCELAR PRONTO' : '✅ TÔ PRONTO'; bp.onclick = () => { euV.pronto = !euV.pronto; abreLobby(); };
+  const bp = document.getElementById('pronto'); bp.textContent = euV.pronto ? '❌ CANCELAR PRONTO' : '✅ TÔ PRONTO'; bp.onclick = () => { euV.pronto = !euV.pronto; if (cli) envia({ t: 'pronto', v: euV.pronto }); abreLobby(); };
   const bi = document.getElementById('iniciar'); bi.disabled = !(todos && doisLados); bi.textContent = !doisLados ? 'precisa de alguém nos 2 times' : todos ? '▶ INICIAR PARTIDA' : 'esperando todo mundo dar pronto…'; bi.style.display = euV.dono ? '' : 'none';
-  bi.onclick = () => { if (!bi.disabled) novaPartida(); };
+  bi.onclick = () => { if (!bi.disabled) { if (NET.host) SALA.emJogo = true; novaPartida(); } };
+  document.getElementById('lobby').classList.toggle('cli', !!cli);
+  document.getElementById('salaNome').textContent = '🏟️ ' + SALA.nome + (NET.on ? ' · 🌐 online' : '');
   abreTela('lobby');
+  if (NET.host) mandaSala();
 }
 let trocaPedida = 0; function confirm2() { const agora = Date.now(); if (agora - trocaPedida < 2500) { trocaPedida = 0; return true; } trocaPedida = agora; aviso('clica de novo', 'pra trocar de time (ou espera pra pôr bot)', '#fff', 1.4); setTimeout(() => { if (trocaPedida === agora) { trocaPedida = 0; } }, 2600); return false; }
 function esc(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
@@ -683,7 +699,7 @@ function gol(time, pts = 1, rotulo) {
   E.gols[time] += pts; E.estado = 'gol'; E.espera = cfg.jogo === 'volei' ? 1.4 : 2.2; E.saida = time === 'r' ? 'b' : 'r';
   if (cfg.jogo === 'volei') E.saida = time === 'r' ? 'b' : 'r';
   const marc = cfg.jogo === 'volei' ? null : (E.bola.ultChute && E.bola.ultChute.time === time ? E.jogs.reduce((a, j) => j.time === time && Math.hypot(j.x - E.bola.ultChute.x, j.y - E.bola.ultChute.y) < (a ? Math.hypot(a.x - E.bola.ultChute.x, a.y - E.bola.ultChute.y) : 1e9) ? j : a, null) : maisPerto(time));
-  const meuGol = marc && marc.ctrl === 1, frase = meuGol && SAVE.eq.come ? ITENS.find(i => i.id === SAVE.eq.come) : null;
+  const frase = marc && marc.look && marc.look.come ? ITEM[marc.look.come] : null;
   aviso(rotulo ? (cfg.jogo === 'volei' ? 'PONTO! ' : '') + rotulo.toUpperCase() : E.boi ? 'GOOOL VIADÍSSIMO! 🏳️‍🌈' : 'GOOOL!', (marc ? marc.nome + ' fez' : '') + (frase && frase.txt ? ' · ' + frase.txt : ''), time === 'r' ? '#ff4d5e' : '#4d8dff', 2); somGol();
   if (marc) marc.gols = (marc.gols || 0) + 1;
   { const pen = E.bola.penult; if (marc && pen && pen.j !== marc && pen.j.time === time && E.tempo - pen.t < 8) { pen.j.ast = (pen.j.ast || 0) + 1; } E.bola.penult = null; }
@@ -691,6 +707,7 @@ function gol(time, pts = 1, rotulo) {
   if (frase && frase.fx) celebra(frase.fx, E.bola.x, E.bola.y, E.part, CAMPO.w / 2, CAMPO.h / 2, 1); else if (E.boi) celebra('confete', E.bola.x, E.bola.y, E.part, CAMPO.w / 2, CAMPO.h / 2, 1);
   atualizaPlacar();
   if ((limiteJogo() && E.gols[time] >= limiteJogo()) || E.prorroga) { E.fimEm = 2.2; }
+  if (NET.host) enviaTodos({ t: 'gol', time, nome: marc ? marc.nome : '', come: frase ? frase.id : null, g: E.gols, bx: E.bola.x, by: E.bola.y });
 }
 // quem tocou por último (pro gol/assistência) e defesa: bola vindo forte pro teu gol e tu cortou perto da área
 function marcaToque(j, chute, v) {
@@ -1243,6 +1260,7 @@ function atualizaPlacar() {
 // pausa é só tua: o jogo continua (online não tem pause); teu boneco fica parado enquanto o menu tá aberto
 function pausar(v) { if (!E || E.fim) return; E.menu = v; document.getElementById('menuPausa').classList.toggle('esc', !v); }
 function fimDeJogo() {
+  if (NET.host) { enviaTodos({ t: 'fim', g: E.gols, rend: E.rendeuTime || null }); SALA.emJogo = false; for (const v of SALA.vagas) v.pronto = !!v.bot; setTimeout(mandaSala, 500); }
   E.fim = true; somApito(3); estadio(false); setTimeout(() => trilha(true), 2500);
   const mt = meuTime(), ot = mt === 'r' ? 'b' : 'r';
   const r = Math.max(0, E.gols.r), b = Math.max(0, E.gols.b), res = E.gols[mt] > E.gols[ot] ? 'v' : E.gols[mt] < E.gols[ot] ? 'd' : 'e';
@@ -1272,7 +1290,7 @@ function fimDeJogo() {
       <p><span class="tier" style="background:${tr.cor}">${tr.ic} ${tr.nome}</span> · ${SAVE.pts} pts</p>${meus ? `<p class="dica">tu fez ${meus} gol${meus > 1 ? 's' : ''} (+${meus * 15} 🪙)</p>` : ''}` : '<p class="dica">jogo de 2 no mesmo PC não vale rank nem moeda</p>'}
       <button class="vai" id="denovo">⬅ VOLTAR PRA SALA</button><div class="lado"><button id="resMenu">menu</button><button id="resLoja">🛒 loja</button></div>`;
     abreTela('resultado');
-    document.getElementById('denovo').onclick = () => { for (const v of SALA.vagas) v.pronto = !!v.bot; abreLobby(); };
+    document.getElementById('denovo').onclick = () => { if (!NET.on) for (const v of SALA.vagas) v.pronto = !!v.bot; if (NET.on && !NET.conectado) { aviso('a sala fechou', '', '#fff', 1.5); return abreTela('menu'); } abreLobby(); };
     document.getElementById('resMenu').onclick = () => abreTela('menu');
     document.getElementById('resLoja').onclick = () => abreLoja();
     E = null; document.getElementById('toque').classList.remove('on');
@@ -1366,8 +1384,8 @@ ITENS.push({ id: 'x_gorro', cat: 'chapeu', nome: 'Gorro do Papai Noel', desc: 'E
 const ITEM = {}; for (const it of ITENS) ITEM[it.id] = it;
 const CATS = { rosto: '🧔 Rosto', borda: '🔥 Bordas animadas', nome: '🎨 Cor do nome', bola: '⚽ Bolas', uni: '👕 Roupas', chapeu: '🎩 Chapéus e acessórios', rastro: '✨ Rastro da bola', come: '🎉 Comemoração de gol' };
 let telaVolta = 'menu';
-function abreTela(id) { if (id === 'menu' || id === 'lobby') telaVolta = id; document.getElementById('login').classList.toggle('esc', id !== 'login'); if (id === 'menu') setTimeout(() => typeof avatarMenu === 'function' && avatarMenu(), 0); for (const t of ['menu', 'lobby', 'loja', 'rank', 'resultado', 'pre']) document.getElementById(t).classList.toggle('esc', t !== id); }
-function fechaTelas() { for (const t of ['menu', 'lobby', 'loja', 'rank', 'resultado', 'pre']) document.getElementById(t).classList.add('esc'); }
+function abreTela(id) { if (id === 'menu' || id === 'lobby') telaVolta = id; document.getElementById('login').classList.toggle('esc', id !== 'login'); if (id === 'menu') setTimeout(() => typeof avatarMenu === 'function' && avatarMenu(), 0); for (const t of ['menu', 'lobby', 'loja', 'rank', 'resultado', 'pre', 'salas']) document.getElementById(t).classList.toggle('esc', t !== id); }
+function fechaTelas() { for (const t of ['menu', 'lobby', 'loja', 'rank', 'resultado', 'pre', 'salas']) document.getElementById(t).classList.add('esc'); }
 let lojaCat = 'borda';
 function abreLoja() {
   const el = document.getElementById('lojaItens');
@@ -1421,11 +1439,13 @@ async function abreRank() {
 let ult = performance.now(), acc = 0;
 function laco(t) {
   const dt = Math.min(0.1, (t - ult) / 1000); ult = t;
-  if (E && !E.pausa && !E.fim) {
+  if (E && !E.pausa && !E.fim && E.remoto) { mandaInput(); }
+  else if (E && !E.pausa && !E.fim) {
+    if (NET.host) hostTick();
     acc += dt;
     while (acc >= 1 / 60) {
       acc -= 1 / 60;
-      if (E.estado === 'gol') { E.espera -= 1 / 60; passoSoBola(); if (E.espera <= 0) { if (E.fimEm) { fimDeJogo(); break; } posicionar(); somApito(); } continue; }
+      if (E.estado === 'gol') { E.espera -= 1 / 60; passoSoBola(); if (E.espera <= 0) { if (E.fimEm) { fimDeJogo(); break; } posicionar(); somApito(); if (NET.host) enviaTodos({ t: 'apito' }); } continue; }
       passo();
       if (E.estado === 'jogo') {
         E.tempo += 1 / 60;
@@ -1465,9 +1485,9 @@ for (const id of ['lgPin', 'lgPin2']) document.getElementById(id).onkeydown = ev
 document.getElementById('preSair').onclick = () => document.getElementById('bSairConta').click();
 document.getElementById('bSairConta').onclick = () => { CONTA = null; if (FB) FB.au.signOut().catch(() => { }); try { localStorage.removeItem('simasball-logado'); } catch (e) { } abreTela('login'); };
 document.getElementById('criar').onclick = criarSala;
-document.getElementById('bEntrar').onclick = () => aviso('🌐 ONLINE EM BREVE', 'por enquanto é tu contra os bots', '#4d8dff', 2.2);
+document.getElementById('bEntrar').onclick = abreSalas;
 document.getElementById('lojaSala').onclick = abreLoja;
-document.getElementById('sairSala').onclick = () => { SALA = null; abreTela('menu'); };
+document.getElementById('sairSala').onclick = () => { netSai(); SALA = null; abreTela('menu'); };
 document.getElementById('bLoja').onclick = abreLoja;
 document.getElementById('bRank').onclick = abreRank;
 document.getElementById('fechaLoja').onclick = () => telaVolta === 'lobby' && SALA ? abreLobby() : (abreTela('menu'), avatarMenu());
@@ -1554,11 +1574,124 @@ document.getElementById('pausa').onclick = () => { if (E) pausar(!E.menu); };
 document.getElementById('mpVoltar').onclick = () => pausar(false);
 document.getElementById('mpAjustes').onclick = abreAjustes; document.getElementById('hudVol').onclick = abreAjustes;
 document.getElementById('mpRender').onclick = () => { pausar(false); pedeRender(); }; document.getElementById('hudRender').onclick = pedeRender;
-document.getElementById('mpSair').onclick = () => { pausar(false); E.gols[meuTime()] = -1; E.desistiu = true; fimDeJogo(); };
+document.getElementById('mpSair').onclick = () => { pausar(false); if (NET.on && !NET.host) { E.gols[meuTime()] = -1; E.desistiu = true; const e2 = E; netSai(); E = e2; fimDeJogo(); return; } E.gols[meuTime()] = -1; E.desistiu = true; fimDeJogo(); if (NET.host) setTimeout(netSai, 800); };
+// ================= ONLINE (PeerJS, estrela: o dono da sala simula tudo e manda o estado) =================
+const ON_PREF = 'simasball-sala-', ON_MAX = 6;
+const ON_XT = { username: '000000002110340597', credential: 'U4qy8QoeIvlClfNWfeKEe5H5SEg=' }, ON_MT = { username: '548494ace23c20cd695390e4', credential: '8J1k5FjHjBiCcjCh' };
+const ON_PEER = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.relay.metered.ca:80'] }, { urls: ['turn:free.expressturn.com:3478', 'turn:free.expressturn.com:3478?transport=tcp'], ...ON_XT }, { urls: 'turn:global.relay.metered.ca:80', ...ON_MT }, { urls: 'turns:global.relay.metered.ca:443?transport=tcp', ...ON_MT }] } };
+const NET = { on: false, host: false, peer: null, conns: new Map(), conn: null, meuId: null, inputs: {}, conectado: false, tSt: 0, nSt: 0, ultIn: '', tIn: 0, pend: new Map() };
+function envia(m) { try { if (NET.conn && NET.conn.open) NET.conn.send(m); } catch (e) { } }
+function enviaTodos(m, menos) { for (const [id, c] of NET.conns) if (id !== menos && c.open) try { c.send(m); } catch (e) { } }
+function marcaEu() { for (const v of SALA.vagas) v.eu = !!v.id && v.id === NET.meuId; }
+function netSai() { try { if (NET.peer) NET.peer.destroy(); } catch (e) { } NET.on = NET.host = NET.conectado = false; NET.peer = NET.conn = null; NET.conns = new Map(); NET.inputs = {}; }
+function mandaSala() { if (!NET.host || !SALA) return; enviaTodos({ t: 'sala', sala: SALA, cfg }); }
+// --- dono da sala ---
+function criaSalaOnline() {
+  const meu = NOME(); aviso('criando sala...', '', '#fff', 1.5);
+  const tenta = n => { if (n > ON_MAX) { aviso('as salas tão cheias', 'tenta daqui a pouco', '#ef6a55', 2); return; }
+    const h = new Peer(ON_PREF + n, ON_PEER); let ok = false;
+    h.on('open', id => { ok = true; netSai(); NET.peer = h; NET.on = NET.host = NET.conectado = true; NET.meuId = id;
+      SALA = { n, nome: 'Sala ' + n + ' · ' + meu, vagas: [{ time: 'r', nome: meu, id, eu: true, dono: true, pronto: false, look: meuLook(), pts: SAVE.pts }], emJogo: false };
+      completaBots(); document.getElementById('chatLog').innerHTML = ''; chatMsg('🌐', 'sala ' + n + ' criada. a galera entra em "ENTRAR NUMA SALA"', '#8fd1a2'); abreLobby();
+      h.on('connection', c => { c.on('data', d => hostRecebe(c, d)); c.on('close', () => hostSaiu(c.peer)); c.on('error', () => hostSaiu(c.peer)); });
+      h.on('disconnected', () => setTimeout(() => { try { if (!h.destroyed && h.disconnected) h.reconnect(); } catch (e) { } }, 1000)); });
+    h.on('error', e => { if (!ok && e && e.type === 'unavailable-id') { try { h.destroy(); } catch (x) { } tenta(n + 1); } else if (!ok) { aviso('não deu pra criar a sala', (e && e.type) || 'erro', '#ef6a55', 2); criarSalaLocal(); } });
+  }; tenta(1);
+}
+function botDe(t) { return SALA.vagas.filter(v => v.time === t && v.bot).pop(); }
+function hostRecebe(c, d) { if (!d || typeof d !== 'object') return; const v = SALA && SALA.vagas.find(x => x.id === c.peer);
+  switch (d.t) {
+    case 'info?': c.send({ t: 'info', nome: SALA.nome, jog: SALA.vagas.filter(x => !x.bot).length, max: cfg.modo * 2, emJogo: !!SALA.emJogo, modo: MODOS[cfg.jogo].nome, tam: cfg.modo }); break;
+    case 'oi': { if (SALA.emJogo) { c.send({ t: 'nao', msg: 'a partida já começou, espera acabar' }); return; }
+      const humanos = t => SALA.vagas.filter(x => x.time === t && !x.bot).length; let time = humanos('r') <= humanos('b') ? 'r' : 'b';
+      if (!botDe(time) && SALA.vagas.filter(x => x.time === time).length >= cfg.modo) time = time === 'r' ? 'b' : 'r';
+      const bt = botDe(time); if (bt) SALA.vagas.splice(SALA.vagas.indexOf(bt), 1); else if (SALA.vagas.filter(x => x.time === time).length >= cfg.modo) { c.send({ t: 'nao', msg: 'sala cheia' }); return; }
+      const nome = String(d.nome || 'jogador').slice(0, 16); SALA.vagas = SALA.vagas.filter(x => x.id !== c.peer);
+      SALA.vagas.push({ time, nome, id: c.peer, pronto: false, look: d.look || {}, pts: +d.pts || 0 }); NET.conns.set(c.peer, c);
+      chatMsg('🌐', nome + ' entrou na sala', '#8fd1a2'); enviaTodos({ t: 'chat', nome: '🌐', txt: nome + ' entrou na sala', cor: '#8fd1a2' }, c.peer);
+      if (!document.getElementById('lobby').classList.contains('esc')) abreLobby(); else mandaSala(); break; }
+    case 'pronto': if (v) { v.pronto = !!d.v; if (!document.getElementById('lobby').classList.contains('esc')) abreLobby(); else mandaSala(); } break;
+    case 'troca': if (v && !SALA.emJogo && (d.time === 'r' || d.time === 'b') && v.time !== d.time) { const bt = botDe(d.time); if (bt) { bt.time = v.time; } else if (SALA.vagas.filter(x => x.time === d.time).length >= cfg.modo) return; v.time = d.time; v.pronto = false; abreLobby(); } break;
+    case 'chat': chatMsg(String(d.nome).slice(0, 16), String(d.txt).slice(0, 120), d.cor); enviaTodos(d, c.peer); break;
+    case 'in': NET.inputs[c.peer] = d; break;
+    case 'render': if (E && !E.fim && v) iniciaVoto(v.time, v.nome); break;
+    case 'votar': if (E && E.voto && v && v.time === E.voto.time) { (d.sim ? E.voto.sim : E.voto.nao).add(v.nome); decideVoto(); } break;
+  } }
+function hostSaiu(id) { if (!SALA) return; const v = SALA.vagas.find(x => x.id === id); NET.conns.delete(id); delete NET.inputs[id]; if (!v) return;
+  chatMsg('🌐', v.nome + ' saiu', '#ef6a55'); enviaTodos({ t: 'chat', nome: '🌐', txt: v.nome + ' saiu', cor: '#ef6a55' });
+  if (E && !E.fim) { const j = E.jogs.find(x => x.id === id); if (j) j.ctrl = 0; v.bot = true; v.id = null; v.pronto = true; v.nome += ' (bot)'; v.look = v.look || {}; }
+  else { SALA.vagas.splice(SALA.vagas.indexOf(v), 1); completaBots(); if (!document.getElementById('lobby').classList.contains('esc')) abreLobby(); else mandaSala(); } }
+const r1 = x => Math.round(x * 10) / 10;
+function hostTick() { const ag = performance.now(); if (ag - NET.tSt < 33) return; NET.tSt = ag; NET.nSt++;
+  const m = { t: 'st', j: E.jogs.map(j => [r1(j.x), r1(j.y), r1(j.vx), r1(j.vy), j.r, Math.round((j.carga || 0) * 100), j.chutando ? 1 : 0, j.flash || 0, j.abracoT > 0 ? 1 : 0, j.diva ? 1 : 0]),
+    b: [r1(E.bola.x), r1(E.bola.y), r1(E.bola.vx), r1(E.bola.vy), E.bola.diva || 0], g: [E.gols.r, E.gols.b], tm: r1(E.tempo), es: E.estado, pr: E.prorroga ? 1 : 0, pw: E.pwr.map(p => [p.t, p.x | 0, p.y | 0]) };
+  if (NET.nSt % 10 === 0) m.s = E.jogs.map(j => [j.gols || 0, j.ast || 0, j.def || 0]);
+  enviaTodos(m); }
+// --- quem entra ---
+function peerCli() { return new Promise((ok, erro) => { if (typeof Peer === 'undefined') return erro('o online não carregou, recarrega a página');
+  if (NET.peer && !NET.peer.destroyed && NET.peer.open && !NET.host) return ok(NET.peer);
+  netSai(); const p = new Peer(ON_PEER); NET.peer = p; const t = setTimeout(() => erro('o servidor do online não respondeu'), 12000);
+  p.on('open', id => { clearTimeout(t); NET.meuId = id; ok(p); });
+  p.on('error', e => { const m = String(e && e.message || ''); for (const [id, f] of NET.pend) if (m.includes(id)) { f(null); NET.pend.delete(id); } }); }); }
+function infoSala(p, n) { return new Promise(ok => { const id = ON_PREF + n; let fim = false; const fecha = v => { if (fim) return; fim = true; NET.pend.delete(id); try { c.close(); } catch (e) { } ok(v); };
+  NET.pend.set(id, fecha); const c = p.connect(id, { reliable: true }); c.on('open', () => c.send({ t: 'info?' })); c.on('data', d => { if (d && d.t === 'info') fecha(d); }); setTimeout(() => fecha(null), 4500); }); }
+async function abreSalas() { abreTela('salas'); const L = document.getElementById('listaSalas'); L.innerHTML = '<p class="dica">procurando salas...</p>';
+  let p; try { p = await peerCli(); } catch (e) { L.innerHTML = `<p class="dica">${esc(e)}</p>`; return; }
+  const rs = await Promise.all(Array.from({ length: ON_MAX }, (_, i) => infoSala(p, i + 1)));
+  const at = rs.map((d, i) => d && { ...d, n: i + 1 }).filter(Boolean);
+  L.innerHTML = at.length ? at.map(d => `<div class="salaL"><b>${esc(d.nome)}<br><small>${esc(d.modo || '')} · ${d.tam}x${d.tam} · ${d.jog} jogador${d.jog > 1 ? 'es' : ''}${d.emJogo ? ' · em jogo' : ''}</small></b><button data-n="${d.n}" ${d.emJogo ? 'disabled' : ''}>entrar</button></div>`).join('') : '<p class="dica">nenhuma sala aberta agora. volta e cria a tua!</p>';
+  L.querySelectorAll('button[data-n]').forEach(b => b.onclick = () => entraSala(+b.dataset.n)); }
+async function entraSala(n) { let p; try { p = await peerCli(); } catch (e) { return aviso('erro', String(e), '#ef6a55', 2); }
+  aviso('entrando...', '', '#fff', 1.2); const c = p.connect(ON_PREF + n, { reliable: true }); NET.conn = c; NET.on = true; NET.host = false;
+  c.on('open', () => { NET.conectado = true; document.getElementById('chatLog').innerHTML = ''; c.send({ t: 'oi', nome: NOME(), look: meuLook(), pts: SAVE.pts }); });
+  c.on('data', cliRecebe); c.on('close', cliCaiu); c.on('error', cliCaiu);
+  setTimeout(() => { if (!NET.conectado && NET.conn === c) { aviso('não deu pra entrar', 'a sala sumiu', '#ef6a55', 2); netSai(); abreSalas(); } }, 8000); }
+function cliCaiu() { if (!NET.on || NET.host) return; NET.conectado = false; if (E && !E.fim) { aviso('O DONO DA SALA SAIU', 'partida encerrada', '#ef6a55', 2.5); E.desistiu = true; fimDeJogo(); } else if (!document.getElementById('lobby').classList.contains('esc')) { aviso('a sala fechou', '', '#ef6a55', 2); abreTela('menu'); } netSai(); }
+function cliRecebe(d) { if (!d || typeof d !== 'object') return;
+  switch (d.t) {
+    case 'nao': aviso('não deu pra entrar', d.msg || '', '#ef6a55', 2.2); netSai(); abreTela('menu'); break;
+    case 'sala': SALA = d.sala; Object.assign(cfg, d.cfg); marcaEu(); if (!E || E.fim) { const vis = id => !document.getElementById(id).classList.contains('esc'); if (vis('lobby') || vis('salas')) abreLobby(); } break;
+    case 'inicio': SALA = d.sala; Object.assign(cfg, d.cfg); marcaEu(); novaPartida(); break;
+    case 'st': aplicaEstado(d); break;
+    case 'gol': if (!E) break; E.gols = d.g; { const it = d.come ? ITEM[d.come] : null; aviso(E.boi ? 'GOOOL VIADÍSSIMO! 🏳️‍🌈' : 'GOOOL!', (d.nome ? d.nome + ' fez' : '') + (it && it.txt ? ' · ' + it.txt : ''), d.time === 'r' ? '#ff4d5e' : '#4d8dff', 2); somGol();
+      if (it && it.fx) celebra(it.fx, d.bx, d.by, E.part, CAMPO.w / 2, CAMPO.h / 2, 1); else if (E.boi) celebra('confete', d.bx, d.by, E.part, CAMPO.w / 2, CAMPO.h / 2, 1); } atualizaPlacar(); break;
+    case 'apito': somApito(); break;
+    case 'fim': if (!E || E.fim) break; E.gols = d.g; if (d.rend && d.rend === meuTime()) E.desistiu = true; fimDeJogo(); break;
+    case 'chat': chatMsg(String(d.nome).slice(0, 16), String(d.txt).slice(0, 120), d.cor); break;
+    case 'voto': if (!E) break; if (!d.v) { E.voto = null; mostraVoto(); document.getElementById('votoRender').classList.remove('on'); break; }
+      if (d.v.time !== meuTime()) break; E.voto = { sim: new Set(d.v.sim), nao: new Set(d.v.nao), total: d.v.total, fim: performance.now() + d.v.resta, quem: d.v.quem, time: d.v.time, on: true }; E.voto.euVotei = E.voto.sim.has(NOME()) || E.voto.nao.has(NOME()); mostraVoto(); break;
+  } }
+function aplicaEstado(d) { if (!E || E.fim) return; const B = E.bola;
+  d.j.forEach((a, i) => { const j = E.jogs[i]; if (!j) return; j.x = a[0]; j.y = a[1]; j.vx = a[2]; j.vy = a[3]; j.r = a[4]; j.carga = a[5] / 100; j.chutando = !!a[6]; j.flash = a[7]; j.abracoT = a[8] ? 1 : 0; j.diva = !!a[9]; });
+  const dv = Math.hypot(d.b[2] - B.vx, d.b[3] - B.vy); if (dv > 2.6) somChute();
+  B.x = d.b[0]; B.y = d.b[1]; B.vx = d.b[2]; B.vy = d.b[3]; B.diva = d.b[4];
+  E.gols = { r: d.g[0], b: d.g[1] }; E.tempo = d.tm; E.estado = d.es; E.prorroga = !!d.pr; E.pwr = d.pw.map(p => ({ t: p[0], x: p[1], y: p[2] }));
+  if (d.s) { d.s.forEach((a, i) => { const j = E.jogs[i]; if (j) { j.gols = a[0]; j.ast = a[1]; j.def = a[2]; } }); atualizaStats(); }
+  E.rastro.push({ x: B.x, y: B.y }); if (E.rastro.length > 22) E.rastro.shift(); { const ef = E.boi ? 'arco' : rastroEq(); if (ef) emiteRastro(ef, B.x, B.y, B.vx, B.vy, B.r, E.part); }
+  atualizaPlacar(); }
+function mandaInput() { const j = E.jogs.find(x => x.ctrl === 1); if (!j) return; const c = (E.menu || (document.activeElement && document.activeElement.id === 'chatTxt')) ? { x: 0, y: 0, chute: false } : (() => { let x = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0), y = (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0); if (ehToque && (TQ.x || TQ.y)) { x = TQ.x; y = TQ.y; } return { x, y, chute: !!(K.KeyX || K.Space || TQ.chute) }; })();
+  const k = c.x + ',' + c.y + ',' + (c.chute ? 1 : 0), ag = performance.now(); if (k !== NET.ultIn || ag - NET.tIn > 100) { NET.ultIn = k; NET.tIn = ag; envia({ t: 'in', x: r1(c.x), y: r1(c.y), c: c.chute ? 1 : 0 }); }
+  // as partículas e efeitos locais continuam andando
+  for (const pt of E.part) passoPart(pt); E.part = E.part.filter(pt => pt.v > 0); if (E.shake > 0) E.shake -= 1 / 60; }
+// --- render online: o dono cuida da votação ---
+function pedeRenderOn() { if (!E || E.fim || E.voto) return; const mt = meuTime(), time = E.jogs.filter(j => j.time === mt), bt = document.getElementById('hudRender');
+  if (time.length === 1 && performance.now() >= renderConf) { renderConf = performance.now() + 3000; bt.classList.add('conf'); bt.textContent = '🏳️ confirmar?'; setTimeout(() => { bt.classList.remove('conf'); bt.textContent = '🏳️'; }, 3000); return; }
+  if (NET.host) iniciaVoto(mt, NOME()); else envia({ t: 'render' }); }
+function votaOn(sim) { if (!E || !E.voto) return; E.voto.euVotei = true; if (NET.host) { (sim ? E.voto.sim : E.voto.nao).add(NOME()); decideVoto(); } else { envia({ t: 'votar', sim }); (sim ? E.voto.sim : E.voto.nao).add(NOME()); mostraVoto(); } }
+function iniciaVoto(time, quem) { if (E.voto) return; const tj = E.jogs.filter(j => j.time === time);
+  E.voto = { time, quem, sim: new Set([quem]), nao: new Set(), total: tj.length, fim: performance.now() + 15000, on: true };
+  for (const j of tj) if (j.ctrl === 0) setTimeout(() => { if (E && E.voto && E.voto.time === time) { (Math.random() < .5 ? E.voto.sim : E.voto.nao).add(j.nome); decideVoto(); } }, 1500 + Math.random() * 4000);
+  decideVoto(); }
+function decideVoto() { const v = E && E.voto; if (!v) return; const prec = Math.floor(v.total / 2) + 1, falta = v.total - v.sim.size - v.nao.size, acabou = performance.now() > v.fim;
+  const pub = { time: v.time, quem: v.quem, sim: [...v.sim], nao: [...v.nao], total: v.total, resta: Math.max(0, v.fim - performance.now()) };
+  if (v.sim.size >= prec) { E.voto = null; enviaTodos({ t: 'voto', v: null }); chatMsg('🏳️', 'o time ' + (v.time === 'r' ? 'vermelho' : 'azul') + ' se rendeu', '#ffd23f'); enviaTodos({ t: 'chat', nome: '🏳️', txt: 'o time ' + (v.time === 'r' ? 'vermelho' : 'azul') + ' se rendeu', cor: '#ffd23f' }); E.gols[v.time] = -1; E.rendeuTime = v.time; if (v.time === meuTime()) E.desistiu = true; fimDeJogo(); return; }
+  if (v.nao.size > v.total - prec || falta <= 0 || acabou) { E.voto = null; enviaTodos({ t: 'voto', v: null }); renderCd = performance.now() + 30000; const tx = 'render recusada, bora virar'; chatMsg('🏳️', tx, '#ef6a55'); enviaTodos({ t: 'chat', nome: '🏳️', txt: tx, cor: '#ef6a55' }); mostraVoto(); return; }
+  enviaTodos({ t: 'voto', v: pub }); if (v.time === meuTime()) { v.euVotei = v.sim.has(NOME()) || v.nao.has(NOME()); mostraVoto(); } }
+setInterval(() => { if (NET.host && E && E.voto) decideVoto(); }, 1000);
 // ---------- render: o time vota; precisa de MAIS da metade aceitando ----------
 let renderCd = 0;
 let renderConf = 0;
-function pedeRender() { if (!E || E.fim || E.voto) return; if (performance.now() < renderCd) return aviso('calma', 'espera um pouco pra pedir de novo', '#fff', 1.2);
+function pedeRender() { if (NET.on) return pedeRenderOn(); if (!E || E.fim || E.voto) return; if (performance.now() < renderCd) return aviso('calma', 'espera um pouco pra pedir de novo', '#fff', 1.2);
   const mt = meuTime(), time = E.jogs.filter(j => j.time === mt), eu = time.find(j => j.ctrl === 1), bt = document.getElementById('hudRender');
   if (time.length === 1) {
     if (performance.now() < renderConf) return rendeu();
@@ -1571,9 +1704,10 @@ function votaEu(sim) { if (!E || !E.voto) return; E.voto.euVotei = true; (sim ? 
 function mostraVoto() { const v = E && E.voto, el = document.getElementById('votoRender'); if (!v) { el.classList.remove('on'); return; }
   const prec = Math.floor(v.total / 2) + 1, falta = v.total - v.sim.size - v.nao.size, seg = Math.max(0, Math.ceil((v.fim - performance.now()) / 1000));
   el.classList.add('on'); el.innerHTML = `🏳️ ${esc(v.quem)} pediu render <span class="bol"><span style="color:#3fc27a">${'●'.repeat(v.sim.size)}</span><span style="color:#ef6a55">${'●'.repeat(v.nao.size)}</span><span style="color:#555">${'●'.repeat(Math.max(0, falta))}</span></span><small>${v.euVotei ? `precisa ${prec} de ${v.total} · ${seg}s` : 'aperta <b style="color:#3fc27a">Y</b> sim · <b style="color:#ef6a55">N</b> não'}</small>`;
+  if (v.on) return;
   if (v.sim.size >= prec) { E.voto = null; el.innerHTML = '🏳️ <b>o time se rendeu</b>'; setTimeout(() => el.classList.remove('on'), 1500); rendeu(); }
   else if (v.nao.size > v.total - prec || falta <= 0) { E.voto = null; renderCd = performance.now() + 30000; el.innerHTML = '🏳️ render <b style="color:#ef6a55">recusada</b> — bora virar'; setTimeout(() => el.classList.remove('on'), 2500); } }
-setInterval(() => { if (!E || !E.voto) return; if (performance.now() > E.voto.fim) { E.voto.total = E.voto.sim.size + E.voto.nao.size; } mostraVoto(); }, 500);
+setInterval(() => { if (!E || !E.voto || E.voto.on) return; if (performance.now() > E.voto.fim) { E.voto.total = E.voto.sim.size + E.voto.nao.size; } mostraVoto(); }, 500);
 function rendeu() { E.gols[meuTime()] = -1; E.desistiu = true; aviso('RENDEU 🏳️', '', '#fff', 2); fimDeJogo(); }
 // ---------- chat (lobby e partida) ----------
 const FALAS_BOT = ['paga nada primo', 'aqui pagou papai', 'Depende...', 'uai sô', 'bah tchê', 'kkkkkkkk', 'passa a bola', 'q isso mlk', 'chuta essa porra', 'tô sem net', 'joga mt', 'é o canhão', 'pqp', 'segura o zagueiro', 'cla, ú, dê'];
@@ -1581,6 +1715,7 @@ function chatVisivel() { return !document.getElementById('chat').classList.conta
 function chatMsg(nome, txt, cor) { const l = document.getElementById('chatLog'), d = document.createElement('div'); d.innerHTML = `<b style="color:${cor || '#fff'}">${esc(nome)}:</b> ${esc(txt)}`; l.appendChild(d); while (l.children.length > 40) l.firstChild.remove(); l.scrollTop = 1e9; d._t = performance.now(); }
 document.getElementById('chatTxt').onkeydown = ev => { if (ev.key !== 'Enter') return; const t = ev.target.value.trim(); ev.target.value = ''; ev.target.blur(); if (!t) return;
   const eu = SALA && SALA.vagas.find(v => v.eu); chatMsg(NOME(), t, eu ? COR[eu.time] : '#fff');
+  if (NET.on) { const m = { t: 'chat', nome: NOME(), txt: t.slice(0, 120), cor: eu ? COR[eu.time] : '#fff' }; NET.host ? enviaTodos(m) : envia(m); return; }
   if (SALA && Math.random() < .45) { const bots = SALA.vagas.filter(v => v.bot); if (bots.length) { const b = pick(bots); setTimeout(() => chatMsg(b.nome, pick(FALAS_BOT), COR[b.time]), 900 + Math.random() * 2000); } } };
 setInterval(() => { const ch = document.getElementById('chat'), emJogo = E && !E.fim, lob = !document.getElementById('lobby').classList.contains('esc');
   ch.classList.toggle('esc', !(emJogo || lob)); ch.classList.toggle('jogo', !!emJogo);  document.getElementById('hud').classList.toggle('esc', !emJogo); document.getElementById('stats').classList.toggle('esc', !emJogo);
