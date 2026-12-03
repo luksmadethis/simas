@@ -259,6 +259,15 @@ h3{color:#ffd23f}
   <p class="dica" id="lgMsg" style="color:#ff8a8a;min-height:18px"></p>
   <button class="vai" id="lgEntrar">⚽ ENTRAR</button>
   <p class="dica" id="lgTroca"></p></div></div>
+<div class="tela esc" id="pre"><div class="caixa" style="width:min(440px,100%);text-align:center">
+  <img src="icone.png" alt="" style="width:84px;height:84px;display:block;margin:0 auto">
+  <b style="font:900 24px system-ui;display:block;margin-top:6px">✅ PRÉ-CADASTRO FEITO!</b>
+  <p class="sub" id="preNome"></p>
+  <canvas id="preAvatar" width="240" height="240" style="width:110px;height:110px;display:block;margin:4px auto"></canvas>
+  <p style="font:800 14px system-ui;color:#ffd23f">🎁 teus prêmios exclusivos: 🎅 Gorro do Papai Noel + 🧔 Barba do Noel</p>
+  <p class="dica">só quem fez o pré-cadastro tem. já tão equipados na tua conta.</p>
+  <p style="font:900 18px system-ui;margin-top:14px" id="preRel"></p>
+  <div class="lado"><button id="preSair">🚪 sair da conta</button></div></div></div>
 <div class="tela esc" id="menu">
   <div class="caixa">
     <div id="topo"><span class="coin" id="coins">🪙 0</span><span class="rk" id="rkTopo"></span></div>
@@ -454,7 +463,7 @@ function novaPartida() {
 let SALA = null;
 // bola e rastro são individuais: cada um vê na própria tela a bola e o rastro que equipou
 function bolaDaSala() { return SAVE.eq.bola; }
-const meuLook = () => ({ bola: SAVE.eq.bola || null, uni: SAVE.eq.uni || null, chapeu: SAVE.eq.chapeu || null, borda: SAVE.eq.borda || null, nome: SAVE.eq.nome || null });
+const meuLook = () => ({ rosto: SAVE.eq.rosto || null, bola: SAVE.eq.bola || null, uni: SAVE.eq.uni || null, chapeu: SAVE.eq.chapeu || null, borda: SAVE.eq.borda || null, nome: SAVE.eq.nome || null });
 function lookBot() { const pega = c => { const l = ITENS.filter(i => i.cat === c); return Math.random() < 0.55 ? l[Math.floor(Math.random() * l.length)].id : null; }; return { uni: pega('uni'), chapeu: pega('chapeu'), borda: Math.random() < 0.3 ? pega('borda') : null, nome: Math.random() < 0.4 ? pega('nome') : null }; }
 function criarSala() {
   const meu = NOME(); try { localStorage.setItem('simasball-nome', meu); } catch (e) { }
@@ -909,6 +918,7 @@ function discoJogador(g, j, ima, tAnim) {
   if (uni) { g.lineWidth = 1.5; g.strokeStyle = '#000'; g.beginPath(); g.arc(j.x, j.y, j.r + 1.8, 0, 7); g.stroke(); }
   if (j.flash) { g.strokeStyle = `rgba(255,255,255,${j.flash / 6})`; g.lineWidth = 3; g.beginPath(); g.arc(j.x, j.y, j.r + 10 - j.flash, 0, 7); g.stroke(); }
   if (L.borda) desenhaBorda(g, j.x, j.y, j.r, (ITEM[L.borda] || {}).ef, tt, true);
+  if (L.rosto === 'x_barba') desenhaBarba(g, j.x, j.y, j.r, tt);
   const ch = L.chapeu ? ITEM[L.chapeu] : null;
   if (ch) desenhaChapeu(g, ch.ic, j.x, j.y, j.r, tt, j.vx || 0);
 }
@@ -1052,6 +1062,11 @@ function desenhaChapeu(g, ic, x, y, r, t, vx) {
   }
   g.restore();
 }
+function desenhaBarba(g, x, y, r, t) { g.save(); g.fillStyle = '#f7f7f2'; g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1;
+  for (let k = 0; k <= 8; k++) { const a = Math.PI * (.08 + k / 8 * .84), d = r * .82; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * .95 + r * .12, r * .32, 0, 7); g.fill(); }
+  g.beginPath(); g.ellipse(x, y + r * .55, r * .62, r * .5, 0, 0, 7); g.fill();
+  const bal = Math.sin(t * 3) * r * .03; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(x + sx * r * .27, y + r * .18 + bal, r * .3, r * .14, sx * -.35, 0, 7); g.fill(); g.stroke(); }
+  g.restore(); }
 function corNome(g, id, x, y, tt) {
   const it = id ? ITENS.find(i => i.id === id) : null, t = tt ?? T;
   if (!it) return 'rgba(255,255,255,.92)';
@@ -1269,6 +1284,12 @@ function tier(p) { let t = TIERS[0]; for (const x of TIERS) if (p >= x[0]) t = x
 let SAVE = { pts: 0, coins: 0, v: 0, d: 0, e: 0, gols: 0, hist: [], inv: [], eq: {} };
 // ---------- contas: nick + PIN de 4 números (aqui no teste fica no navegador; no site vai pro Firebase igual o Fitness) ----------
 let CONTA = null; const SAVE0 = JSON.stringify(SAVE);
+const ABRE = Date.parse('2026-12-03T21:00:00-03:00');
+// pré-cadastro: quem entrou na conta antes das 21h ganha o gorro e a barba do Noel (exclusivos)
+function darPre() { if (Date.now() >= ABRE || SAVE.pre) return; SAVE.pre = true; for (const id of ['x_gorro', 'x_barba']) if (!SAVE.inv.includes(id)) SAVE.inv.push(id); SAVE.eq.chapeu = 'x_gorro'; SAVE.eq.rosto = 'x_barba'; salvar(); }
+function telaPre() { darPre(); document.getElementById('preNome').textContent = 'bem-vindo, ' + CONTA.nome;  abreTela('pre');
+  avatar(document.getElementById('preAvatar'), { time: 'r', eu: true, look: meuLook(), nome: CONTA.nome });
+  const tick = () => { if (document.getElementById('pre').classList.contains('esc')) return; const f = ABRE - Date.now(); if (f <= 0) { aviso('BORA! 🔥', 'o SimasBall abriu', '#ffd23f', 2); somClique('vai'); abreTela('menu'); return; } const h = Math.floor(f / 3600000), m = Math.floor(f / 60000) % 60, sg = Math.floor(f / 1000) % 60; document.getElementById('preRel').textContent = `⏱️ abre às 21h · faltam ${h ? h + 'h ' : ''}${String(m).padStart(2, '0')}min ${String(sg).padStart(2, '0')}s`; setTimeout(tick, 1000); }; tick(); }
 const FB_CFG = { apiKey: "AIzaSyA0G_qSK5eEVzGnLskGS8leXCwC7XNzK0A", authDomain: "simasfitness2.firebaseapp.com", projectId: "simasfitness2", storageBucket: "simasfitness2.firebasestorage.app", messagingSenderId: "1068623437415", appId: "1:1068623437415:web:63ccdb065e991452563ec2" };
 let FB = null; try { if (window.firebase) { if (!firebase.apps.length) firebase.initializeApp(FB_CFG); FB = { au: firebase.auth(), fs: firebase.firestore() }; } } catch (e) { FB = null; }
 const emailDe = k => k + '@simasball.ofisimas.app', senhaDe = pin => 'sb-' + pin + '-simas';
@@ -1278,7 +1299,7 @@ function empurraNuvem() { if (!FB || !CONTA || !CONTA.uid) return; clearTimeout(
 const chaveNick = n => n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
 async function hashPin(nick, pin) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('simasball|' + chaveNick(nick) + '|' + pin)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
 const contas = () => { try { return JSON.parse(localStorage.getItem('simasball-contas') || '{}'); } catch (e) { return {}; } };
-function carregaConta(c) { CONTA = c; setTimeout(puxaNuvem, 0); Object.assign(SAVE, JSON.parse(SAVE0)); try { Object.assign(SAVE, JSON.parse(localStorage.getItem('simasball-save-' + c.chave) || '{}')); } catch (e) { } try { localStorage.setItem('simasball-logado', c.chave); } catch (e) { } document.getElementById('nomeConta').textContent = c.nome; document.getElementById('nome').value = c.nome; atualizaTopo(); abreTela('menu'); }
+function carregaConta(c) { CONTA = c; setTimeout(puxaNuvem, 0); Object.assign(SAVE, JSON.parse(SAVE0)); try { Object.assign(SAVE, JSON.parse(localStorage.getItem('simasball-save-' + c.chave) || '{}')); } catch (e) { } try { localStorage.setItem('simasball-logado', c.chave); } catch (e) { } document.getElementById('nomeConta').textContent = c.nome; document.getElementById('nome').value = c.nome; atualizaTopo(); if (Date.now() < ABRE) { telaPre(); } else abreTela('menu'); darPre(); }
 async function entrar(criar) {
   const nick = document.getElementById('lgNick').value.trim(), pin = document.getElementById('lgPin').value.trim(), msg = document.getElementById('lgMsg'), k = chaveNick(nick);
   if (k.length < 2) return msg.textContent = 'nick muito curto'; if (!/^\d{4}$/.test(pin)) return msg.textContent = 'o PIN tem que ter 4 números';
@@ -1331,7 +1352,7 @@ const ITENS = [
   // ---- leva 2 de itens ----
   ...[['queijo', 'Queijo Minas', 'uai sô', 400], ['golfe', 'Bola de Golfe', 'cheia de covinha', 350], ['beisebol', 'Bola de Beisebol', 'costura vermelha', 350], ['tomate', 'Tomate', 'jogaram no palco', 300], ['brigadeiro', 'Brigadeiro', 'de festa de criança', 450], ['emoji', 'Carinha', 'muda de humor o tempo todo', 700], ['neonb', 'Bola Neon', 'balada na bola', 800], ['galaxiab', 'Bola Galáxia', 'o universo no pé', 1000], ['radioativa', 'Radioativa', 'não lambe', 900], ['gelob', 'Bola de Gelo', 'congelada e trincada', 600], ['cristal', 'Bola de Cristal', 'prevê o próximo gol', 1100], ['caveirab', 'Caveira', 'morte súbita', 800]].map(([ef, nome, desc, preco]) => ({ id: 'b_' + ef, cat: 'bola', nome, desc, preco, ef })),
   ...[['heroi', 'Herói', 'capa e raio no peito', 700], ['ninja', 'Ninja', 'preto com faixa vermelha', 550], ['pirata', 'Pirata', 'listrado com caveira', 550], ['vampiro', 'Vampiro', 'gola alta vermelha', 650], ['zumbi', 'Zumbi', 'roupa rasgada e podre', 500], ['mecanico', 'Mecânico', 'macacão sujo de graxa', 450], ['surfista', 'Surfista', 'ondas do mar', 450], ['rockeiro', 'Rockeiro', 'preto com raio', 550], ['camisa10', 'Camisa 10', 'craque do time', 650], ['pijama', 'Pijama', 'pra jogo de madrugada', 400], ['robo', 'Robô', 'luzinhas piscando', 800], ['abelhau', 'Abelha', 'bzzzz', 450]].map(([ef, nome, desc, preco]) => ({ id: 'u_' + ef, cat: 'uni', nome, desc, preco, ef })),
-  ...[['🧙', 'Chapéu de Mago', 650], ['🎉', 'Chapéu de Festa', 350], ['🏴‍☠️', 'Chapéu de Pirata', 600], ['🎅', 'Gorro de Natal', 450], ['🥷', 'Bandana Ninja', 500], ['🌸', 'Coroa de Flores', 500], ['🐔', 'Galinha na Cabeça (Galado)', 600], ['🦆', 'Pato na Cabeça', 450], ['🍄', 'Cogumelo', 400], ['🎀', 'Laço Gigante', 350], ['🎃', 'Abóbora', 450], ['🐸', 'Sapo na Cabeça', 400]].map(([ic, nome, preco], k) => ({ id: 'h2_' + k, cat: 'chapeu', nome, desc: 'fica em cima do teu boneco', preco, ic })),
+  ...[['🧙', 'Chapéu de Mago', 650], ['🎉', 'Chapéu de Festa', 350], ['🏴‍☠️', 'Chapéu de Pirata', 600], ['🥷', 'Bandana Ninja', 500], ['🌸', 'Coroa de Flores', 500], ['🐔', 'Galinha na Cabeça (Galado)', 600], ['🦆', 'Pato na Cabeça', 450], ['🍄', 'Cogumelo', 400], ['🎀', 'Laço Gigante', 350], ['🎃', 'Abóbora', 450], ['🐸', 'Sapo na Cabeça', 400]].map(([ic, nome, preco], k) => ({ id: 'h2_' + k, cat: 'chapeu', nome, desc: 'fica em cima do teu boneco', preco, ic })),
   ...[['chamaazul', 'Chama Azul', 'fogo que esquentou demais', 550], ['diamante', 'Diamantes', 'ostentação girando', 600], ['lava', 'Anel de Lava', 'borbulhando', 500], ['sonar', 'Sonar', 'ondas saindo de ti', 400], ['radar', 'Radar', 'varredura verde', 450], ['hexagono', 'Escudo Hexagonal', 'campo de força', 550], ['notas', 'Notas Musicais', 'pro produtor', 400], ['estrelasb', 'Estrelas Girando', 'brilhou', 400], ['caveiras', 'Caveiras', 'medo', 450], ['fantasmas', 'Fantasminhas', 'buuu', 450], ['pizzas', 'Pizzas', 'fome', 350], ['tornado', 'Tornado', 'girando sem parar', 600]].map(([ef, nome, desc, preco]) => ({ id: 'bd_' + ef, cat: 'borda', nome, desc, preco, ef })),
   ...[['#ff9ecf', 'Rosa Bebê'], ['#6ee7b7', 'Menta'], ['#fdba74', 'Pêssego'], ['#93c5fd', 'Azul Bebê'], ['#e11d48', 'Carmim'], ['#7c3aed', 'Violeta']].map(([c, nome], k) => ({ id: 'n2_' + k, cat: 'nome', nome: 'Nome ' + nome, desc: 'cor do teu nome', preco: 60, cor: c, css: c })),
   ...[['pastel', 'Nome Algodão Doce', 'tons pastel mudando', 180], ['sangue', 'Nome Pulsante', 'vermelho batendo igual coração', 180], ['brasil', 'Nome Brasil', 'verde e amarelo', 150], ['disco', 'Nome Discoteca', 'pisca colorido', 220], ['oceano', 'Nome Oceano', 'azul em ondas', 180], ['toxico', 'Nome Tóxico', 'verde radioativo', 180]].map(([an, nome, desc, preco]) => ({ id: 'na_' + an, cat: 'nome', nome, desc, preco, anim: an, css: '' })),
@@ -1340,17 +1361,19 @@ const ITENS = [
 ];
 // preços: tudo fica entre ~150 e ~1800 (o dono achou barato demais)
 for (const it of ITENS) { if (!['borda', 'nome'].includes(it.cat)) it.preco = Math.max(50, Math.round(it.preco * 0.4 / 10) * 10); it.preco = Math.round(it.preco * 3 / 10) * 10; }
+ITENS.push({ id: 'x_gorro', cat: 'chapeu', nome: 'Gorro do Papai Noel', desc: 'EXCLUSIVO do pré-cadastro', preco: 0, ic: '🎅', exclusivo: true },
+  { id: 'x_barba', cat: 'rosto', nome: 'Barba do Noel', desc: 'EXCLUSIVO do pré-cadastro', preco: 0, ef: 'barba', exclusivo: true });
 const ITEM = {}; for (const it of ITENS) ITEM[it.id] = it;
-const CATS = { borda: '🔥 Bordas animadas', nome: '🎨 Cor do nome', bola: '⚽ Bolas', uni: '👕 Roupas', chapeu: '🎩 Chapéus e acessórios', rastro: '✨ Rastro da bola', come: '🎉 Comemoração de gol' };
+const CATS = { rosto: '🧔 Rosto', borda: '🔥 Bordas animadas', nome: '🎨 Cor do nome', bola: '⚽ Bolas', uni: '👕 Roupas', chapeu: '🎩 Chapéus e acessórios', rastro: '✨ Rastro da bola', come: '🎉 Comemoração de gol' };
 let telaVolta = 'menu';
-function abreTela(id) { if (id === 'menu' || id === 'lobby') telaVolta = id; document.getElementById('login').classList.toggle('esc', id !== 'login'); if (id === 'menu') setTimeout(() => typeof avatarMenu === 'function' && avatarMenu(), 0); for (const t of ['menu', 'lobby', 'loja', 'rank', 'resultado']) document.getElementById(t).classList.toggle('esc', t !== id); }
-function fechaTelas() { for (const t of ['menu', 'lobby', 'loja', 'rank', 'resultado']) document.getElementById(t).classList.add('esc'); }
+function abreTela(id) { if (id === 'menu' || id === 'lobby') telaVolta = id; document.getElementById('login').classList.toggle('esc', id !== 'login'); if (id === 'menu') setTimeout(() => typeof avatarMenu === 'function' && avatarMenu(), 0); for (const t of ['menu', 'lobby', 'loja', 'rank', 'resultado', 'pre']) document.getElementById(t).classList.toggle('esc', t !== id); }
+function fechaTelas() { for (const t of ['menu', 'lobby', 'loja', 'rank', 'resultado', 'pre']) document.getElementById(t).classList.add('esc'); }
 let lojaCat = 'borda';
 function abreLoja() {
   const el = document.getElementById('lojaItens');
-  el.innerHTML = `<div class="cats">${Object.entries(CATS).map(([c, nome]) => `<button data-c="${c}" class="${c === lojaCat ? 'on' : ''}">${nome}</button>`).join('')}</div>` + Object.entries(CATS).filter(([c]) => c === lojaCat).map(([c, nome]) => `<h3>${nome}</h3><div class="itens">${ITENS.filter(i => i.cat === c).map(i => {
+  el.innerHTML = `<div class="cats">${Object.entries(CATS).map(([c, nome]) => `<button data-c="${c}" class="${c === lojaCat ? 'on' : ''}">${nome}</button>`).join('')}</div>` + Object.entries(CATS).filter(([c]) => c === lojaCat).map(([c, nome]) => `<h3>${nome}</h3><div class="itens">${ITENS.filter(i => i.cat === c && (!i.exclusivo || SAVE.inv.includes(i.id))).map(i => {
     const tem = SAVE.inv.includes(i.id), usa = SAVE.eq[c] === i.id;
-    return `<div class="it"><canvas data-p="${i.id}" width="128" height="128"></canvas><b>${i.nome}</b><small>${i.desc}</small><button data-id="${i.id}" class="${usa ? 'usando' : tem ? 'eq' : ''}" ${!tem && SAVE.coins < i.preco ? 'disabled' : ''}>${usa ? '✔ usando' : tem ? 'usar' : '🪙 ' + i.preco}</button></div>`;
+    return `<div class="it"><canvas data-p="${i.id}" width="128" height="128"></canvas><b>${i.nome}</b><small${i.exclusivo ? ' style="color:#ffd23f"' : ''}>${i.desc}</small><button data-id="${i.id}" class="${usa ? 'usando' : tem ? 'eq' : ''}" ${!tem && SAVE.coins < i.preco ? 'disabled' : ''}>${usa ? '✔ usando' : tem ? 'usar' : '🪙 ' + i.preco}</button></div>`;
   }).join('')}</div>`).join('');
   el.querySelectorAll('.cats button').forEach(b => b.onclick = () => { lojaCat = b.dataset.c; abreLoja(); });
   el.querySelectorAll('canvas').forEach(c => { const it = ITENS.find(i => i.id === c.dataset.p), x = c.getContext('2d'); x.scale(2, 2);
@@ -1359,6 +1382,7 @@ function abreLoja() {
     else if (it.cat === 'uni') anima(t => discoJogador(x, { x: 32, y: 32, r: 24, time: 'r', look: { uni: it.id } }, false, t));
     else if (it.cat === 'borda') { const cv3 = c; const t0 = performance.now(); const an = () => { if (!cv3.isConnected) return; x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 64, 64); discoJogador(x, { x: 32, y: 32, r: 17, time: 'r', look: { borda: it.id } }, false, (performance.now() - t0) / 1000); requestAnimationFrame(an); }; an(); }
     else if (it.cat === 'nome') { const cv3 = c; const an = () => { if (!cv3.isConnected) return; x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 64, 64); x.font = '900 17px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = corNome(x, it.id, 32, 32, (performance.now()) / 1000); x.fillText(NOME().slice(0, 7), 32, 32); requestAnimationFrame(an); }; an(); }
+    else if (it.cat === 'rosto') anima(t => discoJogador(x, { x: 32, y: 30, r: 20, time: 'r', look: { rosto: it.id } }, false, t));
     else if (it.cat === 'chapeu') { const cv3 = c, t0 = performance.now(); const an = () => { if (!cv3.isConnected) return; x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 64, 64); discoJogador(x, { x: 32, y: 42, r: 15, time: 'r', look: { chapeu: it.id } }, false, (performance.now() - t0) / 1000); requestAnimationFrame(an); }; an(); }
     else if (it.cat === 'rastro' || it.cat === 'come') { const cv3 = c, pts = [], parts = []; let t0 = performance.now(), ult = 0, px = 0, py = 0;
       const an = () => { if (!cv3.isConnected) return; const t = (performance.now() - t0) / 1000; x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 64, 64);
@@ -1438,6 +1462,7 @@ function abaLogin(cad) { modoCad = cad; document.getElementById('abaLogin').clas
 document.getElementById('abaLogin').onclick = () => abaLogin(false); document.getElementById('abaCad').onclick = () => abaLogin(true); abaLogin(false);
 document.getElementById('lgEntrar').onclick = () => entrar(modoCad);
 for (const id of ['lgPin', 'lgPin2']) document.getElementById(id).onkeydown = ev => { if (ev.key === 'Enter') entrar(modoCad); };
+document.getElementById('preSair').onclick = () => document.getElementById('bSairConta').click();
 document.getElementById('bSairConta').onclick = () => { CONTA = null; if (FB) FB.au.signOut().catch(() => { }); try { localStorage.removeItem('simasball-logado'); } catch (e) { } abreTela('login'); };
 document.getElementById('criar').onclick = criarSala;
 document.getElementById('bEntrar').onclick = () => aviso('🌐 ONLINE EM BREVE', 'por enquanto é tu contra os bots', '#4d8dff', 2.2);
@@ -1451,7 +1476,7 @@ document.getElementById('nome').oninput = () => avatarMenu();
 function avatarMenu() { avatar(document.getElementById('euAvatar'), { time: 'r', eu: true, look: meuLook(), nome: NOME() }); }
 atualizaTopo(); avatarMenu();
 // TRILHA DO MENU: clipes oficiais pelo player do YouTube (não hospeda música), cortados no começo e fim
-const MUSICAS = [ /* { id: 'ID_DO_YOUTUBE', ini: 23, fim: 211 } */ ];
+const MUSICAS = [{ id: 'Rvq7R9dwJ3U', ini: 23, fim: 211 }, { id: 'hcm55lU9knw', ini: 0, fim: 163 }];
 const TRILHA = { i: 0, yt: null, pronto: false, liga: true };
 function volYT() { return Math.round(7 * CONF.musica); }
 function carregaYT() { if (!MUSICAS.length || window.YT) return; const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
@@ -1462,11 +1487,11 @@ function carregaYT() { if (!MUSICAS.length || window.YT) return; const sc = docu
 function tocaTrilha() { carregaYT(); }
 function trilha(liga) { TRILHA.liga = liga; if (!TRILHA.pronto) return; try { TRILHA.yt.setVolume(volYT()); liga ? TRILHA.yt.playVideo() : TRILHA.yt.pauseVideo(); } catch (e) { } }
 // intro: toque entra no menu (e já libera o som do navegador)
-const ABRE = Date.parse('2026-12-03T21:00:00-03:00');
-function relogioAbre() { const f = ABRE - Date.now(), el = document.getElementById('introTxt'); if (!el) return; if (f <= 0) { el.textContent = 'TOCA PRA ENTRAR EM CAMPO'; return; } const h = Math.floor(f / 3600000), m = Math.floor(f / 60000) % 60, sg = Math.floor(f / 1000) % 60; el.textContent = `ABRE HOJE ÀS 21H · faltam ${h ? h + 'h ' : ''}${String(m).padStart(2, '0')}min ${String(sg).padStart(2, '0')}s`; setTimeout(relogioAbre, 1000); }
+
+function relogioAbre() { const f = ABRE - Date.now(), el = document.getElementById('introTxt'); if (!el) return; if (f <= 0) { el.textContent = 'TOCA PRA ENTRAR EM CAMPO'; return; } const h = Math.floor(f / 3600000), m = Math.floor(f / 60000) % 60, sg = Math.floor(f / 1000) % 60; el.textContent = `TOCA PRA FAZER O PRÉ-CADASTRO · abre às 21h · faltam ${h ? h + 'h ' : ''}${String(m).padStart(2, '0')}min ${String(sg).padStart(2, '0')}s`; setTimeout(relogioAbre, 1000); }
 relogioAbre();
 let usuarioFB = undefined; if (FB) FB.au.onAuthStateChanged(u => { usuarioFB = u; });
-document.getElementById('intro').onclick = async () => { if (Date.now() < ABRE) { aviso('CALMA AÍ', 'o SimasBall abre hoje às 21h', '#ffd23f', 2); return; }
+document.getElementById('intro').onclick = async () => {
   somClique('vai'); tocaTrilha(); document.getElementById('intro').remove();
   if (FB) { for (let k = 0; k < 30 && usuarioFB === undefined; k++) await new Promise(r => setTimeout(r, 100)); const u = FB.au.currentUser; if (u && u.email && u.email.endsWith('@simasball.ofisimas.app')) return carregaConta({ chave: u.email.split('@')[0], nome: u.displayName || u.email.split('@')[0], uid: u.uid }); return abreTela('login'); }
   const lg = localStorage.getItem('simasball-logado'), c = lg && contas()[lg]; if (c) carregaConta({ chave: lg, nome: c.nome }); else abreTela('login'); };
