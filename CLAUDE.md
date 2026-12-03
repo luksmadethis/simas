@@ -5,7 +5,7 @@ Dono: Kiddy Luks (luketa). Ele não é programador: explica tudo simples e em po
 
 ## O que é
 Site do grupo de amigos **Simas** em **https://ofisimas.web.app**, hospedado no Firebase.
-- `/`: home (apresenta o grupo, os apps e a galera)
+- `/`: home (apresenta o grupo, os apps e a galera; o destaque do trailer do GTA 7 saiu em 03/12/2026)
 - `/simastelas/`: SimasTelas, sala de live/compartilhamento de tela
 - `/simasfitness/`: Simas Fitness 2.0, desafio fitness de 30 dias com ranking e fórum
 - `/sugestoes/`: caixinha de sugestões da galera
