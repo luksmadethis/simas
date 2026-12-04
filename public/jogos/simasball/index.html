@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="build" content="1796416107">
+<meta name="build" content="1796416197">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SimasBall · Open Beta v2.0</title>
@@ -2277,7 +2277,7 @@ function hostRecebe(c, d) { if (!d || typeof d !== 'object') return; const v = S
     case 'ping': c.send({ t: 'pong', k: d.k }); break;
   } }
 function expulsa(id) { if (!NET.host || !SALA) return; const v = SALA.vagas.find(x => x.id === id) || (SALA.esp || []).find(x => x.id === id); if (!v) return;
-  SALA.ban = SALA.ban || []; SALA.ban.push(v.nome.toLowerCase()); const c = NET.conns.get(id); if (c) { try { c.send({ t: 'nao', msg: 'o dono da sala te expulsou' }); } catch (e) { } setTimeout(() => { try { c.close(); } catch (e) { } }, 300); }
+  const c = NET.conns.get(id); if (c) { try { c.send({ t: 'nao', msg: 'o dono da sala te expulsou' }); } catch (e) { } setTimeout(() => { try { c.close(); } catch (e) { } }, 300); }
   hostSaiu(id, null, 'foi expulso'); }
 function hostSaiu(id, conn, motivo) { if (!SALA) return; if (conn && NET.conns.get(id) !== conn) return; NET.conns.delete(id); delete NET.inputs[id];
   const es = (SALA.esp || []).find(x => x.id === id); if (es) { SALA.esp = SALA.esp.filter(x => x !== es); atualizaSala(); return; }
