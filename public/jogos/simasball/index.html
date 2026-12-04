@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="build" content="1796416739">
+<meta name="build" content="1796416850">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SimasBall · Open Beta v2.0</title>
@@ -1291,7 +1291,23 @@ function desenhar() {
   if (REP.on && E) { const f = frameReplay(); if (f) { const sv = E.jogs.map(j => [j.x, j.y, j.r]), sb = [E.bola.x, E.bola.y], sr = E.rastro, sp = E.part; E.jogs.forEach((j, n) => { if (f.j[n]) { j.x = f.j[n][0]; j.y = f.j[n][1]; j.r = f.j[n][2]; } }); E.bola.x = f.b[0]; E.bola.y = f.b[1]; E.rastro = []; E.part = [];
       desenharReal(); E.jogs.forEach((j, n) => { j.x = sv[n][0]; j.y = sv[n][1]; j.r = sv[n][2]; }); E.bola.x = sb[0]; E.bola.y = sb[1]; E.rastro = sr; E.part = sp; return; } }
   else if (!(NET.on && !NET.host)) gravaReplay();
-  desenharReal(); }
+  desenharReal(); desenhaEsp(); }
+
+// espectadores andando do lado de fora do campo (não encostam em nada)
+function limEsp(x, y) { if (!E) return [x, y]; const tw = E._tw || CAMPO.w + CAMPO.borda * 2 + 100 + (cfg.jogo === 'fifa' ? 150 : 0), th = E._th || CAMPO.h + CAMPO.borda * 2 + 70 + (cfg.jogo === 'fifa' ? 150 : 0), mx = tw / 2 - 14, my = th / 2 - 14, fx = CAMPO.w / 2 + CAMPO.borda + 16, fy = CAMPO.h / 2 + CAMPO.borda + 16;
+  x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y));
+  if (Math.abs(x) < fx && Math.abs(y) < fy) { const dx = fx - Math.abs(x), dy = fy - Math.abs(y); if (dx < dy) x = Math.sign(x || 1) * fx; else y = Math.sign(y || 1) * fy; }
+  return [x, y]; }
+function moveEsp() { if (!E || E.fim || !NET.esp) return; if (!NET.ep) { const p = limEsp(-CAMPO.w / 2, -CAMPO.h / 2 - 999); NET.ep = { x: p[0], y: p[1] }; }
+  const chat = document.activeElement && document.activeElement.id === 'chatTxt'; let x = 0, y = 0;
+  if (!chat && !E.menu) { x = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0); y = (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0); if (ehToque && (TQ.x || TQ.y)) { x = TQ.x; y = TQ.y; } }
+  const m = Math.hypot(x, y) || 1; const p = limEsp(NET.ep.x + x / m * 3.2, NET.ep.y + y / m * 3.2); NET.ep.x = p[0]; NET.ep.y = p[1];
+  const ag = performance.now(); if (ag - (NET.tEp || 0) > 110) { NET.tEp = ag; envia({ t: 'ep', x: Math.round(NET.ep.x), y: Math.round(NET.ep.y), look: meuLook() }); } }
+function desenhaEsp() { if (!E || !E._tf || REP.on) return; const lista = (NET.on && !NET.host) ? (E.espV || []) : Object.values(E.espPos || {}).filter(q => performance.now() - q.t < 4000).map(q => [q.nome, q.x, q.y]);
+  const eu = NET.esp && NET.ep ? NOME() : null; const tudo = lista.filter(q => q[0] !== eu); if (eu) tudo.push([eu, NET.ep.x, NET.ep.y, 1]); if (!tudo.length) return;
+  g.save(); g.setTransform(E._tf); for (const [nome, x, y, sou] of tudo) { g.globalAlpha = sou ? .85 : .55; g.fillStyle = sou ? '#7fd0ff' : '#c9ced8'; g.beginPath(); g.arc(x, y, 10, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; g.stroke();
+    g.font = '800 11px system-ui'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('👁 ' + nome, x, y - 15); }
+  g.restore(); }
 function desenharReal() {
   T += 1 / 60; estadioVolume();
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -1299,6 +1315,7 @@ function desenharReal() {
   const FX = cfg.jogo === 'fifa' && E ? 150 : 0, tw = CAMPO.w + CAMPO.borda * 2 + 100 + FX, th = CAMPO.h + CAMPO.borda * 2 + 70 + FX + (cfg.mapa === 'prancheta' ? 90 : CAMPO.borda2 ? 50 : 0);
   const esc = Math.min(W / tw, (H - 40) / th);
   g.setTransform(DPR * esc, 0, 0, DPR * esc, DPR * W / 2, DPR * (H / 2 + 18 + (cfg.mapa === 'prancheta' ? 26 * esc : 0)));
+  if (E) E._tf = g.getTransform(), E._tw = tw, E._th = th;
   if (E && E.shake > 0) { const k = Math.min(1, E.shake) * 9; g.translate((Math.random() - .5) * k, (Math.random() - .5) * k); }
   if (FX) desenhaEstadio(g);
   const w = CAMPO.w / 2, h = CAMPO.h / 2, gh = CAMPO.gol / 2, bd = CAMPO.borda;
@@ -1829,7 +1846,7 @@ function atualizaPlacar() {
 // pausa é só tua: o jogo continua (online não tem pause); teu boneco fica parado enquanto o menu tá aberto
 function pausar(v) { if (!E || E.fim) return; E.menu = v; document.getElementById('menuPausa').classList.toggle('esc', !v); }
 function fimDeJogo() {
-  if (NET.host) { enviaTodos({ t: 'fim', g: E.gols, rend: E.rendeuTime || null }); SALA.emJogo = false; for (const v of SALA.vagas) v.pronto = !!v.bot; setTimeout(mandaSala, 500); }
+  if (NET.host) { enviaTodos({ t: 'fim', g: E.gols, rend: E.rendeuTime || null }); SALA.emJogo = false; for (const v of SALA.vagas) v.pronto = !!v.bot; for (const es of [...(SALA.esp || [])]) { const lv = vagaLivre(); if (!lv || lv.bot) break; SALA.vagas.push({ time: lv.t, nome: es.nome, id: es.id, pronto: false, look: es.look || {}, pts: es.pts || 0 }); SALA.esp.splice(SALA.esp.indexOf(es), 1); } setTimeout(mandaSala, 500); }
   E.fim = true; somApito(3); estadio(false); setTimeout(() => trilha(true), 2500);
   const mt = meuTime(), ot = mt === 'r' ? 'b' : 'r';
   const r = Math.max(0, E.gols.r), b = Math.max(0, E.gols.b), res = E.gols[mt] > E.gols[ot] ? 'v' : E.gols[mt] < E.gols[ot] ? 'd' : 'e';
@@ -2257,10 +2274,11 @@ function hostRecebe(c, d) { if (!d || typeof d !== 'object') return; const v = S
       SALA.vagas = SALA.vagas.filter(x => x.id !== c.peer); SALA.esp = (SALA.esp || []).filter(x => x.id !== c.peer);
       const lv = !d.esp && !SALA.emJogo ? vagaLivre() : null;
       if (lv) { if (lv.bot) SALA.vagas.splice(SALA.vagas.indexOf(lv.bot), 1); SALA.vagas.push({ time: lv.t, nome, id: c.peer, pronto: false, look: d.look || {}, pts: +d.pts || 0 }); }
-      else SALA.esp.push({ id: c.peer, nome });
+      else SALA.esp.push({ id: c.peer, nome, look: d.look || {}, pts: +d.pts || 0 });
       chatMsg('🌐', nome + (lv ? ' entrou na sala' : ' tá assistindo'), '#8fd1a2'); enviaTodos({ t: 'chat', nome: '🌐', txt: nome + (lv ? ' entrou na sala' : ' tá assistindo'), cor: '#8fd1a2' }, c.peer);
       atualizaSala(); setTimeout(() => { try { c.send({ t: 'sala', sala: SALA, cfg }); if (SALA.emJogo && E && !E.fim) c.send({ t: 'inicio', sala: SALA, cfg, volta: 1 }); } catch (e) { } }, 250); break; }
     case 'pronto': if (v) { v.pronto = !!d.v; atualizaSala(); } break;
+    case 'ep': if (es && E && !E.fim) { const p = limEsp(+d.x || 0, +d.y || 0); E.espPos = E.espPos || {}; E.espPos[c.peer] = { nome: es.nome, x: p[0], y: p[1], t: performance.now() }; if (d.look && typeof d.look === 'object') es.look = d.look; } break;
     case 'vota': if (v && !SALA.emJogo && d.voto && typeof d.voto === 'object') { const ok = {}; for (const k of ['jogo', 'mapa', 'tipo', 'lim', 'limTipo']) if (d.voto[k] !== undefined) ok[k] = String(d.voto[k]).slice(0, 20); v.voto = Object.assign({}, v.voto, ok); atualizaSala(); } break;
     case 'timeCfg': if (SALA.emJogo || (d.time !== 'r' && d.time !== 'b') || !v || liderDe(d.time) !== v) break; mudaTime(d.time, d.nome, d.cor); atualizaSala(); break;
     case 'troca': if (SALA.emJogo || (d.time !== 'r' && d.time !== 'b')) break;
@@ -2287,7 +2305,8 @@ function hostSaiu(id, conn, motivo) { if (!SALA) return; if (conn && NET.conns.g
   else { if (E && !E.fim) { const j = E.jogs.find(x => x.id === id); if (j) j.ctrl = 0; } SALA.vagas.splice(SALA.vagas.indexOf(v), 1); atualizaSala(); } }
 const r1 = x => Math.round(x * 10) / 10;
 function hostTick() { const ag = performance.now(); if (ag - NET.tSt < 16) return; NET.tSt = ag; NET.nSt++;
-  const m = { t: 'st', pt: E.estado === 'parada' ? Math.round((E.paradaT || 0) * 10) : 0, j: E.jogs.map(j => [r1(j.x), r1(j.y), r1(j.vx), r1(j.vy), j.r, Math.round((j.carga || 0) * 100), j.chutando ? 1 : 0, j.flash || 0, j.abracoT > 0 ? 1 : 0, j.diva ? 1 : 0, j.banco ? 1 : 0, (j.am || 0) + (j.vermelho ? 10 : 0)]),
+  const epL = Object.values(E.espPos || {}).filter(q => performance.now() - q.t < 4000).map(q => [q.nome, q.x, q.y]);
+  const m = { t: 'st', ep: epL.length ? epL : undefined, pt: E.estado === 'parada' ? Math.round((E.paradaT || 0) * 10) : 0, j: E.jogs.map(j => [r1(j.x), r1(j.y), r1(j.vx), r1(j.vy), j.r, Math.round((j.carga || 0) * 100), j.chutando ? 1 : 0, j.flash || 0, j.abracoT > 0 ? 1 : 0, j.diva ? 1 : 0, j.banco ? 1 : 0, (j.am || 0) + (j.vermelho ? 10 : 0)]),
     b: [r1(E.bola.x), r1(E.bola.y), r1(E.bola.vx), r1(E.bola.vy), E.bola.diva || 0], g: [E.gols.r, E.gols.b], tm: r1(E.tempo), es: E.estado, pr: E.prorroga ? 1 : 0, pw: E.pwr.map(p => [p.t, p.x | 0, p.y | 0]) };
   if (E.var) m.vr = [E.var.lx | 0, E.var.ax | 0, E.var.imp ? 1 : 0, E.var.ay | 0]; if (E.bandeira && E.tempo < E.bandeira.ate) m.bd = E.bandeira.lado;
   if (E.invasor && E.invasor.on) m.iv = [E.invasor.x | 0, E.invasor.y | 0]; if (E.juizFala && E.tempo < E.juizFala.ate) m.jf = E.juizFala.tx;
@@ -2355,7 +2374,7 @@ function cliRecebe(d) { if (!d || typeof d !== 'object') return;
       if (d.v.time !== meuTime()) break; E.voto = { sim: new Set(d.v.sim), nao: new Set(d.v.nao), total: d.v.total, fim: performance.now() + d.v.resta, quem: d.v.quem, time: d.v.time, on: true }; E.voto.euVotei = E.voto.sim.has(NOME()) || E.voto.nao.has(NOME()); mostraVoto(); break;
   } }
 // estado do dono chega 30x/s; desenha ~80ms atrás interpolando entre dois estados (fica liso mesmo com a rede tremendo)
-function chegaEstado(d) { if (!E || E.fim) return; if (d.q) { if (d.q <= NET.qUlt && NET.qUlt - d.q < 600) return; NET.qUlt = d.q; } d._t = performance.now(); NET.snaps.push(d); if (NET.snaps.length > 12) NET.snaps.shift(); if (!REP.on && d.j && d.b) { const ag = d._t; REP.buf.push({ t: ag, j: d.j.map(q => [q[0], q[1], q[4]]), b: [d.b[0], d.b[1]] }); while (REP.buf.length && ag - REP.buf[0].t > 5000) REP.buf.shift(); }
+function chegaEstado(d) { if (!E || E.fim) return; if (d.q) { if (d.q <= NET.qUlt && NET.qUlt - d.q < 600) return; NET.qUlt = d.q; } d._t = performance.now(); NET.snaps.push(d); if (NET.snaps.length > 12) NET.snaps.shift(); E.espV = d.ep || []; if (!REP.on && d.j && d.b) { const ag = d._t; REP.buf.push({ t: ag, j: d.j.map(q => [q[0], q[1], q[4]]), b: [d.b[0], d.b[1]] }); while (REP.buf.length && ag - REP.buf[0].t > 5000) REP.buf.shift(); }
   { const bx = d.b[0], by = d.b[1], w = CAMPO.w / 2, gh = CAMPO.gol / 2; if (CAMPO.gol > 0) for (const sx of [-1, 1]) for (const sy of [-1, 1]) if (Math.hypot(bx - sx * w, by - sy * gh) < E.bola.r + 8 + 8 && Math.hypot(d.b[2] - (E.bola._vx || 0), d.b[3] - (E.bola._vy || 0)) > 0.8 && performance.now() - (E.ultTraveLocal || 0) > 400) { E.ultTraveLocal = performance.now(); somTrave(); } }
   const B = E.bola, dv = Math.hypot(d.b[2] - (B._vx || 0), d.b[3] - (B._vy || 0)); if (dv > 2.6) somChute(); B._vx = d.b[2]; B._vy = d.b[3];
   E.gols = { r: d.g[0], b: d.g[1] }; E.tempo = d.tm; E.estado = d.es; E.paradaT = (d.pt || 0) / 10; E.prorroga = !!d.pr; E.pwr = d.pw.map(p => ({ t: p[0], x: p[1], y: p[2] }));
@@ -2378,7 +2397,7 @@ function prediz(ult) { const i = E.jogs.findIndex(x => x.ctrl === 1); if (i < 0)
   const ex = srv[0] - P.x, ey = srv[1] - P.y; if (Math.hypot(ex, ey) > 70 || E.estado === 'saida' && Math.hypot(srv[2], srv[3]) < .05 && Math.hypot(ex, ey) > 20) { P.x = srv[0]; P.y = srv[1]; P.vx = srv[2]; P.vy = srv[3]; } else { P.x += ex * .12; P.y += ey * .12; P.vx += (srv[2] - P.vx) * .1; P.vy += (srv[3] - P.vy) * .1; }
   j.x = P.x; j.y = P.y; j.vx = P.vx; j.vy = P.vy; }
 function mandaInput() { interpola(); juizEInvasor(); for (const pt of E.part) passoPart(pt); E.part = E.part.filter(pt => pt.v > 0); if (E.shake > 0) E.shake -= 1 / 60;
-  const j = E.jogs.find(x => x.ctrl === 1); if (!j) return;
+  const j = E.jogs.find(x => x.ctrl === 1); if (!j) return moveEsp();
   const c = (E.menu || (document.activeElement && document.activeElement.id === 'chatTxt')) ? { x: 0, y: 0, chute: false } : (() => { let x = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0), y = (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0); if (ehToque && (TQ.x || TQ.y)) { x = TQ.x; y = TQ.y; } return { x, y, chute: !!(K.KeyX || K.Space || K.Mouse0 || TQ.chute), domina: !!(K.ShiftLeft || K.ShiftRight || TQ.dom) }; })();
   NET.ctl = c;
   const k = c.x + ',' + c.y + ',' + (c.chute ? 1 : 0) + (c.domina ? 'd' : ''), ag = performance.now(); if (k !== NET.ultIn || ag - NET.tIn > (NET.srv ? 250 : 100)) { NET.ultIn = k; NET.tIn = ag; const mi = { t: 'in', x: r1(c.x), y: r1(c.y), c: c.chute ? 1 : 0, d: c.domina ? 1 : 0 }; if (NET.crap && NET.crap.open) try { NET.crap.send(mi); } catch (e) { envia(mi); } else envia(mi); } }
