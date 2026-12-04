@@ -847,7 +847,7 @@ function passo() {
     if (j.x < -lx) { j.x = -lx; j.vx = 0; } if (j.x > lx) { j.x = lx; j.vx = 0; } if (j.y < -ly) { j.y = -ly; j.vy = 0; } if (j.y > ly) { j.y = ly; j.vy = 0; }
     if (cfg.jogo === 'volei') { const lado = ladoT(j.time); if (j.x * lado < j.r + 4) { j.x = lado * (j.r + 4); j.vx = 0; } }
     // na saída: cada time no seu campo, e quem não tem a saída fica fora do círculo
-    if (E.estado === 'parada' && j.time !== E.saida) { const dx = j.x - E.bola.x, dy = j.y - E.bola.y, d = Math.hypot(dx, dy), rc = 70 + j.r; if (d < rc) { j.x = E.bola.x + dx / (d || 1) * rc; j.y = E.bola.y + dy / (d || 1) * rc; } }
+    if (E.estado === 'parada' && j.time !== E.saida) { const dx = j.x - E.bola.x, dy = j.y - E.bola.y, d = Math.hypot(dx, dy), rc = (FIFA ? 100 : 70) + j.r; if (d < rc) { j.x = E.bola.x + dx / (d || 1) * rc; j.y = E.bola.y + dy / (d || 1) * rc; } }
     if (E.estado === 'saida' && cfg.jogo !== 'volei') {
       const lado = ladoT(j.time);
       if (j.x * lado < j.r) j.x = lado * j.r;
@@ -995,6 +995,7 @@ function cartao(j, tipo) { if (tipo === 'a') { j.am = (j.am || 0) + 1; if (j.am 
 function intervalo() { E.estado = 'intervalo'; E.intT = 5; E.inv = !E.inv; if (NET.host) enviaTodos({ t: 'inv', v: E.inv }); avisoTodos('⏸ INTERVALO', 'fim do 1º tempo · ' + E.gols.r + ' x ' + E.gols.b, '#fff', 2.5, 2);
  }
 // cutscene da bola parada: cobrador vai até a bola, o resto se afasta, aí libera
+const LIM_COBRA = 7;
 function cenaPasso() { const c = E.cena, B = E.bola; c.t -= 1 / 60;
   for (const j of E.jogs) { if (j.banco) { if (j.expulso) colocaBanco(j); else movBanco(j); continue; }
     if (j === c.k) { j.x += (c.tx - j.x) * .14; j.y += (c.ty - j.y) * .14; j.vx = j.vy = 0; continue; }
@@ -1056,6 +1057,9 @@ function juizEInvasor() { if (!E || cfg.jogo !== 'fifa') return; const B = E.bol
   if (!iv.pegou) { const dx = B.x - iv.x, dy = B.y - iv.y, d = Math.hypot(dx, dy); iv.x += dx / (d || 1) * 5.2; iv.y += dy / (d || 1) * 5.2; if (d < 22) { iv.pegou = true; iv.sai = { x: Math.sign(iv.x || 1) * (CAMPO.w / 2 + 200), y: CAMPO.h / 2 + 160 }; avisoTodos('ROUBARAM A BOLA 😱', 'o torcedor saiu correndo com ela', '#ef6a55', 2); } }
   else { const dx = iv.sai.x - iv.x, dy = iv.sai.y - iv.y, d = Math.hypot(dx, dy); iv.x += dx / (d || 1) * 5.5; iv.y += dy / (d || 1) * 5.5; B.x = iv.x + 10; B.y = iv.y + 8; B.vx = B.vy = 0; if (d < 10 && !iv.acabou) { iv.acabou = true; avisoTodos('PARTIDA ENCERRADA', 'sem bola não tem jogo · fica ' + E.gols.r + ' x ' + E.gols.b, '#fff', 2.5, 3); setTimeout(() => { if (E && !E.fim) fimDeJogo(); }, 1200); } } }
 function desenhaFifa(g) { if (cfg.jogo !== 'fifa' || !E) return;
+  if (E.estado === 'parada') { const B = E.bola, falta = Math.max(0, LIM_COBRA - (E.paradaT || 0)), n = Math.ceil(falta); g.save(); g.setLineDash([7, 7]); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(B.x, B.y, 100, 0, 7); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = n <= 3 ? '#ef4444' : '#ffd23f'; g.lineWidth = 4; g.beginPath(); g.arc(B.x, B.y, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * falta / LIM_COBRA); g.stroke();
+    g.font = '900 22px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = '#000'; g.strokeText(n, B.x, B.y - 40); g.fillStyle = n <= 3 ? '#ff6b6b' : '#fff'; g.fillText(n, B.x, B.y - 40); g.restore(); }
   { const hh = CAMPO.h / 2, bd = CAMPO.borda; g.save(); for (const t of ['r', 'b']) { const [x0, x1] = zonaBanco(t); g.setLineDash([6, 6]); g.strokeStyle = COR[t] + '88'; g.lineWidth = 2; g.strokeRect(x0 - 14, -(hh + bd - 4), x1 - x0 + 28, bd - 8); g.font = '800 10px system-ui'; g.fillStyle = 'rgba(255,255,255,.4)'; g.textAlign = 'center'; g.fillText('ÁREA DE TROCA · ' + nomeTime(t), (x0 + x1) / 2, -(hh + bd - 16)); } g.restore(); } bandeirinhas(g); desenhaVar(g); const j = E.juiz;
   if (j) { g.save(); g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(j.x + 3, j.y + 5, 15, 9, 0, 0, 7); g.fill(); for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? '#111' : '#f2d200'; g.beginPath(); g.moveTo(j.x, j.y); g.arc(j.x, j.y, 14, k * 1.047, (k + 1) * 1.047); g.fill(); } g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.arc(j.x, j.y, 14, 0, 7); g.stroke(); emo(g, '🧑‍⚖️', j.x, j.y - 22, 18);
     if (E.juizFala && E.tempo < E.juizFala.ate) { g.font = '900 13px system-ui'; const tw = g.measureText(E.juizFala.tx).width + 16; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(j.x - tw / 2, j.y - 62, tw, 24, 8); g.fill(); g.fillStyle = '#111'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(E.juizFala.tx, j.x, j.y - 50); }
@@ -1877,7 +1881,7 @@ function simula() { const agora = performance.now(), dt = Math.min(0.25, (agora 
     acc -= 1 / 60;
     if (E.estado === 'var') { E.var.t -= 1 / 60; if (E.var.t <= 0) fimVar(); continue; }
     if (E.estado === 'cena') { cenaPasso(); juizEInvasor(); continue; }
-    if (E.estado === 'parada' && cfg.jogo === 'fifa') { E.paradaT = (E.paradaT || 0) + 1 / 60; if (E.paradaT > 6) { E.estado = 'jogo'; juizFala('SEGUE!'); } }
+    if (E.estado === 'parada' && cfg.jogo === 'fifa') { E.paradaT = (E.paradaT || 0) + 1 / 60; if (E.paradaT > LIM_COBRA) { const B = E.bola, outro = E.saida === 'r' ? 'b' : 'r'; avisoTodos('⏰ DEMOROU!', 'perdeu a vez, a bola é do ' + nomeTime(outro), COR[outro], 1.4, 1); bolaParada(outro, B.x, B.y, 'reversão', 1); } }
     if (E.estado === 'intervalo') { E.intT -= 1 / 60; passo(); if (E.intT <= 0) { E.saida = 'b'; posicionar(); somApito(); if (NET.host) enviaTodos({ t: 'apito' }); } continue; }
     if (E.estado === 'gol') { E.espera -= 1 / 60; for (const j of E.jogs) { j.vx = j.vy = 0; j.carga = 0; } if (E.espera <= 0) { if (E.fimEm) { paraReplay(false); fimDeJogo(); break; } paraReplay(false); posicionar(); somApito(); if (NET.host) enviaTodos({ t: 'apito' }); } continue; }
     passo(); juizEInvasor();
@@ -2093,7 +2097,7 @@ function hostSaiu(id, conn, motivo) { if (!SALA) return; if (conn && NET.conns.g
   else { if (E && !E.fim) { const j = E.jogs.find(x => x.id === id); if (j) j.ctrl = 0; } SALA.vagas.splice(SALA.vagas.indexOf(v), 1); atualizaSala(); } }
 const r1 = x => Math.round(x * 10) / 10;
 function hostTick() { const ag = performance.now(); if (ag - NET.tSt < 16) return; NET.tSt = ag; NET.nSt++;
-  const m = { t: 'st', j: E.jogs.map(j => [r1(j.x), r1(j.y), r1(j.vx), r1(j.vy), j.r, Math.round((j.carga || 0) * 100), j.chutando ? 1 : 0, j.flash || 0, j.abracoT > 0 ? 1 : 0, j.diva ? 1 : 0, j.banco ? 1 : 0, (j.am || 0) + (j.vermelho ? 10 : 0)]),
+  const m = { t: 'st', pt: E.estado === 'parada' ? Math.round((E.paradaT || 0) * 10) : 0, j: E.jogs.map(j => [r1(j.x), r1(j.y), r1(j.vx), r1(j.vy), j.r, Math.round((j.carga || 0) * 100), j.chutando ? 1 : 0, j.flash || 0, j.abracoT > 0 ? 1 : 0, j.diva ? 1 : 0, j.banco ? 1 : 0, (j.am || 0) + (j.vermelho ? 10 : 0)]),
     b: [r1(E.bola.x), r1(E.bola.y), r1(E.bola.vx), r1(E.bola.vy), E.bola.diva || 0], g: [E.gols.r, E.gols.b], tm: r1(E.tempo), es: E.estado, pr: E.prorroga ? 1 : 0, pw: E.pwr.map(p => [p.t, p.x | 0, p.y | 0]) };
   if (E.var) m.vr = [E.var.lx | 0, E.var.ax | 0, E.var.imp ? 1 : 0, E.var.ay | 0]; if (E.bandeira && E.tempo < E.bandeira.ate) m.bd = E.bandeira.lado;
   if (E.invasor && E.invasor.on) m.iv = [E.invasor.x | 0, E.invasor.y | 0]; if (E.juizFala && E.tempo < E.juizFala.ate) m.jf = E.juizFala.tx;
@@ -2154,7 +2158,7 @@ function cliRecebe(d) { if (!d || typeof d !== 'object') return;
 // estado do dono chega 30x/s; desenha ~80ms atrás interpolando entre dois estados (fica liso mesmo com a rede tremendo)
 function chegaEstado(d) { if (!E || E.fim) return; if (d.q) { if (d.q <= NET.qUlt && NET.qUlt - d.q < 600) return; NET.qUlt = d.q; } d._t = performance.now(); NET.snaps.push(d); if (NET.snaps.length > 12) NET.snaps.shift();
   const B = E.bola, dv = Math.hypot(d.b[2] - (B._vx || 0), d.b[3] - (B._vy || 0)); if (dv > 2.6) somChute(); B._vx = d.b[2]; B._vy = d.b[3];
-  E.gols = { r: d.g[0], b: d.g[1] }; E.tempo = d.tm; E.estado = d.es; E.prorroga = !!d.pr; E.pwr = d.pw.map(p => ({ t: p[0], x: p[1], y: p[2] }));
+  E.gols = { r: d.g[0], b: d.g[1] }; E.tempo = d.tm; E.estado = d.es; E.paradaT = (d.pt || 0) / 10; E.prorroga = !!d.pr; E.pwr = d.pw.map(p => ({ t: p[0], x: p[1], y: p[2] }));
   E.invasor = d.iv ? { on: true, x: d.iv[0], y: d.iv[1] } : null; E.var = d.vr ? { lx: d.vr[0], ax: d.vr[1], imp: !!d.vr[2], ay: d.vr[3] } : null; E.bandeira = d.bd ? { lado: d.bd, ate: E.tempo + .3 } : null; if (d.jf) E.juizFala = { tx: d.jf, ate: E.tempo + .3 };
   if (d.s) { d.s.forEach((a, i) => { const j = E.jogs[i]; if (j) { j.gols = a[0]; j.ast = a[1]; j.def = a[2]; } }); atualizaStats(); }
   atualizaPlacar(); }
