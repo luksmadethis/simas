@@ -28,4 +28,4 @@ function conecta(n, ws) {
   let foi = false; const fecha = () => { if (foi) return; foi = true; c.open = false; try { jogo.srvSai(c); } catch (x) { } if (salas.get(n) === s && jogo.srvVazio()) { clearInterval(s.laco); salas.delete(n); } };
   ws.on('close', fecha); ws.on('error', fecha);
 }
-srv.listen(PORTA, '127.0.0.1', () => console.log('SimasBall servidor na porta', PORTA));
+srv.listen(PORTA, process.env.HOST || '127.0.0.1', () => console.log('SimasBall servidor na porta', PORTA));

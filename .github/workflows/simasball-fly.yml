@@ -1,0 +1,24 @@
+name: SimasBall servidor (Fly.io, São Paulo)
+on:
+  push:
+    branches: [main]
+    paths: ['public/jogos/simasball/index.html', 'servidor-simasball/**', '.github/workflows/simasball-fly.yml']
+  workflow_dispatch:
+concurrency: simasball-fly
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: tem o token do Fly?
+        id: ok
+        run: if [ -n "$FLY_API_TOKEN" ]; then echo "sim=1" >> $GITHUB_OUTPUT; else echo "falta o secret FLY_API_TOKEN"; fi
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+        if: steps.ok.outputs.sim == '1'
+      - name: cria o app (se ainda não existe) e publica em São Paulo
+        if: steps.ok.outputs.sim == '1'
+        run: |
+          flyctl apps create simasball-luketa --org personal || true
+          flyctl deploy --config servidor-simasball/fly.toml --dockerfile servidor-simasball/Dockerfile --remote-only --ha=false .
