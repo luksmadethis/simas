@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="build" content="1796415543">
+<meta name="build" content="1796415584">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SimasBall · Open Beta v2.0</title>
@@ -1274,14 +1274,14 @@ let T = 0;
 const REP = { buf: [], on: false, ini: 0, de: 0, ate: 0, vel: .6 };
 function gravaReplay() { if (!E || REP.on) return; const ag = performance.now(); REP.buf.push({ t: ag, j: E.jogs.map(j => [j.x, j.y, j.r]), b: [E.bola.x, E.bola.y] }); while (REP.buf.length && ag - REP.buf[0].t > 5000) REP.buf.shift(); }
 function semReplay() { if (E && (!NET.on || NET.host) && E.estado === 'gol' && !E.fimEm) E.espera = Math.min(E.espera, 1.6); }
-function comecaReplay() { if (!E || REP.buf.length < 30) return semReplay(); const fimT = performance.now(); setTimeout(() => { if (!E || E.fim) return; REP.frames = REP.buf.filter(f => f.t >= fimT - 3200); if (REP.frames.length < 20) return semReplay(); REP.on = true; REP.ini = performance.now(); REP.de = REP.frames[0].t; REP.ate = REP.frames[REP.frames.length - 1].t; document.getElementById('replayTag').style.display = 'block'; }, 1400); }
+function comecaReplay() { if (E && NET.on && NET.host && E.estado === 'gol') E.espera = Math.max(E.espera, 1.4 + 3.2 / REP.vel + .5); if (!E || REP.buf.length < 30) return (NET.on && NET.host) ? null : semReplay(); const fimT = performance.now(); setTimeout(() => { if (!E || E.fim) return; REP.frames = REP.buf.filter(f => f.t >= fimT - 3200); if (REP.frames.length < 20) return (NET.on && NET.host) ? null : semReplay(); REP.on = true; REP.ini = performance.now(); REP.de = REP.frames[0].t; REP.ate = REP.frames[REP.frames.length - 1].t; document.getElementById('replayTag').style.display = 'block'; }, 1400); }
 // online: o replay só pula quando TODO MUNDO da partida apertou
 function humanosOn() { return E.jogs.filter(j => j.ctrl === 1 || (j.ctrl === 3 && !j.caiu)).length || 1; }
 function tagPulo(n, tot) { const el = document.getElementById('replayTag'); if (!el._orig) el._orig = el.innerHTML; el.innerHTML = el._orig + (n ? ' · pular ' + n + '/' + tot : ''); }
 function pedePular() { return; if (!REP.on) return; if (!NET.on) return paraReplay(true); if (REP.votei) return; REP.votei = true; if (NET.host) registraPulo('eu'); else envia({ t: 'pula' }); }
 function registraPulo(id) { if (!REP.on || !E) return; E.pulos = E.pulos || new Set(); E.pulos.add(id); const n = E.pulos.size, tot = humanosOn(); tagPulo(n, tot); enviaTodos({ t: 'pulos', n, tot });
   if (n >= tot) { enviaTodos({ t: 'pulaRep' }); paraReplay(false); if (E.estado === 'gol') E.espera = Math.min(E.espera, .8); } }
-function paraReplay(pulou) { REP.votei = false; if (E) E.pulos = null; tagPulo(0); if (!REP.on) return; REP.on = false; REP.buf = []; document.getElementById('replayTag').style.display = 'none'; if (E && (!NET.on || NET.host) && E.estado === 'gol' && !E.fimEm) E.espera = Math.min(E.espera, .35); }
+function paraReplay(pulou) { REP.votei = false; if (E) E.pulos = null; tagPulo(0); if (!REP.on) return; REP.on = false; REP.buf = []; document.getElementById('replayTag').style.display = 'none'; if (E && !NET.on && E.estado === 'gol' && !E.fimEm) E.espera = Math.min(E.espera, .35); }
 function frameReplay() { const tt = REP.de + (performance.now() - REP.ini) * REP.vel; if (tt >= REP.ate) { paraReplay(false); return null; } const F2 = REP.frames; let i = 1; while (i < F2.length - 1 && F2[i].t < tt) i++; const a = F2[i - 1], b = F2[i], k = b.t > a.t ? Math.min(1, (tt - a.t) / (b.t - a.t)) : 1; return { j: b.j.map((q, n) => [a.j[n][0] + (q[0] - a.j[n][0]) * k, a.j[n][1] + (q[1] - a.j[n][1]) * k, q[2]]), b: [a.b[0] + (b.b[0] - a.b[0]) * k, a.b[1] + (b.b[1] - a.b[1]) * k] }; }
 function desenhar() {
   if (REP.on && E) { const f = frameReplay(); if (f) { const sv = E.jogs.map(j => [j.x, j.y, j.r]), sb = [E.bola.x, E.bola.y], sr = E.rastro, sp = E.part; E.jogs.forEach((j, n) => { if (f.j[n]) { j.x = f.j[n][0]; j.y = f.j[n][1]; j.r = f.j[n][2]; } }); E.bola.x = f.b[0]; E.bola.y = f.b[1]; E.rastro = []; E.part = [];
