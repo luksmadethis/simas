@@ -477,7 +477,7 @@ body{background:radial-gradient(1200px 600px at 50% -200px,#2a1430 0%,transparen
 
       <section class="panel" id="vLogin" hidden>
         <h2>Entrar</h2>
-        <p class="sub" style="margin:4px 0 14px">Já se inscreveu em outro aparelho? Coloca teu nome e o PIN que tu criou.</p>
+        <p class="sub" style="margin:4px 0 14px">Coloca teu nome e o PIN da tua inscrição. As inscrições já fecharam.</p>
         <form id="loginForm" novalidate style="display:grid;gap:14px">
           <div class="row2">
             <label class="field"><span class="label">Nome</span><input type="text" id="lName" autocomplete="username" maxlength="60" placeholder="O nome da inscrição"></label>
@@ -486,7 +486,7 @@ body{background:radial-gradient(1200px 600px at 50% -200px,#2a1430 0%,transparen
           <p class="err" id="loginErr"></p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
             <button class="btn" type="submit" id="loginBtn">Entrar</button>
-            <button class="linkbtn" type="button" id="toSignup">Ainda não tem conta? Inscreve aqui</button>
+            <button class="linkbtn" type="button" id="toSignup" hidden>Ainda não tem conta? Inscreve aqui</button>
           </div>
         </form>
       </section>
@@ -977,7 +977,7 @@ body{background:radial-gradient(1200px 600px at 50% -200px,#2a1430 0%,transparen
   // ---- prazo de inscrição: até 00:00 do dia de início ----
   const regDeadline = () => parse(startDate()).getTime(); // meia-noite local do Dia 1
   // Inscrições reabertas pelo organizador depois do início (pra fechar de novo, volta pra false)
-  const REG_REOPEN = true;
+  const REG_REOPEN = false;
   const regClosed = () => !REG_REOPEN && Date.now() >= regDeadline();
   const pad2 = n => String(n).padStart(2,"0");
   let wasClosed = null;
@@ -1003,7 +1003,7 @@ body{background:radial-gradient(1200px 600px at 50% -200px,#2a1430 0%,transparen
     renderRank();
     renderFinal();
     if(!db){ return; }
-    if(!me && loginMode){ show("vLogin"); return; }
+    if(!me && !editing){ show("vLogin"); return; } // inscrição fechada de vez: quem não tem ficha só vê o login
     if(!me && regClosed() && !lateMode && !loggedLate()){ $("closedText").textContent=reg().closed; show("vClosed"); return; }
     if(!me || editing){ fillSignup(); show("vSignup"); return; }
     renderSheet(); show("vSheet");
