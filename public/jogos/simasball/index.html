@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="build" content="1796415584">
+<meta name="build" content="1796415692">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SimasBall · Open Beta v2.0</title>
@@ -242,7 +242,7 @@ input{background:rgba(0,0,0,.35)!important;border:1px solid var(--ln2)!important
 .cfgPeq{display:flex;flex-basis:100%;gap:16px;padding-top:10px;border-top:1px solid var(--ln)}.cfgPeq>div{flex:1}.cfgPeq label{margin:0 0 5px!important}.cfgPeq>div:last-child{flex:1.6;display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}.cfgPeq>div:last-child label{flex-basis:100%}.cfgPeq>div:last-child .seg{flex:1;margin:0!important}
 .seg{display:flex;background:rgba(0,0,0,.3);border:1px solid var(--ln);border-radius:10px;padding:3px;gap:2px}.seg+.seg{margin-top:5px}
 .seg button{flex:1;border:0;background:transparent;color:#b9c6bf;font:800 12px system-ui;padding:6px 8px;border-radius:7px;cursor:pointer}.seg button:hover{color:#fff}.seg button.on{background:#f4f7f5;color:#0c1a12}
-#lobby.cli .seg button,#lobby.cli .mini{pointer-events:none}#lobby.cli .mini:not(.on){opacity:.45}#lobby.cli .seg button:not(.on){opacity:.4}
+#lobby.cli .mini:not(.on){opacity:.55}#lobby.cli .seg button:not(.on){opacity:.55}#lobby.cli .mini:hover,#lobby.cli .seg button:hover{opacity:1}.mini,.seg button{position:relative}.mini.meuVoto,.seg button.meuVoto{outline:2px dashed #7fd0ff;outline-offset:-3px}.vts{position:absolute;top:3px;right:3px;background:#7fd0ff;color:#06131c;font:900 10px system-ui;padding:1px 5px;border-radius:3px;max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}.seg button .vts{top:-9px;right:-2px;font-size:9px}
 .lobBtns{margin-top:4px}
 @media(max-width:900px){.arena{grid-template-columns:1fr}.vsBox{display:none}.cfgStrip{grid-template-columns:1fr}}
 
@@ -852,6 +852,9 @@ function miniCampo(cv, jogo, mapa) { const x = cv.getContext('2d'), W2 = cv.widt
   x.fillStyle = '#fff'; x.beginPath(); x.arc(W2 / 2, H2 / 2, 3, 0, 7); x.fill(); }
 const ELO_FX = ['💩', '🔩', '🥉', '🥈', '🪙', '💎', '👑'];
 function eloFx(i) { const e = ELO_FX[i] || ''; let h = ''; for (let k = 0; k < 3; k++) h += `<i style="--x:${15 + k * 30}%;--d:${7 + k * 1.7}s;--w:${-k * 2.6}s;--s:${14 + (k % 2) * 6}px">${e}</i>`; return `<span class="elofx">${h}</span>`; }
+function votosDe(k, val) { return SALA.vagas.filter(v => v.voto && v.voto[k] !== undefined && String(v.voto[k]) === String(val) && (k !== 'lim' || v.voto.limTipo === cfg.tipo)).map(v => v.nome); }
+function marcaVotos(el, k, eu) { el.querySelectorAll('button[data-v],button[data-t]').forEach(b => { const val = b.dataset.v !== undefined ? b.dataset.v : b.dataset.t; const ns = votosDe(k, val); const old = b.querySelector('.vts'); if (old) old.remove(); if (ns.length) { const i = document.createElement('i'); i.className = 'vts'; i.textContent = '🗳 ' + ns.length + ' · ' + ns.join(', '); i.title = ns.join(', '); b.appendChild(i); } b.classList.toggle('meuVoto', !!(eu && eu.voto && String(eu.voto[k]) === String(val) && (k !== 'lim' || eu.voto.limTipo === cfg.tipo))); }); }
+function vota(k, val) { const voto = { [k]: val }; if (k === 'lim') voto.limTipo = cfg.tipo; envia({ t: 'vota', voto }); const eu = SALA.vagas.find(v => v.eu); if (eu) { eu.voto = Object.assign({}, eu.voto, voto); abreLobby(); } }
 function abreLobby() {
   const lider = NET.srv && !NET.host && SALA.vagas.some(v => v.eu && v.dono), cli = NET.on && !NET.host && !lider, fifa = cfg.jogo === 'fifa'; if (fifa) cfg.modo = 2; document.getElementById('lobby').classList.toggle('fifa', true); document.getElementById('modo').parentElement.style.display = 'none';
    document.getElementById('tipoP').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('fifaInfo').style.display = fifa ? '' : 'none'; document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
@@ -867,11 +870,12 @@ function abreLobby() {
   { const hum = t => SALA.vagas.filter(v => v.time === t).length; document.getElementById('nR').textContent = hum('r') + '/' + cap(); document.getElementById('nB').textContent = hum('b') + '/' + cap(); }
   document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
   if (0) document.getElementById('mapaDica').textContent = MODOS[cfg.jogo].dica + (MODOS[cfg.jogo].mapas && MAPAS[cfg.mapa].dica && cfg.mapa !== 'classico' ? ' · mapa: ' + MAPAS[cfg.mapa].dica : '');
-  J.querySelectorAll('button').forEach(b => b.onclick = () => { if (cli) return; cfg.jogo = b.dataset.v; mudouCfg(); });
-  M.querySelectorAll('button').forEach(b => b.onclick = () => { if (cli) return; cfg.mapa = b.dataset.v; mudouCfg(); });
-  const tp = cfg.tipo === 'tempo'; document.getElementById('tipoP').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === cfg.tipo); b.onclick = () => { if (cli) return; cfg.tipo = b.dataset.t; mudouCfg(); }; });
+  J.querySelectorAll('button').forEach(b => b.onclick = () => { if (cli) return vota('jogo', b.dataset.v); cfg.jogo = b.dataset.v; mudouCfg(); });
+  M.querySelectorAll('button').forEach(b => b.onclick = () => { if (cli) return vota('mapa', b.dataset.v); cfg.mapa = b.dataset.v; mudouCfg(); });
+  const tp = cfg.tipo === 'tempo'; document.getElementById('tipoP').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === cfg.tipo); b.onclick = () => { if (cli) return vota('tipo', b.dataset.t); cfg.tipo = b.dataset.t; mudouCfg(); }; });
   document.getElementById('lim').innerHTML = (tp ? [[3, '3 min'], [5, '5 min'], [0, 'sem limite']] : [[3, '3 gols'], [5, '5 gols'], [0, 'sem limite']]).map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('');
-  for (const id of ['modo', 'nivel', 'lim']) { const el = document.getElementById(id); el.querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.v === cfg[id]); b.onclick = () => { if (cli) return; cfg[id] = +b.dataset.v; if (id === 'modo' && !lider) completaBots(); mudouCfg(); }; }); }
+  for (const id of ['modo', 'nivel', 'lim']) { const el = document.getElementById(id); el.querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.v === cfg[id]); b.onclick = () => { if (cli) { if (id === 'lim') vota('lim', +b.dataset.v); return; } cfg[id] = +b.dataset.v; if (id === 'modo' && !lider) completaBots(); mudouCfg(); }; }); }
+  { const euV0 = SALA.vagas.find(v => v.eu); marcaVotos(J, 'jogo', euV0); marcaVotos(M, 'mapa', euV0); marcaVotos(document.getElementById('tipoP'), 'tipo', euV0); marcaVotos(document.getElementById('lim'), 'lim', euV0); }
   for (const t of ['r', 'b']) {
     if (!cli) arrumaPos(); const el = document.getElementById(t === 'r' ? 'vR' : 'vB'), vs = SALA.vagas.filter(v => v.time === t);
     const vaga1 = (v, iv) => `<div class="vaga ${v.eu ? 'eu' : ''} tr${TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop())}" style="--tc:${tier(v.pts || 0).cor}" data-i="${SALA.vagas.indexOf(v)}">${eloFx(TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop()))}${fifa && v.pos >= 2 ? '<span class="res">🪑 RESERVA</span>' : ''}<span class="tg">${tier(v.pts || 0).ic} ${tier(v.pts || 0).nome}</span>${dono && !v.eu ? `<button class="x" title="${v.bot ? 'tirar bot' : 'expulsar da sala'}">${v.bot ? '×' : '🚫'}</button>` : ''}<canvas width="168" height="168"></canvas><b class="nm">${esc(v.nome)}${v.dono ? ' 👑' : ''}</b><span class="st ${v.pronto ? 'ok' : ''}">${v.bot ? '🤖 bot' : v.pronto ? '✓ PRONTO' : 'esperando'}</span></div>`;
@@ -2257,6 +2261,7 @@ function hostRecebe(c, d) { if (!d || typeof d !== 'object') return; const v = S
       chatMsg('🌐', nome + (lv ? ' entrou na sala' : ' tá assistindo'), '#8fd1a2'); enviaTodos({ t: 'chat', nome: '🌐', txt: nome + (lv ? ' entrou na sala' : ' tá assistindo'), cor: '#8fd1a2' }, c.peer);
       atualizaSala(); setTimeout(() => { try { c.send({ t: 'sala', sala: SALA, cfg }); if (SALA.emJogo && E && !E.fim) c.send({ t: 'inicio', sala: SALA, cfg, volta: 1 }); } catch (e) { } }, 250); break; }
     case 'pronto': if (v) { v.pronto = !!d.v; atualizaSala(); } break;
+    case 'vota': if (v && !SALA.emJogo && d.voto && typeof d.voto === 'object') { const ok = {}; for (const k of ['jogo', 'mapa', 'tipo', 'lim', 'limTipo']) if (d.voto[k] !== undefined) ok[k] = String(d.voto[k]).slice(0, 20); v.voto = Object.assign({}, v.voto, ok); atualizaSala(); } break;
     case 'timeCfg': if (SALA.emJogo || (d.time !== 'r' && d.time !== 'b') || !v || liderDe(d.time) !== v) break; mudaTime(d.time, d.nome, d.cor); atualizaSala(); break;
     case 'troca': if (SALA.emJogo || (d.time !== 'r' && d.time !== 'b')) break;
       if (v) { const pos = Number.isInteger(d.pos) ? d.pos : -1; if (pos >= 0) { if (moveVaga(v, d.time, pos)) atualizaSala(); break; } if (v.time === d.time) break; if (SALA.vagas.filter(x => x.time === d.time).length >= cap()) { const bt = botDe(d.time); if (!bt) break; bt.time = v.time; bt.pos = v.pos; } v.time = d.time; v.pos = undefined; v.pronto = false; atualizaSala(); }
