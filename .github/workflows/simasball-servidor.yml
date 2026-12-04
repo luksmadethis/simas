@@ -1,9 +1,6 @@
 name: SimasBall servidor (Cloudflare)
 on:
-  push:
-    branches: [main]
-    paths: ['public/jogos/simasball/index.html', 'servidor-simasball/**', '.github/workflows/simasball-servidor.yml']
-  workflow_dispatch:
+  workflow_dispatch:   # desligado: o servidor agora é a máquina da Oracle (servidor-simasball/oracle)
 permissions:
   contents: write
   actions: write

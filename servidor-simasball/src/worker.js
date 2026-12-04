@@ -4,10 +4,7 @@ const N_SALAS = 6;
 const sala = (env, n) => env.SALA.get(env.SALA.idFromName('sam-sala-' + n), { locationHint: 'sam' });
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
 
-// "navegador de mentira": tudo que o jogo tenta desenhar/tocar vira nada
-function fake() { const f = function () { }; const P = new Proxy(f, { get(t, k) { if (k === Symbol.toPrimitive) return h => h === 'number' ? 0 : ''; if (k === Symbol.iterator) return function* () { }; if (k === 'contains') return () => true; if (k === 'then') return undefined; if (k === 'length') return 0; return P; }, set() { return true; }, apply() { return P; }, construct() { return P; }, has() { return true; } }); return P; }
-function globais() { const P = fake(), mem = new Map(); return { document: P, window: { addEventListener() { } }, localStorage: { getItem: k => mem.has(k) ? mem.get(k) : null, setItem: (k, v) => mem.set(k, String(v)), removeItem: k => mem.delete(k) }, Audio: function () { return P; }, AudioContext: undefined, requestAnimationFrame() { }, addEventListener() { }, innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1, matchMedia: () => ({ matches: false, addEventListener() { } }), Peer: undefined, Worker: undefined, firebase: undefined, YT: undefined, fetch: () => Promise.reject(new Error('sem fetch')), open() { }, WebSocket: undefined }; }
-
+import { globais } from './globais.js';
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
