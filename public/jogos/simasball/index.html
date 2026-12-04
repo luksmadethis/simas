@@ -585,7 +585,7 @@ function somApito(n = 1) { try { AC = AC || new AudioContext(); for (let i = 0; 
 
 // ---------- partida ----------
 function meuTime() { const v = SALA && SALA.vagas.find(x => x.eu); return v ? v.time : 'r'; }
-function novaPartida(volta) { aplicaTimes();
+function novaPartida(volta) { aplicaTimes(); document.body.classList.remove('emLobby');
   CAMPO = montaCampo(); const BOI = cfg.jogo === 'boiolagem';
   const jogs = [], idx = { r: 0, b: 0 };
   const nT = { r: 0, b: 0 };
@@ -721,7 +721,7 @@ function passo() {
   const bloqueia = E.estado === 'saida' || E.estado === 'parada', FIFA = cfg.jogo === 'fifa';
   // jogadores
   for (const j of E.jogs) {
-    if (j.banco) { colocaBanco(j); continue; }
+    if (j.banco) { if (!FIFA || j.expulso || !j.ctrl) colocaBanco(j); else movBanco(j); continue; }
     const c = controle(j); let ax = c.x, ay = c.y; const m = Math.hypot(ax, ay); if (m > 1) { ax /= m; ay /= m; }
     j.chutando = c.chute; j.domina = !!c.domina;
     if (j.abracoT > 0) { j.abracoT -= 1 / 60; ax = ay = 0; }
@@ -789,9 +789,9 @@ function passo() {
   for (const o of CAMPO.obst || []) { obstaculo(B, B.r, o); for (const j of E.jogs) obstaculo(j, j.r, o); }
   // colisões
   for (let i = 0; i < E.jogs.length; i++) {
-    const a = E.jogs[i];
+    const a = E.jogs[i]; if (a.banco) continue;
     for (let k = i + 1; k < E.jogs.length; k++) {
-      const o = E.jogs[k], rel = Math.hypot(a.vx - o.vx, a.vy - o.vy);
+      const o = E.jogs[k]; if (o.banco) continue; const rel = Math.hypot(a.vx - o.vx, a.vy - o.vy);
       const bateu = colideDiscos(a, o, a.r, o.r, F.massaJog, F.massaJog, F.ricoJog); if (bateu && cfg.jogo === 'fifa' && a.time !== o.time) checaFalta(a, o, rel);
       if (bateu && E.boi && a.time !== o.time && rel > 2.6 && !(a.abracoT > 0) && !(o.abracoT > 0) && E.estado === 'jogo') {
         // MODO BOIOLAGEM: esbarrou forte no adversário = abraço apaixonado, os dois travam
@@ -810,9 +810,9 @@ function passo() {
   }
   // paredes da bola (com o buraco do gol)
   const dentroGol = CAMPO.gol > 0 && Math.abs(B.y) < gh;
-  if (FIFA && E.estado === 'jogo') { if (Math.abs(B.y) > h + B.r || (!dentroGol && Math.abs(B.x) > w + B.r)) { bolaFora(); return; } }
+  if (FIFA && E.estado === 'jogo') { if (!dentroGol && Math.abs(B.x) > w + B.r) { bolaFora(); return; } }
   else if (E.estado === 'parada') { B.vx = B.vy = 0; }
-  if (!FIFA && Math.abs(B.y) > h - B.r) { B.y = Math.sign(B.y) * (h - B.r); B.vy = -B.vy * F.ricoParede; somBate(); }
+  if (Math.abs(B.y) > h - B.r) { B.y = Math.sign(B.y) * (h - B.r); B.vy = -B.vy * F.ricoParede; somBate(); }
   if (!dentroGol && !FIFA) { if (Math.abs(B.x) > w - B.r) { B.x = Math.sign(B.x) * (w - B.r); B.vx = -B.vx * F.ricoParede; somBate(); } }
   else {
     // rede do gol
@@ -881,12 +881,13 @@ function gol(time, pts = 1, rotulo) {
 // ---------- MODO FIFA: juiz, bola fora, impedimento, invasor ----------
 function avisoTodos(a, b, c, d, ap) { aviso(a, b, c, d); if (ap) somApito(ap); if (NET.host) enviaTodos({ t: 'aviso', a, b, c, d, ap }); }
 function juizFala(tx) { E.juizFala = { tx, ate: E.tempo + 2.2 }; }
-function bolaParada(time, x, y, nome) { const B = E.bola; B.x = x; B.y = y; B.vx = B.vy = 0; E.estado = 'parada'; E.saida = time; E.impLinha = null; juizFala(nome); avisoTodos(nome.toUpperCase(), 'bola do ' + nomeTime(time), COR[time], 1.3, 1); }
+function bolaParada(time, x, y, nome, cena) { const B = E.bola; B.x = x; B.y = y; B.vx = B.vy = 0; E.estado = 'parada'; E.paradaT = 0;
+  if (cena) { const tit = E.jogs.filter(j => j.time === time && !j.banco); let k = null, dm = 1e9; for (const j of tit) { const d = Math.hypot(j.x - x, j.y - y); if (d < dm) { dm = d; k = j; } }
+    if (k) { const sx = Math.sign(x) || 1, sy = Math.sign(y); E.cena = { t: 1.5, k, tx: nome === 'escanteio' ? x + sx * 20 : x + sx * 30, ty: nome === 'escanteio' ? y + sy * 20 : y }; E.estado = 'cena'; } } E.saida = time; E.impLinha = null; juizFala(nome); avisoTodos(nome.toUpperCase(), 'bola do ' + nomeTime(time), COR[time], 1.3, 1); }
 function bolaFora() { const B = E.bola, w = CAMPO.w / 2, h = CAMPO.h / 2, ult = B.ultChute ? B.ultChute.time : 'r', outro = ult === 'r' ? 'b' : 'r';
-  if (Math.abs(B.y) > h) return bolaParada(outro, Math.max(-w + 10, Math.min(w - 10, B.x)), Math.sign(B.y) * (h - 2), 'lateral');
   const lado = Math.sign(B.x), dono = lado < 0 ? 'r' : 'b';   // de quem é esse gol
-  if (ult === dono) return bolaParada(dono === 'r' ? 'b' : 'r', lado * (w - 8), Math.sign(B.y || 1) * (h - 8), 'escanteio');
-  bolaParada(dono, lado * (w - 70), 0, 'tiro de meta'); }
+  if (ult === dono) return bolaParada(dono === 'r' ? 'b' : 'r', lado * (w - 8), Math.sign(B.y || 1) * (h - 8), 'escanteio', 1);
+  bolaParada(dono, lado * (w - 70), 0, 'tiro de meta', 1); }
 // impedimento: no passe, o companheiro tava na frente da bola e do penúltimo adversário, no campo do rival
 function checaImpedimento(a) { const B = E.bola, dir = a.time === 'r' ? 1 : -1, L = E.impLinha;
   if (L && L.time === a.time && a !== L.passou) { const c = L.cand.find(q => q.j === a); E.impLinha = null;
@@ -910,21 +911,40 @@ function cartao(j, tipo) { if (tipo === 'a') { j.am = (j.am || 0) + 1; if (j.am 
   j.vermelho = true; j.banco = true; j.expulso = true; juizFala('🟥 RUA!'); avisoTodos('🟥 EXPULSO!', j.nome + (tipo === 'a' ? ' levou o segundo amarelo' : ' entrou de sola') + ' e vai pro chuveiro', '#e11d2e', 2.2); }
 // intervalo: reserva entra no lugar de titular (quem foi expulso não volta)
 function intervalo() { E.estado = 'intervalo'; E.intT = 5; avisoTodos('⏸ INTERVALO', 'fim do 1º tempo · ' + E.gols.r + ' x ' + E.gols.b, '#fff', 2.5, 2);
-  for (const t of ['r', 'b']) { const tit = E.jogs.filter(j => j.time === t && !j.banco), res = E.jogs.filter(j => j.time === t && j.banco && !j.expulso); res.forEach((rj, k) => { const sai = tit[k]; if (!sai) return; rj.banco = false; rj.idx = sai.idx; sai.banco = true; chatMsg('🔁', 'substituição: sai ' + sai.nome + ', entra ' + rj.nome, '#8fd1a2'); if (NET.host) enviaTodos({ t: 'chat', nome: '🔁', txt: 'substituição: sai ' + sai.nome + ', entra ' + rj.nome, cor: '#8fd1a2' }); }); } }
+ }
+// cutscene da bola parada: cobrador vai até a bola, o resto se afasta, aí libera
+function cenaPasso() { const c = E.cena, B = E.bola; c.t -= 1 / 60;
+  for (const j of E.jogs) { if (j.banco) { if (!j.ctrl || j.expulso) colocaBanco(j); continue; }
+    if (j === c.k) { j.x += (c.tx - j.x) * .14; j.y += (c.ty - j.y) * .14; j.vx = j.vy = 0; continue; }
+    j.vx *= .8; j.vy *= .8; j.x += j.vx; j.y += j.vy; const dx = j.x - B.x, dy = j.y - B.y, d = Math.hypot(dx, dy), rc = (j.time === c.k.time ? 60 : 110) + j.r; if (d < rc) { const f = (rc - d) * .12; j.x += dx / (d || 1) * f; j.y += dy / (d || 1) * f; } }
+  if (c.t <= 0) { E.estado = 'parada'; E.paradaT = 0; E.cena = null; } }
+// reserva humano anda na área técnica (lateral de cima, no lado do time); encostou na linha perto de um titular = troca
+function zonaBanco(t) { const w = CAMPO.w / 2; return t === 'r' ? [-w + 30, -40] : [40, w - 30]; }
+function movBanco(j) { const h = CAMPO.h / 2, bd = CAMPO.borda, c = controle(j); let ax = c.x, ay = c.y; const m = Math.hypot(ax, ay); if (m > 1) { ax /= m; ay /= m; }
+  j.vx = (j.vx + ax * F.acel) * F.amort; j.vy = (j.vy + ay * F.acel) * F.amort; j.x += j.vx; j.y += j.vy; j.chutando = false; j.carga = 0;
+  const [x0, x1] = zonaBanco(j.time), y0 = -(h + bd - j.r - 2), y1 = -(h + j.r * .6);
+  if (j.x < x0) { j.x = x0; j.vx = 0; } if (j.x > x1) { j.x = x1; j.vx = 0; } if (j.y < y0) { j.y = y0; j.vy = 0; } if (j.y > y1) { j.y = y1; j.vy = 0; }
+  if (j.trava > 0) { j.trava--; return; } if (E.estado === 'var' || E.estado === 'gol') return;
+  if (j.y < y1 - 3) { j.esperaT = 0; return; }
+  const tit = E.jogs.filter(o => o.time === j.time && !o.banco && !o.expulso); let sai = tit.find(o => Math.hypot(o.x - j.x, o.y - j.y) < j.r * 2 + 18);
+  j.esperaT = (j.esperaT || 0) + 1; if (!sai && j.esperaT > 90) sai = tit.find(o => !o.ctrl);
+  if (sai) trocaJog(j, sai); }
+function trocaJog(ent, sai) { const h = CAMPO.h / 2; ent.banco = false; ent.idx = sai.idx; sai.banco = true; ent.esperaT = 0;
+  const x = sai.ctrl ? sai.x : ent.x; ent.x = x; ent.y = -h + ent.r + 6; ent.vx = ent.vy = 0; sai.x = x; sai.y = -(h + sai.r + 4); sai.vx = sai.vy = 0; sai.trava = 120; ent.trava = 0; sai.am = sai.am || 0;
+  avisoTodos('🔁 SUBSTITUIÇÃO', 'sai ' + sai.nome + ', entra ' + ent.nome, COR[ent.time], 1.4); const tx = 'sai ' + sai.nome + ', entra ' + ent.nome; chatMsg('🔁', tx, '#8fd1a2'); if (NET.host) enviaTodos({ t: 'chat', nome: '🔁', txt: tx, cor: '#8fd1a2' }); }
 function colocaBanco(j) { const lado = j.time === 'r' ? -1 : 1, lista = E.jogs.filter(o => o.time === j.time && o.banco), k = lista.indexOf(j); j.x = lado * (CAMPO.w * .18 + 34 * k + 40); j.y = -(CAMPO.h / 2 + CAMPO.borda + 46); j.vx = j.vy = 0; }
 // estádio do FIFA: arquibancada com torcida (desenhada uma vez), banco de reservas, técnicos, bandeirinhas e bandeiras de escanteio
 let _arq = null;
 function desenhaEstadio(g) { const w = CAMPO.w / 2 + CAMPO.borda, h = CAMPO.h / 2 + CAMPO.borda, P = 78;
   if (!_arq || _arq.w !== w || _arq.h !== h) { const c = document.createElement('canvas'), W2 = (w + P) * 2, H2 = (h + P) * 2; c.width = W2; c.height = H2; const x = c.getContext('2d');
-    x.fillStyle = '#1b2230'; x.fillRect(0, 0, W2, H2); for (let k = 0; k < 6; k++) { x.fillStyle = k % 2 ? 'rgba(255,255,255,.03)' : 'rgba(0,0,0,.12)'; x.fillRect(k * P / 6, k * P / 6, W2 - k * P / 3, H2 - k * P / 3); }
-    const CORES = ['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787', '#fff', '#ef6a55', '#4d8dff', '#ffd23f'];
-    for (let yy = 4; yy < H2; yy += 9) for (let xx = 4; xx < W2; xx += 9) { if (xx > P - 4 && xx < W2 - P + 4 && yy > P - 4 && yy < H2 - P + 4) continue; x.fillStyle = CORES[(xx * 7 + yy * 13) % 10]; x.fillRect(xx, yy, 5, 4); x.fillStyle = ['#f1c27d', '#c68642', '#8d5524', '#e0ac69'][(xx + yy) % 4]; x.beginPath(); x.arc(xx + 2.5, yy - 1, 2, 0, 7); x.fill(); }
-    x.font = 'italic 900 26px system-ui'; x.fillStyle = 'rgba(255,255,255,.18)'; x.textAlign = 'center'; x.fillText('SIMASBALL ARENA', W2 / 2, P / 2 + 9); _arq = { w, h, c }; }
+    x.fillStyle = '#121720'; x.fillRect(0, 0, W2, H2); for (let k = 1; k < 4; k++) { x.strokeStyle = 'rgba(255,255,255,.045)'; x.lineWidth = 1; const q = k * P / 4; x.strokeRect(q, q, W2 - q * 2, H2 - q * 2); }
+    x.fillStyle = '#0b0f15'; x.fillRect(P - 4, P - 4, W2 - P * 2 + 8, H2 - P * 2 + 8);
+    x.font = '900 18px system-ui'; x.fillStyle = 'rgba(255,255,255,.12)'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('S I M A S B A L L   A R E N A', W2 / 2, H2 - P / 2); _arq = { w, h, c }; }
   g.drawImage(_arq.c, -w - P, -h - P);
-  // torcida pulando: uns pontos piscando por cima
-  for (let k = 0; k < 40; k++) { const a = (k * 997) % 1000 / 1000, lado = k % 4, ph = Math.sin(T * 8 + k); if (ph < .6) continue; let x2, y2; if (lado < 2) { x2 = -w - P + a * (w + P) * 2; y2 = lado ? h + P * .5 : -h - P * .5; } else { y2 = -h - P + a * (h + P) * 2; x2 = lado === 2 ? -w - P * .5 : w + P * .5; } g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x2, y2 - ph * 3, 4, 4); }
-  // banco de reservas (dentro da arquibancada de cima) + técnicos
-  for (const s of [-1, 1]) { const bx = s * (CAMPO.w * .18 + 40) - (s < 0 ? 34 * 3 + 20 : -20), by = -(CAMPO.h / 2 + CAMPO.borda + 46); g.fillStyle = 'rgba(10,14,22,.9)'; g.fillRect(Math.min(bx, bx + s * 0) - 20, by - 22, 34 * 4 + 20, 44); g.fillStyle = s < 0 ? '#ff4d5e' : '#4d8dff'; g.fillRect(Math.min(bx, bx) - 20, by - 24, 34 * 4 + 20, 4); emo(g, '🧑‍💼', s * (CAMPO.w * .18 + 8), by, 26); g.font = '800 9px system-ui'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('TÉCNICO', s * (CAMPO.w * .18 + 8), by + 20); } }
+  // banco (na arquibancada) + área técnica tracejada na lateral de cima
+  const hh = CAMPO.h / 2, bd = CAMPO.borda;
+  for (const t of ['r', 'b']) { const [x0, x1] = zonaBanco(t), by = -(hh + bd + 46); g.fillStyle = 'rgba(255,255,255,.05)'; g.beginPath(); g.roundRect(t === 'r' ? -CAMPO.w * .18 - 40 - 34 * 3 - 20 : CAMPO.w * .18 + 20, by - 20, 34 * 3 + 40, 40, 10); g.fill(); g.fillStyle = COR[t]; g.fillRect(t === 'r' ? -CAMPO.w * .18 - 40 - 34 * 3 - 20 : CAMPO.w * .18 + 20, by + 18, 34 * 3 + 40, 3);
+ } }
 function bandeirinhas(g) { const w = CAMPO.w / 2, h = CAMPO.h / 2, bd = CAMPO.borda;
   for (const [sx, sy] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) { const x = sx * w, y = sy * h; g.strokeStyle = '#ddd'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 22); g.stroke(); const ond = Math.sin(T * 6 + sx + sy) * 3; g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(x, y - 22); g.lineTo(x + 14, y - 18 + ond); g.lineTo(x, y - 13); g.fill(); }
   const def = t => E.jogs.filter(j => j.time === t && !j.banco).map(j => j.x).sort((a, b) => t === 'r' ? a - b : b - a);
@@ -935,14 +955,18 @@ function desenhaVar(g) { const v = E.var; if (!v) return; const h = CAMPO.h / 2;
   g.lineWidth = 3; g.strokeStyle = '#38bdf8'; g.beginPath(); g.moveTo(v.lx, -h); g.lineTo(v.lx, h); g.stroke(); g.strokeStyle = v.imp ? '#ef4444' : '#22c55e'; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(v.ax, -h); g.lineTo(v.ax, h); g.stroke(); g.setLineDash([]);
   g.font = '900 14px system-ui'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText('📺 VAR', 0, -h - 14); g.restore(); }
 function juizEInvasor() { if (!E || cfg.jogo !== 'fifa') return; const B = E.bola;
-  const j = E.juiz || (E.juiz = { x: 0, y: -CAMPO.h / 2 + 40, vx: 0, vy: 0 }); const ax = B.x - 60 * Math.sign(B.x || 1), ay = B.y + (B.y > 0 ? -90 : 90); j.vx = (j.vx + (ax - j.x) * .004) * .9; j.vy = (j.vy + (ay - j.y) * .004) * .9; j.x += j.vx; j.y += j.vy;
+  const j = E.juiz || (E.juiz = { x: 0, y: -CAMPO.h / 2 + 40, vx: 0, vy: 0 }); const w = CAMPO.w / 2, h = CAMPO.h / 2; let ax = B.x * .7 - Math.sign(B.x || 1) * 50, ay = B.y > 0 ? Math.max(-h + 40, B.y - 150) : Math.min(h - 40, B.y + 150);
+  for (const o of E.jogs) { if (o.banco) continue; const dx = j.x - o.x, dy = j.y - o.y, d = Math.hypot(dx, dy); if (d < 70) { ax += dx / (d || 1) * (70 - d) * 2; ay += dy / (d || 1) * (70 - d) * 2; } }
+  ax = Math.max(-w + 30, Math.min(w - 30, ax)); ay = Math.max(-h + 25, Math.min(h - 25, ay));
+  j.vx = (j.vx + (ax - j.x) * .006) * .88; j.vy = (j.vy + (ay - j.y) * .006) * .88; j.x += j.vx; j.y += j.vy;
   if (NET.on && !NET.host) return;
   const iv = E.invasor; if (!iv || E.fim) return;
   if (!iv.on && E.tempo >= iv.em && E.estado === 'jogo') { iv.on = true; iv.x = (Math.random() < .5 ? -1 : 1) * (CAMPO.w / 2 + 60); iv.y = -CAMPO.h / 2 - 40; avisoTodos('🏃 INVASÃO!', 'tem um maluco no campo', '#ffd23f', 1.6, 3); }
   if (!iv.on) return;
   if (!iv.pegou) { const dx = B.x - iv.x, dy = B.y - iv.y, d = Math.hypot(dx, dy); iv.x += dx / (d || 1) * 5.2; iv.y += dy / (d || 1) * 5.2; if (d < 22) { iv.pegou = true; iv.sai = { x: Math.sign(iv.x || 1) * (CAMPO.w / 2 + 200), y: CAMPO.h / 2 + 160 }; avisoTodos('ROUBARAM A BOLA 😱', 'o torcedor saiu correndo com ela', '#ef6a55', 2); } }
   else { const dx = iv.sai.x - iv.x, dy = iv.sai.y - iv.y, d = Math.hypot(dx, dy); iv.x += dx / (d || 1) * 5.5; iv.y += dy / (d || 1) * 5.5; B.x = iv.x + 10; B.y = iv.y + 8; B.vx = B.vy = 0; if (d < 10 && !iv.acabou) { iv.acabou = true; avisoTodos('PARTIDA ENCERRADA', 'sem bola não tem jogo · fica ' + E.gols.r + ' x ' + E.gols.b, '#fff', 2.5, 3); setTimeout(() => { if (E && !E.fim) fimDeJogo(); }, 1200); } } }
-function desenhaFifa(g) { if (cfg.jogo !== 'fifa' || !E) return; bandeirinhas(g); desenhaVar(g); const j = E.juiz;
+function desenhaFifa(g) { if (cfg.jogo !== 'fifa' || !E) return;
+  { const hh = CAMPO.h / 2, bd = CAMPO.borda; g.save(); for (const t of ['r', 'b']) { const [x0, x1] = zonaBanco(t); g.setLineDash([6, 6]); g.strokeStyle = COR[t] + '88'; g.lineWidth = 2; g.strokeRect(x0 - 14, -(hh + bd - 4), x1 - x0 + 28, bd - 8); g.font = '800 10px system-ui'; g.fillStyle = 'rgba(255,255,255,.4)'; g.textAlign = 'center'; g.fillText('ÁREA DE TROCA · ' + nomeTime(t), (x0 + x1) / 2, -(hh + bd - 16)); } g.restore(); } bandeirinhas(g); desenhaVar(g); const j = E.juiz;
   if (j) { g.save(); g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(j.x + 3, j.y + 5, 15, 9, 0, 0, 7); g.fill(); for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? '#111' : '#f2d200'; g.beginPath(); g.moveTo(j.x, j.y); g.arc(j.x, j.y, 14, k * 1.047, (k + 1) * 1.047); g.fill(); } g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.arc(j.x, j.y, 14, 0, 7); g.stroke(); emo(g, '🧑‍⚖️', j.x, j.y - 22, 18);
     if (E.juizFala && E.tempo < E.juizFala.ate) { g.font = '900 13px system-ui'; const tw = g.measureText(E.juizFala.tx).width + 16; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(j.x - tw / 2, j.y - 62, tw, 24, 8); g.fill(); g.fillStyle = '#111'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(E.juizFala.tx, j.x, j.y - 50); }
     g.restore(); }
@@ -1703,6 +1727,8 @@ function simula() { const agora = performance.now(), dt = Math.min(0.25, (agora 
   while (acc >= 1 / 60) {
     acc -= 1 / 60;
     if (E.estado === 'var') { E.var.t -= 1 / 60; if (E.var.t <= 0) fimVar(); continue; }
+    if (E.estado === 'cena') { cenaPasso(); juizEInvasor(); continue; }
+    if (E.estado === 'parada' && cfg.jogo === 'fifa') { E.paradaT = (E.paradaT || 0) + 1 / 60; if (E.paradaT > 6) { E.estado = 'jogo'; juizFala('SEGUE!'); } }
     if (E.estado === 'intervalo') { E.intT -= 1 / 60; passo(); if (E.intT <= 0) { E.saida = 'b'; posicionar(); somApito(); if (NET.host) enviaTodos({ t: 'apito' }); } continue; }
     if (E.estado === 'gol') { E.espera -= 1 / 60; passo(); if (E.espera <= 0) { if (E.fimEm) { paraReplay(false); fimDeJogo(); break; } paraReplay(false); posicionar(); somApito(); if (NET.host) enviaTodos({ t: 'apito' }); } continue; }
     passo(); juizEInvasor();
