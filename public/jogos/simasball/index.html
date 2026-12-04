@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="build" content="1796417074">
+<meta name="build" content="1796428717">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SimasBall · Open Beta v2.0</title>
@@ -675,6 +675,7 @@ const MAPAS = {
   rio: { ic: '🏖️', nome: 'Rio de Janeiro', w: 900, h: 420, gol: 135, borda: 64, dica: 'futebol de areia em Copacabana: a bola anda menos', grama: ['#e8cf8f', '#e2c784'], borda2: '#1f7fb8', calcadao: true, decor: ['🌴', '⛱️', '🏖️', '🥥'], txt: 'RIO', linha: 'rgba(40,80,160,.8)', amB: 0.982 },
   recife: { ic: '☂️', nome: 'Recife', w: 900, h: 420, gol: 135, borda: 64, dica: 'frevo: tem sombrinha de frevo no meio do campo (bate e volta)', grama: ['#5f9a55', '#68a35e'], borda2: '#e7412f', frevo: true, decor: ['☂️', '🦀', '🎭', '🌊'], txt: 'RECIFE', obst: [{ x: 0, y: -135, r: 20, ic: '☂️' }, { x: 0, y: 135, r: 20, ic: '☂️' }] },
   indonesia: { ic: '🛕', nome: 'Indonésia', w: 920, h: 430, gol: 135, borda: 64, dica: 'arrozal da Indonésia em dia de monção (chove e tem coqueiro no campo)', grama: ['#3f9a5a', '#49a565'], borda2: '#2e6f8f', chuva: true, decor: ['🛕', '🌾', '🌋', '🐒'], txt: 'INDONÉSIA', obst: [{ x: -200, y: -110, r: 16, ic: '🌴' }, { x: 200, y: 110, r: 16, ic: '🌴' }] },
+  capao: { ic: '🏘️', nome: 'Capão Redondo', w: 880, h: 410, gol: 135, borda: 64, dica: 'terrão da Zona Sul de SP: várzea no meio da quebrada, cercado de favela', grama: ['#a8743f', '#9c6a38'], borda2: '#5b5f66', favela: true, decor: ['🏘️', '🧱', '🎤', '🛵', '📻', '🪁'], txt: 'CAPÃO REDONDO', linha: 'rgba(255,255,255,.75)', amB: 0.984, obst: [{ x: 0, y: -150, r: 15, ic: '🛞' }, { x: 0, y: 150, r: 15, ic: '🛞' }] },
   rancharia: { ic: '🐄', nome: 'Rancharia', w: 820, h: 400, gol: 140, borda: 62, dica: 'várzea raiz no interior: tem vaca e cupinzeiro no meio do campo', grama: ['#7f9e48', '#6f9040'], borda2: '#8a6a3a', decor: ['🐄', '🐓', '🌽', '🏚️'], txt: 'RANCHARIA', amB: 0.985, obst: [{ x: -170, y: 95, r: 20, ic: '🐄' }, { x: 160, y: -90, r: 14, ic: '🪨' }] },
 };
 const MODOS = {
@@ -834,7 +835,7 @@ function moveVaga(v, t, pos) { if (!v || (t !== 'r' && t !== 'b') || !(pos >= 0 
 function completaBots() { for (const t of ['r', 'b']) { let n = SALA.vagas.filter(v => v.time === t).length; for (let i = SALA.vagas.length - 1; i >= 0 && n > cap(); i--) { const v = SALA.vagas[i]; if (v.time === t && v.bot) { SALA.vagas.splice(i, 1); n--; } } } }
 function botNovo(t) { const usados = new Set(SALA.vagas.map(v => v.nome.toLowerCase())); const n = NOMES_BOT.find(x => !usados.has(x.toLowerCase())) || 'Bot'; SALA.vagas.push({ time: t, nome: n, bot: true, pronto: true, look: lookBot(), pts: Math.floor(Math.random() * 1600) }); }
 const CURTO = { classico: 'futebol raiz do HaxBall', grandao: 'campo grande, pra 3x3 e 4x4', fifa: 'juiz, VAR, cartão e 2 tempos', boiolagem: 'purpurina, power-up e abraço 💕',
-  prancheta: 'tática no giz', rio: 'areia: a bola anda menos', recife: 'sombrinha de frevo no meio', indonesia: 'chuva e coqueiro', rancharia: 'vaca e cupinzeiro no campo' };
+  prancheta: 'tática no giz', rio: 'areia: a bola anda menos', recife: 'sombrinha de frevo no meio', indonesia: 'chuva e coqueiro', rancharia: 'vaca e cupinzeiro no campo', capao: 'terrão da quebrada na ZS' };
 CURTO.classico = 'futebol raiz do HaxBall'; MAPAS.classico && (CURTO['classico_m'] = 'o gramado de sempre');
 // prévia do campo: desenha o mapa (e o jeitão do modo) num quadrinho
 function miniCampo(cv, jogo, mapa) { const x = cv.getContext('2d'), W2 = cv.width, H2 = cv.height, M2 = MAPAS[mapa] || MAPAS.classico, gr = M2.grama || ['#3f8f4c', '#46995a'];
@@ -955,16 +956,19 @@ function passo() {
     j.correndo = corre;
     // carga do chute: segurando o botão enche (até 0,7s); encostou na bola = chute mais forte
     // força do chute: humano segura pra carregar (0,8s) e solta pra chutar; bot chuta na hora
-    const soltou = j.ctrl && !c.chute && (j.carga || 0) > 0;
-    const cargaSolta = j.carga || 0;
-    if (j.ctrl) j.carga = c.chute ? Math.min(1, (j.carga || 0) + 1 / 48) : 0;
+    // toque rápido = chute na hora (igual HaxBall); segurou longe da bola = carrega e solta
+    const pertoB = Math.hypot(B.x - j.x, B.y - j.y) < j.r + B.r + 11;
+    const toque = j.ctrl && c.chute && j.podeChutar && !(j.carga > 0) && pertoB;
+    const soltou = j.ctrl && ((!c.chute && (j.carga || 0) > 0.12) || toque);
+    const cargaSolta = toque ? 0.3 : (j.carga || 0);
+    if (j.ctrl) j.carga = c.chute && j.podeChutar && !toque ? Math.min(1, (j.carga || 0) + 1 / 48) : 0;
     j.dirX = ax; j.dirY = ay;
     const a = (j.chutando ? F.acelChute : F.acel) * (j.speedT > 0 ? 1.55 : 1) * (corre ? 1.32 : 1);
     const am = CAMPO.amJ || F.amort;
     j.vx = (j.vx + ax * a) * am; j.vy = (j.vy + ay * a) * am;
     j.x += j.vx; j.y += j.vy;
     // chute
-    if (!c.chute) j.podeChutar = true;
+    if (!c.chute && !soltou) j.podeChutar = true;
     if (j.ctrl ? soltou : (c.chute && j.podeChutar)) {
       const dx = B.x - j.x, dy = B.y - j.y, d = Math.hypot(dx, dy);
       if (d < j.r + B.r + 11 && (!bloqueia || j.time === E.saida)) {
@@ -1357,6 +1361,15 @@ function desenharReal() {
     // borda temática: calçadão do Rio, frevo de Recife, enfeites de cada lugar
     if (CAMPO.calcadao) { g.save(); g.strokeStyle = '#fff'; g.lineWidth = 6; for (const yy of [-h - bd - 7, h + bd + 7]) { g.beginPath(); for (let x = -w - bd; x <= w + bd; x += 4) g.lineTo(x, yy + Math.sin(x / 18) * 4); g.stroke(); } g.restore(); }
     if (CAMPO.frevo) { const cs = ['#e7412f', '#ffd400', '#1aa3e8', '#2bb34b']; for (let x = -w - bd, i = 0; x < w + bd; x += 40, i++) { g.fillStyle = cs[i % 4]; g.fillRect(x, -h - bd - 14, 40, 10); g.fillRect(x, h + bd + 4, 40, 10); } }
+    if (CAMPO.favela) { // barracos de tijolo empilhados em volta + muro pichado
+      const cs = ['#b5562f', '#c98a4b', '#7a8fa6', '#d7c27a', '#8c4b3a', '#5e8b6e', '#c76b8a', '#e0e0d0'];
+      for (const lado of [-1, 1]) for (let x = -w - bd - 40, i = 0; x < w + bd + 40; i++) { const lw = 26 + (i * 37) % 22, hh = 22 + (i * 53) % 26, y0 = lado < 0 ? -h - bd - 6 - hh : h + bd + 6;
+        g.fillStyle = cs[(i * 5 + (lado > 0 ? 3 : 0)) % cs.length]; g.fillRect(x, y0, lw, hh); g.fillStyle = 'rgba(0,0,0,.18)'; for (let k = 3; k < hh; k += 6) g.fillRect(x, y0 + k, lw, 1);
+        g.fillStyle = '#1d1f26'; g.fillRect(x + 5, y0 + (lado < 0 ? 5 : hh - 13), 7, 8); if (lw > 34) { g.fillStyle = '#ffd96a'; g.fillRect(x + lw - 13, y0 + (lado < 0 ? 5 : hh - 13), 7, 6); }
+        if (i % 4 === 0) { g.fillStyle = '#2f6db0'; g.fillRect(x + 4, lado < 0 ? y0 - 8 : y0 + hh, 12, 8); } // caixa d'água
+        x += lw + 1; }
+      g.save(); g.font = 'italic 900 15px system-ui'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.85)'; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 3;
+      for (const [tx, ty] of [[-w * .45, h + bd + 26], [w * .45, -h - bd - 16]]) { g.strokeText('CAPÃO REDONDO · ZONA SUL', tx, ty); g.fillText('CAPÃO REDONDO · ZONA SUL', tx, ty); } g.restore(); }
     if (CAMPO.decor) { g.font = '26px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = 16; for (let i = 0; i < n; i++) { const t = i / n, top = i % 2 === 0; emo(g, CAMPO.decor[i % CAMPO.decor.length], -w - bd + 20 + t * (CAMPO.w + bd * 2 - 40), top ? -h - bd / 2 + 4 : h + bd / 2 - 4, 26); } }
     if (CAMPO.txt) { g.save(); g.globalAlpha = .9; g.font = 'italic 900 22px system-ui'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText(CAMPO.nome.toUpperCase(), -w - bd + 6, -h - bd - 28); g.restore(); }
   }
