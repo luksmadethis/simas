@@ -1276,7 +1276,7 @@ function discoJogador(g, j, ima, tAnim) {
   if (uni) { g.lineWidth = 1.5; g.strokeStyle = '#000'; g.beginPath(); g.arc(j.x, j.y, j.r + 1.8, 0, 7); g.stroke(); }
   if (j.flash) { g.strokeStyle = `rgba(255,255,255,${j.flash / 6})`; g.lineWidth = 3; g.beginPath(); g.arc(j.x, j.y, j.r + 10 - j.flash, 0, 7); g.stroke(); }
   if (L.borda) desenhaBorda(g, j.x, j.y, j.r, (ITEM[L.borda] || {}).ef, tt, true);
-  if (L.rosto === 'x_barba') desenhaBarba(g, j.x, j.y, j.r, tt);
+  if (L.rosto === 'x_barba') desenhaBarba(g, j.x, j.y, j.r, tt); else if (L.rosto && ITEM[L.rosto]) desenhaRosto(g, ITEM[L.rosto], j.x, j.y, j.r, tt);
   const ch = L.chapeu ? ITEM[L.chapeu] : null;
   if (ch) desenhaChapeu(g, ch.ic, j.x, j.y, j.r, tt, j.vx || 0);
 }
@@ -1286,6 +1286,36 @@ const rnd = (a, b) => a + Math.random() * (b - a), pick = l => l[Math.floor(Math
 // brilhos e fumaça pré-desenhados uma vez (desenhar gradiente toda hora pesa demais)
 const _spr = {};
 // emoji pré-desenhado uma vez (desenhar emoji como texto toda hora é o que mais pesa)
+// acessórios de rosto: desenhados em canvas (simples) ou emoji por cima da cara
+function desenhaRosto(g, it, x, y, r, t) { if (it.ic) return emo(g, it.ic, x, y + r * .05, r * 1.55); const e = it.ef, k = r / 22; g.save(); g.translate(x, y); g.scale(k, k); g.lineCap = 'round'; g.lineJoin = 'round';
+  const lente = (cx, rr) => { g.beginPath(); g.arc(cx, -4, rr, 0, 7); };
+  const oc = (cor, vid, rr = 6.5) => { g.fillStyle = vid; g.strokeStyle = cor; g.lineWidth = 2.5; lente(-8, rr); g.fill(); g.stroke(); lente(8, rr); g.fill(); g.stroke(); g.beginPath(); g.moveTo(-1.5, -4); g.lineTo(1.5, -4); g.stroke(); };
+  switch (e) {
+    case 'escuro': g.fillStyle = '#111'; g.beginPath(); g.roundRect(-16, -9, 14, 9, 3); g.roundRect(2, -9, 14, 9, 3); g.fill(); g.fillRect(-3, -7, 6, 2); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(-13, -7, 4, 2); g.fillRect(5, -7, 4, 2); break;
+    case 'grau': oc('#222', 'rgba(200,230,255,.25)'); break;
+    case 'redondo': oc('#c9a227', 'rgba(255,240,180,.2)', 6); break;
+    case 'neon': { const c = `hsl(${t * 120 % 360},100%,60%)`; g.fillStyle = 'rgba(0,0,0,.6)'; g.strokeStyle = c; g.lineWidth = 2.5; g.beginPath(); g.roundRect(-17, -9, 34, 9, 4); g.fill(); g.stroke(); break; }
+    case 'tres': g.fillStyle = '#fff'; g.fillRect(-17, -10, 34, 11); g.fillStyle = '#e11d2e'; g.fillRect(-15, -8, 13, 7); g.fillStyle = '#06b6d4'; g.fillRect(2, -8, 13, 7); break;
+    case 'monoculo': g.strokeStyle = '#c9a227'; g.lineWidth = 2; lente(8, 6.5); g.stroke(); g.beginPath(); g.moveTo(14, -1); g.quadraticCurveTo(18, 10, 12, 18); g.stroke(); break;
+    case 'visor': { g.fillStyle = '#111'; g.beginPath(); g.roundRect(-19, -10, 38, 10, 5); g.fill(); const px = Math.sin(t * 3) * 13; g.fillStyle = '#ff2a2a'; g.fillRect(px - 4, -7, 8, 4); break; }
+    case 'laser': { g.fillStyle = '#ff2a2a'; for (const sx of [-8, 8]) { g.beginPath(); g.arc(sx, -4, 3.5, 0, 7); g.fill(); } g.globalAlpha = .5 + Math.sin(t * 10) * .3; g.strokeStyle = '#ff2a2a'; g.lineWidth = 2; for (const sx of [-8, 8]) { g.beginPath(); g.moveTo(sx, -4); g.lineTo(sx + 30, -4); g.stroke(); } break; }
+    case 'tapaolho': g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.moveTo(-20, -12); g.lineTo(20, 4); g.stroke(); g.fillStyle = '#111'; g.beginPath(); g.ellipse(8, -3, 7, 6, 0, 0, 7); g.fill(); break;
+    case 'ninja': g.fillStyle = '#111'; g.beginPath(); g.arc(0, 0, 21, 0.15, Math.PI - .15); g.fill(); g.fillRect(-21, -15, 42, 7); g.fillStyle = '#e11d2e'; g.fillRect(-21, -15, 42, 2); break;
+    case 'bigode': g.fillStyle = '#3b2412'; g.beginPath(); g.moveTo(0, 5); g.quadraticCurveTo(-8, 1, -15, 8); g.quadraticCurveTo(-8, 10, 0, 8); g.quadraticCurveTo(8, 10, 15, 8); g.quadraticCurveTo(8, 1, 0, 5); g.fill(); break;
+    case 'mexicano': g.strokeStyle = '#2a1a0c'; g.lineWidth = 4; g.beginPath(); g.moveTo(-2, 5); g.quadraticCurveTo(-12, 4, -13, 16); g.moveTo(2, 5); g.quadraticCurveTo(12, 4, 13, 16); g.stroke(); break;
+    case 'cavanhaque': g.fillStyle = '#3b2412'; g.beginPath(); g.moveTo(-5, 12); g.quadraticCurveTo(0, 24, 5, 12); g.fill(); g.fillRect(-6, 5, 12, 2.5); break;
+    case 'lenhador': g.fillStyle = '#6b3a17'; g.beginPath(); g.arc(0, 4, 19, 0.1, Math.PI - .1); g.quadraticCurveTo(0, 30, 19, 6); g.fill(); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(0, 9, 5, 2.5, 0, 0, 7); g.fill(); break;
+    case 'cicatriz': g.strokeStyle = '#9b1c1c'; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, -14); g.lineTo(-4, 4); for (let q = 0; q < 4; q++) { const a = -12 + q * 2.4, b = -14 + q * 5; g.moveTo(a - 3, b + 1); g.lineTo(a + 3, b - 1); } g.stroke(); break;
+    case 'blush': g.fillStyle = 'rgba(255,110,160,.55)'; for (const sx of [-12, 12]) { g.beginPath(); g.ellipse(sx, 5, 5, 3, 0, 0, 7); g.fill(); } break;
+    case 'sardas': g.fillStyle = '#8b5a2b'; for (const [a, b] of [[-13, 3], [-10, 6], [-15, 7], [-8, 3], [13, 3], [10, 6], [15, 7], [8, 3]]) { g.beginPath(); g.arc(a, b, 1.1, 0, 7); g.fill(); } break;
+    case 'batom': g.fillStyle = '#e11d48'; g.beginPath(); g.moveTo(-8, 9); g.quadraticCurveTo(-3, 5, 0, 7); g.quadraticCurveTo(3, 5, 8, 9); g.quadraticCurveTo(0, 15, -8, 9); g.fill(); break;
+    case 'guerra': g.fillStyle = '#e11d2e'; g.fillRect(-18, 0, 12, 2.5); g.fillRect(-18, 5, 12, 2.5); g.fillStyle = '#facc15'; g.fillRect(6, 0, 12, 2.5); g.fillRect(6, 5, 12, 2.5); break;
+    case 'lagrima': g.fillStyle = '#1e3a8a'; g.beginPath(); g.moveTo(9, 3); g.quadraticCurveTo(6, 8, 9, 10); g.quadraticCurveTo(12, 8, 9, 3); g.fill(); break;
+    case 'mascara': g.fillStyle = '#7dd3fc'; g.beginPath(); g.roundRect(-13, 1, 26, 13, 5); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.2; for (const yy of [5, 8, 11]) { g.beginPath(); g.moveTo(-11, yy); g.lineTo(11, yy); g.stroke(); } g.beginPath(); g.moveTo(-13, 4); g.lineTo(-21, 0); g.moveTo(13, 4); g.lineTo(21, 0); g.stroke(); break;
+    case 'zorro': g.fillStyle = '#111'; g.beginPath(); g.moveTo(-21, -8); g.quadraticCurveTo(0, -14, 21, -8); g.lineTo(19, 0); g.quadraticCurveTo(0, -4, -19, 0); g.fill(); g.fillStyle = '#fff'; for (const sx of [-8, 8]) { g.beginPath(); g.ellipse(sx, -5, 3.5, 2, 0, 0, 7); g.fill(); } break;
+    case 'olhao': for (const sx of [-8, 8]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(sx, -4, 7, 0, 7); g.fill(); g.strokeStyle = '#111'; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#111'; g.beginPath(); g.arc(sx + Math.sin(t * 2) * 3, -4 + Math.cos(t * 3) * 2, 3, 0, 7); g.fill(); } break;
+    case 'nariz': g.fillStyle = '#e11d2e'; g.beginPath(); g.arc(0, 2, 6, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(-2, 0, 1.8, 0, 7); g.fill(); break;
+  } g.restore(); }
 function emo(g, e, x, y, sz) { let c = _spr['e' + e]; if (!c) { c = document.createElement('canvas'); c.width = c.height = 80; const q = c.getContext('2d'); q.font = '60px system-ui'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(e, 40, 44); _spr['e' + e] = c; } g.drawImage(c, x - sz * .667, y - sz * .667, sz * 1.333, sz * 1.333); }
 function spriteGlow(c) { if (_spr[c]) return _spr[c]; const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(.25, c); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return _spr[c] = cv; }
 function spriteFum(c) { const k = 'f' + c; if (_spr[k]) return _spr[k]; const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, `rgba(${c},.55)`); gr.addColorStop(1, `rgba(${c},0)`); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return _spr[k] = cv; }
@@ -1722,6 +1752,8 @@ const ITENS = [
 // preços: tudo fica entre ~150 e ~1800 (o dono achou barato demais)
 for (const it of ITENS) { if (!['borda', 'nome'].includes(it.cat)) it.preco = Math.max(50, Math.round(it.preco * 0.4 / 10) * 10); it.preco = Math.round(it.preco * 3 / 10) * 10; }
 ITENS.push({ id: 'x_gorro', cat: 'chapeu', nome: 'Gorro do Papai Noel', desc: 'EXCLUSIVO do pré-cadastro', preco: 0, ic: '🎅', exclusivo: true },
+  ...[['escuro', 'Óculos Escuro', 'estilo cria', 250], ['grau', 'Óculos de Grau', 'nerd da galera', 200], ['redondo', 'Óculos Redondo', 'Harry do Simas', 250], ['neon', 'Óculos Neon', 'muda de cor sem parar', 450], ['tres', 'Óculos 3D', 'cinema dos anos 90', 300], ['monoculo', 'Monóculo', 'chique demais', 400], ['visor', 'Visor Ciborgue', 'luzinha varrendo', 550], ['laser', 'Olho Laser', 'pew pew', 700], ['tapaolho', 'Tapa-olho de Pirata', 'arr', 300], ['ninja', 'Máscara Ninja', 'só os olhos', 400], ['bigode', 'Bigodão', 'de tio do pavê', 250], ['mexicano', 'Bigode Mexicano', 'arriba', 300], ['cavanhaque', 'Cavanhaque', 'pagodeiro anos 2000', 250], ['lenhador', 'Barba de Lenhador', 'cheirando a madeira', 450], ['cicatriz', 'Cicatriz', 'voltou da guerra', 300], ['blush', 'Bochecha Corada', 'fofinho', 150], ['sardas', 'Sardas', 'tomou sol', 150], ['batom', 'Batom Vermelho', 'diva', 250], ['guerra', 'Pintura de Guerra', 'dia de clássico', 300], ['lagrima', 'Lágrima Tatuada', 'malandragem', 350], ['mascara', 'Máscara Cirúrgica', 'protegido', 200], ['zorro', 'Máscara do Zorro', 'justiceiro', 400], ['olhao', 'Olhos Esbugalhados', 'olhando pra todo lado', 350], ['nariz', 'Nariz de Palhaço', 'buzina', 200]].map(([ef, nome, desc, preco]) => ({ id: 'ro_' + ef, cat: 'rosto', nome, desc, preco, ef })),
+  ...[['🥸', 'Disfarce', 'ninguém te reconhece', 500], ['🤡', 'Cara de Palhaço', 'perdeu de 7', 450], ['👺', 'Máscara Tengu', 'japonês bravo', 600], ['💀', 'Caveira', 'morte súbita', 550], ['👽', 'Alien', 'veio de outro planeta', 600], ['🤖', 'Cara de Robô', 'beep boop', 600], ['🐵', 'Macaquinho', 'não vejo nada', 450]].map(([ic, nome, desc, preco], k) => ({ id: 'roe_' + k, cat: 'rosto', nome, desc, preco, ic })),
   { id: 'x_barba', cat: 'rosto', nome: 'Barba do Noel', desc: 'EXCLUSIVO do pré-cadastro', preco: 0, ef: 'barba', exclusivo: true });
 const ITEM = {}; for (const it of ITENS) ITEM[it.id] = it;
 const CATS = { rosto: '🧔 Rosto', borda: '🔥 Bordas animadas', nome: '🎨 Cor do nome', bola: '⚽ Bolas', uni: '👕 Roupas', chapeu: '🎩 Chapéus e acessórios', rastro: '✨ Rastro da bola', come: '🎉 Comemoração de gol' };
