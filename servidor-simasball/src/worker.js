@@ -1,5 +1,7 @@
 import { criaJogo } from './jogo.js';
 const N_SALAS = 6;
+// salas criadas na América do Sul (São Paulo), perto da galera
+const sala = (env, n) => env.SALA.get(env.SALA.idFromName('sam-sala-' + n), { locationHint: 'sam' });
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json' };
 
 // "navegador de mentira": tudo que o jogo tenta desenhar/tocar vira nada
@@ -11,11 +13,11 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: { ...CORS, 'Access-Control-Allow-Methods': 'GET', 'Access-Control-Allow-Headers': '*' } });
     if (url.pathname === '/salas') {
-      const ls = await Promise.all(Array.from({ length: N_SALAS }, (_, i) => env.SALA.get(env.SALA.idFromName('sala-' + (i + 1))).fetch('https://sala/info?n=' + (i + 1)).then(r => r.json()).catch(() => ({ n: i + 1, vazia: true }))));
+      const ls = await Promise.all(Array.from({ length: N_SALAS }, (_, i) => sala(env, i + 1).fetch('https://sala/info?n=' + (i + 1)).then(r => r.json()).catch(() => ({ n: i + 1, vazia: true }))));
       return new Response(JSON.stringify(ls), { headers: CORS });
     }
     const m = url.pathname.match(/^\/sala\/(\d)$/);
-    if (m && +m[1] >= 1 && +m[1] <= N_SALAS) return env.SALA.get(env.SALA.idFromName('sala-' + m[1])).fetch('https://sala/ws?n=' + m[1], req);
+    if (m && +m[1] >= 1 && +m[1] <= N_SALAS) return sala(env, m[1]).fetch('https://sala/ws?n=' + m[1], req);
     return new Response('SimasBall server ok', { headers: CORS });
   }
 };
