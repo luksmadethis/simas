@@ -734,7 +734,7 @@ let AC = null;
 // ---------- ajustes de volume (100% = volume padrão, que é o máximo) ----------
 const CONF = { musica: 1, efeitos: 1, torcida: 1 };
 try { Object.assign(CONF, JSON.parse(localStorage.getItem('simasball-conf') || '{}')); } catch (e) { }
-function SAIDA() { AC = AC || new AudioContext(); if (!AC._fx) { AC._fx = AC.createGain(); AC._fx.connect(AC.destination); } AC._fx.gain.value = CONF.efeitos; return AC._fx; }
+function SAIDA() { AC = AC || new AudioContext(); try { if (bufTrave instanceof ArrayBuffer) { const raw = bufTrave; bufTrave = 'dec'; AC.decodeAudioData(raw.slice(0), d => { bufTrave = d; }, () => { bufTrave = null; }); } } catch (e) { } if (!AC._fx) { AC._fx = AC.createGain(); AC._fx.connect(AC.destination); } AC._fx.gain.value = CONF.efeitos; return AC._fx; }
 function aplicaConf() { try { localStorage.setItem('simasball-conf', JSON.stringify(CONF)); } catch (e) { } if (TRILHA.pronto) try { TRILHA.yt.setVolume(volYT()); } catch (e) { } if (AC && AC._fx) AC._fx.gain.value = CONF.efeitos; }
 function som(f, d, tipo = 'sine', v = 0.15) { try { AC = AC || new AudioContext(); const o = AC.createOscillator(), gn = AC.createGain(); o.type = tipo; o.frequency.value = f; gn.gain.setValueAtTime(v, AC.currentTime); gn.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + d); o.connect(gn).connect(SAIDA()); o.start(); o.stop(AC.currentTime + d); } catch (e) { } }
 // chute: "tum" abafado, um baque grave curto com um estalinho
@@ -910,7 +910,7 @@ function trave(o, r, px, py) {   // trave = disco parado
   const dx = o.x - px, dy = o.y - py, d = Math.hypot(dx, dy), min = r + 8;
   if (d >= min || d === 0) return;
   const nx = dx / d, ny = dy / d; o.x = px + nx * min; o.y = py + ny * min;
-  if (o === (E && E.bola) && Math.hypot(o.vx, o.vy) > 1.8 && performance.now() - (E.ultTrave || 0) > 250) { E.ultTrave = performance.now(); somTrave(); if (NET.host) enviaTodos({ t: 'trave' }); }
+  if (o === (E && E.bola) && Math.hypot(o.vx, o.vy) > .5 && performance.now() - (E.ultTrave || 0) > 120) { E.ultTrave = performance.now(); somTrave(); if (NET.host) enviaTodos({ t: 'trave' }); }
   const vn = o.vx * nx + o.vy * ny; if (vn < 0) { o.vx -= (1 + F.ricoTrave) * vn * nx; o.vy -= (1 + F.ricoTrave) * vn * ny; somBate(); }
 }
 function passo() {
@@ -2271,7 +2271,7 @@ function cliRecebe(d) { if (!d || typeof d !== 'object') return;
     case 'inv': if (E) E.inv = d.v; break;
     case 'pulaRep': paraReplay(false); break;
     case 'apito': somApito(); NET.pred = null; paraReplay(false); break;
-    case 'trave': somTrave(); break;
+    case 'trave': if (performance.now() - (E && E.ultTraveLocal || 0) > 400) somTrave(); break;
     case 'aviso': aviso(d.a, d.b, d.c, d.d); if (d.ap) somApito(d.ap); break;
     case 'pong': NET.ping = Math.round(performance.now() - d.k); mostraPing(); break;
     case 'hf': if (E) efeitoHF(d.a, d.b); break;
@@ -2284,6 +2284,7 @@ function cliRecebe(d) { if (!d || typeof d !== 'object') return;
   } }
 // estado do dono chega 30x/s; desenha ~80ms atrás interpolando entre dois estados (fica liso mesmo com a rede tremendo)
 function chegaEstado(d) { if (!E || E.fim) return; if (d.q) { if (d.q <= NET.qUlt && NET.qUlt - d.q < 600) return; NET.qUlt = d.q; } d._t = performance.now(); NET.snaps.push(d); if (NET.snaps.length > 12) NET.snaps.shift();
+  { const bx = d.b[0], by = d.b[1], w = CAMPO.w / 2, gh = CAMPO.gol / 2; if (CAMPO.gol > 0) for (const sx of [-1, 1]) for (const sy of [-1, 1]) if (Math.hypot(bx - sx * w, by - sy * gh) < E.bola.r + 8 + 6 && performance.now() - (E.ultTraveLocal || 0) > 300) { E.ultTraveLocal = performance.now(); somTrave(); } }
   const B = E.bola, dv = Math.hypot(d.b[2] - (B._vx || 0), d.b[3] - (B._vy || 0)); if (dv > 2.6) somChute(); B._vx = d.b[2]; B._vy = d.b[3];
   E.gols = { r: d.g[0], b: d.g[1] }; E.tempo = d.tm; E.estado = d.es; E.paradaT = (d.pt || 0) / 10; E.prorroga = !!d.pr; E.pwr = d.pw.map(p => ({ t: p[0], x: p[1], y: p[2] }));
   E.invasor = d.iv ? { on: true, x: d.iv[0], y: d.iv[1] } : null; E.var = d.vr ? { lx: d.vr[0], ax: d.vr[1], imp: !!d.vr[2], ay: d.vr[3] } : null; E.bandeira = d.bd ? { lado: d.bd, ate: E.tempo + .3 } : null; if (d.jf) E.juizFala = { tx: d.jf, ate: E.tempo + .3 };
