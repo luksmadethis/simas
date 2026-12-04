@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="build" content="1796416197">
+<meta name="build" content="1796416739">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SimasBall · Open Beta v2.0</title>
@@ -1290,7 +1290,7 @@ function frameReplay() { const tt = REP.de + (performance.now() - REP.ini) * REP
 function desenhar() {
   if (REP.on && E) { const f = frameReplay(); if (f) { const sv = E.jogs.map(j => [j.x, j.y, j.r]), sb = [E.bola.x, E.bola.y], sr = E.rastro, sp = E.part; E.jogs.forEach((j, n) => { if (f.j[n]) { j.x = f.j[n][0]; j.y = f.j[n][1]; j.r = f.j[n][2]; } }); E.bola.x = f.b[0]; E.bola.y = f.b[1]; E.rastro = []; E.part = [];
       desenharReal(); E.jogs.forEach((j, n) => { j.x = sv[n][0]; j.y = sv[n][1]; j.r = sv[n][2]; }); E.bola.x = sb[0]; E.bola.y = sb[1]; E.rastro = sr; E.part = sp; return; } }
-  else gravaReplay();
+  else if (!(NET.on && !NET.host)) gravaReplay();
   desenharReal(); }
 function desenharReal() {
   T += 1 / 60; estadioVolume();
@@ -2355,7 +2355,7 @@ function cliRecebe(d) { if (!d || typeof d !== 'object') return;
       if (d.v.time !== meuTime()) break; E.voto = { sim: new Set(d.v.sim), nao: new Set(d.v.nao), total: d.v.total, fim: performance.now() + d.v.resta, quem: d.v.quem, time: d.v.time, on: true }; E.voto.euVotei = E.voto.sim.has(NOME()) || E.voto.nao.has(NOME()); mostraVoto(); break;
   } }
 // estado do dono chega 30x/s; desenha ~80ms atrás interpolando entre dois estados (fica liso mesmo com a rede tremendo)
-function chegaEstado(d) { if (!E || E.fim) return; if (d.q) { if (d.q <= NET.qUlt && NET.qUlt - d.q < 600) return; NET.qUlt = d.q; } d._t = performance.now(); NET.snaps.push(d); if (NET.snaps.length > 12) NET.snaps.shift();
+function chegaEstado(d) { if (!E || E.fim) return; if (d.q) { if (d.q <= NET.qUlt && NET.qUlt - d.q < 600) return; NET.qUlt = d.q; } d._t = performance.now(); NET.snaps.push(d); if (NET.snaps.length > 12) NET.snaps.shift(); if (!REP.on && d.j && d.b) { const ag = d._t; REP.buf.push({ t: ag, j: d.j.map(q => [q[0], q[1], q[4]]), b: [d.b[0], d.b[1]] }); while (REP.buf.length && ag - REP.buf[0].t > 5000) REP.buf.shift(); }
   { const bx = d.b[0], by = d.b[1], w = CAMPO.w / 2, gh = CAMPO.gol / 2; if (CAMPO.gol > 0) for (const sx of [-1, 1]) for (const sy of [-1, 1]) if (Math.hypot(bx - sx * w, by - sy * gh) < E.bola.r + 8 + 8 && Math.hypot(d.b[2] - (E.bola._vx || 0), d.b[3] - (E.bola._vy || 0)) > 0.8 && performance.now() - (E.ultTraveLocal || 0) > 400) { E.ultTraveLocal = performance.now(); somTrave(); } }
   const B = E.bola, dv = Math.hypot(d.b[2] - (B._vx || 0), d.b[3] - (B._vy || 0)); if (dv > 2.6) somChute(); B._vx = d.b[2]; B._vy = d.b[3];
   E.gols = { r: d.g[0], b: d.g[1] }; E.tempo = d.tm; E.estado = d.es; E.paradaT = (d.pt || 0) / 10; E.prorroga = !!d.pr; E.pwr = d.pw.map(p => ({ t: p[0], x: p[1], y: p[2] }));
