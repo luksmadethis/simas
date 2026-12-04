@@ -357,6 +357,22 @@ body.emLobby #chatLog div{opacity:1!important}
 .bts2{display:flex;gap:6px;width:100%}.bts2 button{flex:1;margin-top:0!important;padding:8px 4px!important;font-size:12px!important}
 .bts2 .prov{background:#2a2733!important;color:#fff!important}.bts2 .prov.on{background:#ffd23f33!important;color:#ffd23f!important}
 #loja .cats button,#menu #bAjustes,#menu #bSairConta,#menu .mt,#loja .lojaSetas button,#lobby .vaga,#lobby .mini{border-radius:4px!important}
+
+/* ===== ranking v2 ===== */
+#rank .rankBox{width:min(1500px,96vw)!important;height:calc(100vh - 32px);max-height:none!important;display:flex!important;flex-direction:column;overflow:hidden!important;padding:22px!important}
+#rankCorpo{flex:1;min-height:0;margin-top:14px}
+.rkGrid{height:100%;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:16px}
+.rkPainel{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:16px;display:flex;flex-direction:column;min-height:0}
+.rkPainel h3{margin:0 0 10px;font:900 16px system-ui;letter-spacing:.03em}
+.rkRol{flex:1;min-height:0;overflow:auto}
+.rkEu{display:flex;align-items:center;gap:14px}.rkEu canvas{width:90px;height:90px}.rkNome{display:block;font:900 22px system-ui;margin-bottom:6px}
+.rkPts{font:900 30px system-ui;margin-top:6px}.rkPts small{font-size:14px;opacity:.6}
+.rkBarra{height:10px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;margin-top:12px}.rkBarra i{display:block;height:100%}
+.rkStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.rkStats div{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:4px;padding:8px;text-align:center}.rkStats b{display:block;font:900 20px system-ui}.rkStats small{font:700 11px system-ui;opacity:.6}
+table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
+.pos{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:3px;background:rgba(255,255,255,.08);font:900 12px system-ui;margin-right:4px}.pos.p1{background:#ffd23f;color:#111}.pos.p2{background:#cfd6df;color:#111}.pos.p3{background:#c47a3a;color:#111}
+.tier{border-radius:3px!important}
+@media (max-width:899px){#rank .rankBox{height:auto}.rkGrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -516,10 +532,9 @@ body.emLobby #chatLog div{opacity:1!important}
   <p class="dica" style="text-align:left;margin:4px 0 0">ganha SimasCoin jogando: quem vence leva tudo, quem perde leva metade. o que tu compra fica teu pra sempre.</p>
   <div id="lojaItens"></div>
 </div></div>
-<div class="tela esc" id="rank"><div class="caixa">
-  <b style="font:900 22px system-ui">🏆 Ranqueada</b>
+<div class="tela esc" id="rank"><div class="caixa rankBox">
+  <div id="topo"><b style="font:900 22px system-ui">🏆 Ranqueada</b><button id="fechaRank" class="xFecha" title="voltar">✕</button></div>
   <div id="rankCorpo"></div>
-  <button class="vai" id="fechaRank">⬅ voltar</button>
 </div></div>
 <div class="tela esc" id="resultado"><div class="caixa res" id="resCorpo"></div></div>
 
@@ -1681,7 +1696,7 @@ function fimDeJogo() {
 }
 // ---------- save, rank, loja ----------
 const TIERS = [[0, 'Pereba', '🥾', '#9a95a8'], [100, 'Ferro', '⚙️', '#b0b7bf'], [250, 'Bronze', '🥉', '#cd7f32'], [450, 'Prata', '🥈', '#d7dde4'], [700, 'Ouro', '🥇', '#ffd23f'], [1000, 'Diamante', '💎', '#7fe7ff'], [1400, 'Lenda do Simas', '👑', '#ff6ec7']];
-function tier(p) { let t = TIERS[0]; for (const x of TIERS) if (p >= x[0]) t = x; const i = TIERS.indexOf(t), prox = TIERS[i + 1]; return { nome: t[1], ic: t[2], cor: t[3], prox: prox ? prox[0] : null }; }
+function tier(p) { let t = TIERS[0]; for (const x of TIERS) if (p >= x[0]) t = x; const i = TIERS.indexOf(t), prox = TIERS[i + 1]; return { min: t[0], nome: t[1], ic: t[2], cor: t[3], prox: prox ? prox[0] : null }; }
 let SAVE = { pts: 0, coins: 0, v: 0, d: 0, e: 0, gols: 0, hist: [], inv: [], eq: {} };
 // ---------- contas: nick + PIN de 4 números (aqui no teste fica no navegador; no site vai pro Firebase igual o Fitness) ----------
 let CONTA = null; const SAVE0 = JSON.stringify(SAVE);
@@ -1822,16 +1837,19 @@ function db() { try { return window.firebase && firebase.apps.length ? firebase.
 function enviaRank() { const d = db(), k = CONTA && CONTA.uid; if (!d || !k) return; d.doc('ball/' + k).set({ nome: NOME(), pts: SAVE.pts, v: SAVE.v, d: SAVE.d, e: SAVE.e, gols: SAVE.gols, t: Date.now() }).catch(() => { }); }
 async function abreRank() {
   const t = tier(SAVE.pts), tot = SAVE.v + SAVE.d + SAVE.e;
-  let html = `<p style="margin:12px 0"><span class="tier" style="background:${t.cor}">${t.ic} ${t.nome}</span> <b style="font-size:20px;margin-left:6px">${SAVE.pts} pts</b>${t.prox ? `<span class="dica" style="display:inline;margin-left:8px">faltam ${t.prox - SAVE.pts} pro próximo</span>` : ''}</p>
-    <p class="dica" style="text-align:left">${tot} partidas · ${SAVE.v} vitórias · ${SAVE.e} empates · ${SAVE.d} derrotas · ${SAVE.gols} gols</p>
-    <h3>tabela de elos</h3><table class="rk">${TIERS.map(x => `<tr><td>${x[2]} ${x[1]}</td><td>${x[0]}+ pts</td></tr>`).join('')}</table>
-    <h3>ranking geral</h3><div id="rkGeral" class="dica" style="text-align:left">carregando…</div>
-    <h3>tuas últimas partidas</h3><table class="rk">${SAVE.hist.map(h => `<tr><td>${h.res === 'v' ? '✅' : h.res === 'd' ? '❌' : '➖'} ${h.placar} · ${h.mapa} ${h.modo}x${h.modo}</td><td>${h.pts >= 0 ? '+' : ''}${h.pts}</td></tr>`).join('') || '<tr><td class="dica">joga uma aí</td></tr>'}</table>
-    <p class="dica">vitória +20 · empate +4 · derrota −12 (craque vale 1,4x, pereba 0,5x) · saldo de gols dá bônus</p>`;
-  document.getElementById('rankCorpo').innerHTML = html; abreTela('rank');
+  const pct = t.prox ? Math.max(0, Math.min(100, (SAVE.pts - t.min) / (t.prox - t.min) * 100)) : 100, wr = tot ? Math.round(SAVE.v / tot * 100) : 0;
+  let html = `<div class="rkGrid">
+    <div class="rkPainel"><h3>🎖️ teu elo</h3><div class="rkEu"><canvas id="rkAv" width="240" height="240"></canvas><div><b class="rkNome">${esc(NOME())}</b><span class="tier" style="background:${t.cor}">${t.ic} ${t.nome}</span><div class="rkPts">${SAVE.pts} <small>pts</small></div></div></div>
+      <div class="rkBarra"><i style="width:${pct}%;background:${t.cor}"></i></div><p class="dica" style="text-align:left;margin:4px 0 12px">${t.prox ? 'faltam ' + (t.prox - SAVE.pts) + ' pro próximo elo' : 'elo máximo, monstro'}</p>
+      <div class="rkStats"><div><b>${tot}</b><small>partidas</small></div><div><b>${SAVE.v}</b><small>vitórias</small></div><div><b>${SAVE.e}</b><small>empates</small></div><div><b>${SAVE.d}</b><small>derrotas</small></div><div><b>${SAVE.gols}</b><small>gols</small></div><div><b>${wr}%</b><small>aproveit.</small></div></div>
+      <h3 style="margin-top:14px">📊 tabela de elos</h3><div class="rkRol"><table class="rk">${TIERS.map(x => `<tr${x[1] === t.nome ? ' class="eu"' : ''}><td>${x[2]} ${x[1]}</td><td>${x[0]}+ pts</td></tr>`).join('')}</table></div></div>
+    <div class="rkPainel"><h3>🏆 ranking geral</h3><div id="rkGeral" class="rkRol dica" style="text-align:left">carregando…</div></div>
+    <div class="rkPainel"><h3>🕹️ tuas últimas partidas</h3><div class="rkRol"><table class="rk">${SAVE.hist.map(h => `<tr><td>${h.res === 'v' ? '✅' : h.res === 'd' ? '❌' : '➖'} ${h.placar} · ${h.mapa} ${h.modo}x${h.modo}</td><td style="color:${h.pts >= 0 ? '#3fc27a' : '#ef6a55'}">${h.pts >= 0 ? '+' : ''}${h.pts}</td></tr>`).join('') || '<tr><td class="dica">joga uma aí</td></tr>'}</table></div>
+      <p class="dica" style="text-align:left">vitória +20 · empate +4 · derrota −12 (craque vale 1,4x, pereba 0,5x) · saldo de gols dá bônus</p></div></div>`;
+  document.getElementById('rankCorpo').innerHTML = html; abreTela('rank'); avatar(document.getElementById('rkAv'), { time: 'r', eu: true, look: meuLook(), nome: NOME() });
   const d = db(), el = document.getElementById('rkGeral');
   if (!d) { el.innerHTML = `o ranking da galera não carregou. por enquanto: <b>${NOME()}</b> · ${SAVE.pts} pts`; return; }
-  try { const q = await d.collection('ball').orderBy('pts', 'desc').limit(20).get(); el.innerHTML = '<table class="rk">' + q.docs.map((x, i) => { const v = x.data(), tt = tier(v.pts); return `<tr><td>${i + 1}. ${tt.ic} ${String(v.nome).replace(/[<>&]/g, '')}</td><td>${v.pts}</td></tr>`; }).join('') + '</table>'; } catch (e) { el.textContent = 'não carregou o ranking agora'; }
+  try { const q = await d.collection('ball').orderBy('pts', 'desc').limit(20).get(); el.innerHTML = '<table class="rk">' + q.docs.map((x, i) => { const v = x.data(), tt = tier(v.pts); return `<tr${v.nome === NOME() ? ' class="eu"' : ''}><td><span class="pos p${i + 1}">${i + 1}</span> ${tt.ic} ${String(v.nome).replace(/[<>&]/g, '')}</td><td>${v.pts}</td></tr>`; }).join('') + '</table>'; } catch (e) { el.textContent = 'não carregou o ranking agora'; }
 }
 // ---------- laço (física a 60 passos por segundo, igual o HaxBall) ----------
 let ult = performance.now(), acc = 0;
