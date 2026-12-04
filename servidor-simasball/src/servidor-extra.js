@@ -8,7 +8,7 @@ function srvMsg(c, d) { if (!d || typeof d !== 'object' || !SALA) return; const 
     case 'bot': { if (!lider || SALA.emJogo || (d.time !== 'r' && d.time !== 'b')) return; if (SALA.vagas.filter(x => x.time === d.time).length >= cap()) return; botNovo(d.time); const b = SALA.vagas[SALA.vagas.length - 1]; if (Number.isInteger(d.pos) && d.pos >= 0 && d.pos < cap() && !SALA.vagas.some(x => x !== b && x.time === d.time && x.pos === d.pos)) b.pos = d.pos; mandaSala(); return; }
     case 'tira': { if (!lider) return; const a = SALA.vagas[d.i]; if (!a) return; if (a.bot) { if (SALA.emJogo) return; SALA.vagas.splice(d.i, 1); mandaSala(); } else if (a.id && a.id !== c.peer) { expulsa(a.id); srvLider(); mandaSala(); } return; }
     case 'tiraEsp': if (lider && d.id !== c.peer) expulsa(d.id); return;
-    case 'iniciar': { if (!lider || SALA.emJogo) return; const todos = SALA.vagas.every(x => x.pronto || x.bot), doisLados = ['r', 'b'].every(t => SALA.vagas.some(x => x.time === t)); if (!todos || !doisLados) return; SALA.emJogo = true; novaPartida(); return; }
+    case 'iniciar': { if (!lider || SALA.emJogo) return; const todos = SALA.vagas.every(x => x.pronto || x.bot || x.dono), doisLados = ['r', 'b'].every(t => SALA.vagas.some(x => x.time === t)); if (!todos || !doisLados) return; SALA.emJogo = true; novaPartida(); return; }
   }
   hostRecebe(c, d);
   if (d.t === 'oi' || d.t === 'troca' || d.t === 'assistir') { srvLider(); mandaSala(); }

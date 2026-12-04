@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="build" content="1796415692">
+<meta name="build" content="1796415913">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SimasBall · Open Beta v2.0</title>
@@ -887,8 +887,8 @@ function abreLobby() {
       const pp = +c.dataset.p; if (bt) bt.onclick = () => { if (lider) { envia({ t: 'bot', time: tt, pos: pp }); return; } botNovo(tt); SALA.vagas[SALA.vagas.length - 1].pos = pp; abreLobby(); };
       if (tr) tr.onclick = () => { if (cli || lider) { envia({ t: 'troca', time: tt, pos: pp }); return; } const e2 = SALA.vagas.find(v => v.eu); if (e2 && moveVaga(e2, tt, pp)) { if (NET.host) atualizaSala(); else abreLobby(); } }; });
   }
-  const euV = SALA.vagas.find(v => v.eu) || { pronto: false, esp: true }, todos = SALA.vagas.every(v => v.pronto), doisLados = ['r', 'b'].every(t => SALA.vagas.some(v => v.time === t));
-  const bp = document.getElementById('pronto'); bp.style.display = euV.esp ? 'none' : ''; bp.textContent = euV.pronto ? '❌ CANCELAR PRONTO' : '✅ TÔ PRONTO'; bp.onclick = () => { euV.pronto = !euV.pronto; if (NET.on && !NET.host) envia({ t: 'pronto', v: euV.pronto }); abreLobby(); };
+  const euV = SALA.vagas.find(v => v.eu) || { pronto: false, esp: true }, todos = SALA.vagas.every(v => v.pronto || v.dono || v.bot), doisLados = ['r', 'b'].every(t => SALA.vagas.some(v => v.time === t));
+  const bp = document.getElementById('pronto'); bp.style.display = euV.esp || euV.dono ? 'none' : ''; bp.textContent = euV.pronto ? '❌ CANCELAR PRONTO' : '✅ TÔ PRONTO'; bp.onclick = () => { euV.pronto = !euV.pronto; if (NET.on && !NET.host) envia({ t: 'pronto', v: euV.pronto }); abreLobby(); };
   const bi = document.getElementById('iniciar'); bi.disabled = !(todos && doisLados); bi.textContent = !doisLados ? 'precisa de alguém nos 2 times' : todos ? '▶ INICIAR PARTIDA' : 'esperando todo mundo dar pronto…'; bi.style.display = euV.dono ? '' : 'none';
   bi.onclick = () => { if (!bi.disabled) { if (lider) { envia({ t: 'iniciar' }); return; } if (NET.host) SALA.emJogo = true; novaPartida(); } };
   document.getElementById('lobby').classList.toggle('cli', !!cli);
