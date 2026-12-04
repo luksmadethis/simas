@@ -170,6 +170,7 @@ h3{color:#ffd23f}
 #replayTag{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:9;display:none;font:900 16px system-ui;letter-spacing:3px;color:#fff;background:rgba(200,20,40,.85);border-radius:8px;padding:6px 14px;animation:pisca 1.2s ease-in-out infinite}
 #replayTag small{font-weight:700;letter-spacing:0;opacity:.8}
 #domBt{position:absolute;right:120px;bottom:30px;width:80px;height:80px;border-radius:50%;border:2px solid rgba(255,255,255,.3);background:rgba(77,141,255,.35);color:#fff;font:900 12px system-ui}
+.vaga .res{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font:900 9px system-ui;background:#ffd23f;color:#111;border-radius:999px;padding:2px 7px;white-space:nowrap}.vaga{position:relative}
 /* escudo */
 .escBox{display:flex;justify-content:center}.escBox .escudo{width:96px;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
 .escBox.medio .escudo{width:110px}
@@ -479,8 +480,10 @@ function meuTime() { const v = SALA && SALA.vagas.find(x => x.eu); return v ? v.
 function novaPartida(volta) {
   CAMPO = montaCampo(); const BOI = cfg.jogo === 'boiolagem';
   const jogs = [], idx = { r: 0, b: 0 };
-  for (const v of SALA.vagas) jogs.push({ time: v.time, ctrl: v.eu ? 1 : v.id && !v.bot ? 3 : 0, id: v.id || null, nome: v.nome, look: v.look, x: 0, y: 0, vx: 0, vy: 0, r: R_JOG, chutando: false, podeChutar: true, idx: idx[v.time]++ });
-  E = { jogs, bola: { x: 0, y: 0, vx: 0, vy: 0, r: R_BOLA }, gols: { r: 0, b: 0 }, tempo: 0, max: cfg.tipo === 'tempo' && cfg.lim ? cfg.lim * 60 : 0, saida: 'r', boi: BOI, pwr: [], pwrT: 4, part: [], rastro: [], estado: 'saida', espera: 0, pausa: false, prorroga: false, fim: false };
+  const nT = { r: 0, b: 0 };
+  for (const v of SALA.vagas) jogs.push({ banco: cfg.jogo === 'fifa' && nT[v.time]++ >= 2, time: v.time, ctrl: v.eu ? 1 : v.id && !v.bot ? 3 : 0, id: v.id || null, nome: v.nome, look: v.look, x: 0, y: 0, vx: 0, vy: 0, r: R_JOG, chutando: false, podeChutar: true, idx: idx[v.time]++ });
+  E = { jogs, bola: { x: 0, y: 0, vx: 0, vy: 0, r: R_BOLA }, gols: { r: 0, b: 0 }, tempo: 0, max: cfg.jogo === 'fifa' ? 360 : cfg.tipo === 'tempo' && cfg.lim ? cfg.lim * 60 : 0, saida: 'r', boi: BOI, pwr: [], pwrT: 4, part: [], rastro: [], estado: 'saida', espera: 0, pausa: false, prorroga: false, fim: false };
+  if (cfg.jogo === 'fifa') { const k = { r: 0, b: 0 }; for (const j of E.jogs) if (!j.banco) j.idx = k[j.time]++; }
   posicionar(); atualizaStats();
   if (cfg.jogo === 'fifa' && !(NET.on && !NET.host) && Math.random() < 0.005) E.invasor = { em: 25 + Math.random() * (E.max ? Math.max(30, E.max - 40) : 150) };
   E.remoto = NET.on && !NET.host; if (NET.host) { NET.inputs = {}; enviaTodos({ t: 'inicio', sala: SALA, cfg }); }
@@ -505,10 +508,12 @@ function criarSalaLocal() {
   completaBots(); abreLobby();
 }
 // bots só entram quando alguém põe na mão; aqui só tira bot que sobrou quando o tamanho diminui
-function completaBots() { for (const t of ['r', 'b']) { let n = SALA.vagas.filter(v => v.time === t).length; for (let i = SALA.vagas.length - 1; i >= 0 && n > cfg.modo; i--) { const v = SALA.vagas[i]; if (v.time === t && v.bot) { SALA.vagas.splice(i, 1); n--; } } } }
+const cap = () => cfg.jogo === 'fifa' ? 4 : cfg.modo;
+function completaBots() { for (const t of ['r', 'b']) { let n = SALA.vagas.filter(v => v.time === t).length; for (let i = SALA.vagas.length - 1; i >= 0 && n > cap(); i--) { const v = SALA.vagas[i]; if (v.time === t && v.bot) { SALA.vagas.splice(i, 1); n--; } } } }
 function botNovo(t) { const usados = new Set(SALA.vagas.map(v => v.nome.toLowerCase())); const n = NOMES_BOT.find(x => !usados.has(x.toLowerCase())) || 'Bot'; SALA.vagas.push({ time: t, nome: n, bot: true, pronto: true, look: lookBot(), pts: Math.floor(Math.random() * 1600) }); }
 function abreLobby() {
-  const cli = NET.on && !NET.host;
+  const cli = NET.on && !NET.host, fifa = cfg.jogo === 'fifa'; if (fifa) cfg.modo = 2;
+  document.getElementById('modo').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('tipoP').parentElement.style.display = fifa ? 'none' : '';
   const eu = SALA.vagas.find(v => v.eu); if (eu) { eu.look = meuLook(); eu.pts = SAVE.pts; eu.nome = NOME(); }
   const dono = !NET.on || NET.host;
   document.getElementById('salaNome').textContent = '🏟️ ' + SALA.nome;
@@ -524,9 +529,9 @@ function abreLobby() {
   for (const id of ['modo', 'nivel', 'lim']) { const el = document.getElementById(id); el.querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.v === cfg[id]); b.onclick = () => { if (cli) return; cfg[id] = +b.dataset.v; if (id === 'modo') completaBots(); abreLobby(); }; }); }
   for (const t of ['r', 'b']) {
     const el = document.getElementById(t === 'r' ? 'vR' : 'vB'), vs = SALA.vagas.filter(v => v.time === t);
-    let html = vs.map(v => `<div class="vaga ${v.eu ? 'eu' : ''} tr${TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop())}" style="--tc:${tier(v.pts || 0).cor}" data-i="${SALA.vagas.indexOf(v)}"><span class="tg">${tier(v.pts || 0).ic} ${tier(v.pts || 0).nome}</span>${dono && !v.eu ? `<button class="x" title="${v.bot ? 'tirar bot' : 'expulsar da sala'}">${v.bot ? '×' : '🚫'}</button>` : ''}<canvas width="168" height="168"></canvas><b class="nm">${esc(v.nome)}${v.dono ? ' 👑' : ''}</b><span class="st ${v.pronto ? 'ok' : ''}">${v.bot ? '🤖 bot' : v.pronto ? '✓ PRONTO' : 'esperando'}</span></div>`).join('');
+    let html = vs.map((v, iv) => `<div class="vaga ${v.eu ? 'eu' : ''} tr${TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop())}" style="--tc:${tier(v.pts || 0).cor}" data-i="${SALA.vagas.indexOf(v)}">${fifa && iv >= 2 ? '<span class="res">🪑 RESERVA</span>' : ''}<span class="tg">${tier(v.pts || 0).ic} ${tier(v.pts || 0).nome}</span>${dono && !v.eu ? `<button class="x" title="${v.bot ? 'tirar bot' : 'expulsar da sala'}">${v.bot ? '×' : '🚫'}</button>` : ''}<canvas width="168" height="168"></canvas><b class="nm">${esc(v.nome)}${v.dono ? ' 👑' : ''}</b><span class="st ${v.pronto ? 'ok' : ''}">${v.bot ? '🤖 bot' : v.pronto ? '✓ PRONTO' : 'esperando'}</span></div>`).join('');
     const euAqui = eu && eu.time === t;
-    for (let k = vs.length; k < cfg.modo; k++) html += `<div class="vaga vazia" data-t="${t}"><small>vaga livre</small>${!euAqui ? `<button class="vb troca">${eu ? '↔ trocar pra cá' : '🪑 sentar aqui'}</button>` : ''}${dono ? '<button class="vb bot">🤖 pôr bot</button>' : ''}</div>`;
+    for (let k = vs.length; k < cap(); k++) html += `<div class="vaga vazia" data-t="${t}"><small>${fifa && k >= 2 ? '🪑 reserva livre' : 'vaga livre'}</small>${!euAqui ? `<button class="vb troca">${eu ? '↔ trocar pra cá' : '🪑 sentar aqui'}</button>` : ''}${dono ? '<button class="vb bot">🤖 pôr bot</button>' : ''}</div>`;
     el.innerHTML = html;
     el.querySelectorAll('.vaga[data-i]').forEach(c => { const v = SALA.vagas[+c.dataset.i]; const cv2 = c.querySelector('canvas'); avatar(cv2, v); const nm = c.querySelector('.nm'); if (v.look && v.look.nome) { const it = ITENS.find(i => i.id === v.look.nome); if (it) { nm.style.color = it.css || ''; if (it.anim) nm.classList.add('nm-' + it.anim); } } const x = c.querySelector('.x'); if (x) x.onclick = () => { if (v.bot) { SALA.vagas.splice(+c.dataset.i, 1); abreLobby(); } else if (confirm2('expulsar ' + v.nome + '?')) expulsa(v.id); }; });
     el.querySelectorAll('.vaga.vazia').forEach(c => { const tt = c.dataset.t, bt = c.querySelector('.bot'), tr = c.querySelector('.troca');
@@ -554,6 +559,7 @@ function avatar(cv2, v) {
 function posicionar() {
   const n = cfg.modo, w = CAMPO.w / 2;
   for (const j of E.jogs) {
+    if (j.banco) { colocaBanco(j); continue; }
     const lado = j.time === 'r' ? -1 : 1, i = j.idx;
     const linhas = [[0.45], [0.35, 0.65], [0.3, 0.6, 0.6], [0.25, 0.55, 0.55, 0.8]][n - 1];
     const ys = [[0], [-0.25, 0.25], [0, -0.35, 0.35], [0, -0.35, 0.35, 0]][n - 1];
@@ -587,6 +593,7 @@ function passo() {
   const bloqueia = E.estado === 'saida' || E.estado === 'parada', FIFA = cfg.jogo === 'fifa';
   // jogadores
   for (const j of E.jogs) {
+    if (j.banco) { colocaBanco(j); continue; }
     const c = controle(j); let ax = c.x, ay = c.y; const m = Math.hypot(ax, ay); if (m > 1) { ax /= m; ay /= m; }
     j.chutando = c.chute; j.domina = !!c.domina;
     if (j.abracoT > 0) { j.abracoT -= 1 / 60; ax = ay = 0; }
@@ -657,7 +664,8 @@ function passo() {
     const a = E.jogs[i];
     for (let k = i + 1; k < E.jogs.length; k++) {
       const o = E.jogs[k], rel = Math.hypot(a.vx - o.vx, a.vy - o.vy);
-      if (colideDiscos(a, o, a.r, o.r, F.massaJog, F.massaJog, F.ricoJog) && E.boi && a.time !== o.time && rel > 2.6 && !(a.abracoT > 0) && !(o.abracoT > 0) && E.estado === 'jogo') {
+      const bateu = colideDiscos(a, o, a.r, o.r, F.massaJog, F.massaJog, F.ricoJog); if (bateu && cfg.jogo === 'fifa' && a.time !== o.time) checaFalta(a, o, rel);
+      if (bateu && E.boi && a.time !== o.time && rel > 2.6 && !(a.abracoT > 0) && !(o.abracoT > 0) && E.estado === 'jogo') {
         // MODO BOIOLAGEM: esbarrou forte no adversário = abraço apaixonado, os dois travam
         a.abracoT = o.abracoT = 1.3; a.vx = a.vy = o.vx = o.vy = 0;
         aviso('QUE CASAL 💕', a.nome + ' + ' + o.nome, '#ff6ec7', 1.3); som(660, 0.15, 'sine', 0.1); setTimeout(() => som(990, 0.2, 'sine', 0.1), 120);
@@ -724,7 +732,7 @@ function passo() {
   for (const pt of E.part) passoPart(pt); if (E.shake > 0) E.shake -= 1 / 60; if (E.part.length > 500) E.part.splice(0, E.part.length - 500);
   E.part = E.part.filter(pt => pt.v > 0);
 }
-function limiteJogo() { const l = cfg.lim; if (!l || cfg.tipo === 'tempo') return 0; return cfg.jogo === 'volei' ? (l === 3 ? 7 : 11) : cfg.jogo === 'basquete' ? (l === 3 ? 15 : 21) : l; }
+function limiteJogo() { const l = cfg.lim; if (!l || cfg.tipo === 'tempo' || cfg.jogo === 'fifa') return 0; return cfg.jogo === 'volei' ? (l === 3 ? 7 : 11) : cfg.jogo === 'basquete' ? (l === 3 ? 15 : 21) : l; }
 function gol(time, pts = 1, rotulo) {
   if (E.estado === 'gol') return;
   E.gols[time] += pts; E.estado = 'gol'; E.espera = 1.4 + 3.2 / REP.vel + .6; E.saida = time === 'r' ? 'b' : 'r';
@@ -752,11 +760,52 @@ function bolaFora() { const B = E.bola, w = CAMPO.w / 2, h = CAMPO.h / 2, ult = 
   if (ult === dono) return bolaParada(dono === 'r' ? 'b' : 'r', lado * (w - 8), Math.sign(B.y || 1) * (h - 8), 'escanteio');
   bolaParada(dono, lado * (w - 70), 0, 'tiro de meta'); }
 // impedimento: no passe, o companheiro tava na frente da bola e do penúltimo adversário, no campo do rival
-function checaImpedimento(a) { const B = E.bola, dir = a.time === 'r' ? 1 : -1;
-  if (E.impLinha && E.impLinha.time === a.time && E.impLinha.quem.includes(a) && a !== E.impLinha.passou) { const x = a.x, y = a.y; E.impLinha = null; juizFala('IMPEDIMENTO!'); bolaParada(a.time === 'r' ? 'b' : 'r', x, y, 'impedimento'); return; }
-  const rivais = E.jogs.filter(o => o.time !== a.time).map(o => o.x * dir).sort((p, q) => q - p);
+function checaImpedimento(a) { const B = E.bola, dir = a.time === 'r' ? 1 : -1, L = E.impLinha;
+  if (L && L.time === a.time && a !== L.passou) { const c = L.cand.find(q => q.j === a); E.impLinha = null;
+    if (c && c.m > 4) { if (c.m < 18) return iniciaVar(true, c, a); E.bandeira = { lado: a.x < 0 ? -1 : 1, ate: E.tempo + 2 }; juizFala('IMPEDIMENTO!'); return bolaParada(a.time === 'r' ? 'b' : 'r', c.ax, c.ay, 'impedimento'); }
+    if (c && c.m > -14) return iniciaVar(false, c, a); }
+  const rivais = E.jogs.filter(o => o.time !== a.time && !o.banco).map(o => o.x * dir).sort((p, q) => q - p);
   const linha = rivais.length >= 2 ? rivais[1] : CAMPO.w / 2, bx = B.x * dir;
-  E.impLinha = { time: a.time, passou: a, quem: E.jogs.filter(o => o.time === a.time && o !== a && o.x * dir > 0 && o.x * dir > bx + 4 && o.x * dir > linha + 4) }; }
+  E.impLinha = { time: a.time, passou: a, cand: E.jogs.filter(o => o.time === a.time && o !== a && !o.banco && o.x * dir > 0 && o.x * dir > bx + 4).map(o => ({ j: o, m: o.x * dir - linha, lx: linha * dir, ax: o.x, ay: o.y })) }; }
+// VAR: lance apertado = para tudo, mostra as linhas e decide
+function iniciaVar(imp, c, a) { E.var = { t: 3.4, imp, lx: c.lx, ax: c.ax, ay: c.ay, time: a.time }; E.estado = 'var'; E.bola.vx = E.bola.vy = 0; juizFala('📺 VAR'); avisoTodos('📺 VAR', 'checando o impedimento...', '#4d8dff', 1.8, 1); }
+function fimVar() { const v = E.var; E.var = null; if (v.imp) { E.bandeira = { lado: v.ax < 0 ? -1 : 1, ate: E.tempo + 2 }; avisoTodos('❌ IMPEDIMENTO', 'o VAR confirmou', '#ef6a55', 1.6); bolaParada(v.time === 'r' ? 'b' : 'r', v.ax, v.ay, 'impedimento'); } else { E.estado = 'jogo'; juizFala('SEGUE!'); avisoTodos('✅ LANCE LEGAL', 'o VAR liberou, segue o jogo', '#3fc27a', 1.6); } }
+// falta: chegou forte em quem tava com a bola
+function checaFalta(a, o, rel) { if (E.estado !== 'jogo' || a.banco || o.banco) return; const B = E.bola, da = Math.hypot(a.x - B.x, a.y - B.y), dn = Math.hypot(o.x - B.x, o.y - B.y);
+  const vit = da < dn ? a : o, fal = vit === a ? o : a; if (Math.min(da, dn) > vit.r + B.r + 14) return;
+  const d = Math.hypot(vit.x - fal.x, vit.y - fal.y) || 1, vf = (fal.vx * (vit.x - fal.x) + fal.vy * (vit.y - fal.y)) / d;
+  if (vf < 2.3 || rel < 3.6 || E.tempo - (E.tFalta || -9) < 1.5) return; E.tFalta = E.tempo;
+  const bx = Math.max(-CAMPO.w / 2 + 12, Math.min(CAMPO.w / 2 - 12, B.x)), by = Math.max(-CAMPO.h / 2 + 12, Math.min(CAMPO.h / 2 - 12, B.y));
+  bolaParada(vit.time, bx, by, 'falta'); juizFala('FALTA!');
+  const tipo = rel > 5.6 ? 'v' : rel > 4.6 ? 'a' : null; if (tipo) setTimeout(() => { if (E && !E.fim) cartao(fal, tipo); }, 900); }
+function cartao(j, tipo) { if (tipo === 'a') { j.am = (j.am || 0) + 1; if (j.am < 2) { juizFala('🟨 AMARELO'); return avisoTodos('🟨 CARTÃO AMARELO', j.nome + ' tá pendurado', '#facc15', 1.8); } }
+  j.vermelho = true; j.banco = true; j.expulso = true; juizFala('🟥 RUA!'); avisoTodos('🟥 EXPULSO!', j.nome + (tipo === 'a' ? ' levou o segundo amarelo' : ' entrou de sola') + ' e vai pro chuveiro', '#e11d2e', 2.2); }
+// intervalo: reserva entra no lugar de titular (quem foi expulso não volta)
+function intervalo() { E.estado = 'intervalo'; E.intT = 5; avisoTodos('⏸ INTERVALO', 'fim do 1º tempo · ' + E.gols.r + ' x ' + E.gols.b, '#fff', 2.5, 2);
+  for (const t of ['r', 'b']) { const tit = E.jogs.filter(j => j.time === t && !j.banco), res = E.jogs.filter(j => j.time === t && j.banco && !j.expulso); res.forEach((rj, k) => { const sai = tit[k]; if (!sai) return; rj.banco = false; rj.idx = sai.idx; sai.banco = true; chatMsg('🔁', 'substituição: sai ' + sai.nome + ', entra ' + rj.nome, '#8fd1a2'); if (NET.host) enviaTodos({ t: 'chat', nome: '🔁', txt: 'substituição: sai ' + sai.nome + ', entra ' + rj.nome, cor: '#8fd1a2' }); }); } }
+function colocaBanco(j) { const lado = j.time === 'r' ? -1 : 1, lista = E.jogs.filter(o => o.time === j.time && o.banco), k = lista.indexOf(j); j.x = lado * (CAMPO.w * .18 + 34 * k + 40); j.y = -(CAMPO.h / 2 + CAMPO.borda + 46); j.vx = j.vy = 0; }
+// estádio do FIFA: arquibancada com torcida (desenhada uma vez), banco de reservas, técnicos, bandeirinhas e bandeiras de escanteio
+let _arq = null;
+function desenhaEstadio(g) { const w = CAMPO.w / 2 + CAMPO.borda, h = CAMPO.h / 2 + CAMPO.borda, P = 78;
+  if (!_arq || _arq.w !== w || _arq.h !== h) { const c = document.createElement('canvas'), W2 = (w + P) * 2, H2 = (h + P) * 2; c.width = W2; c.height = H2; const x = c.getContext('2d');
+    x.fillStyle = '#1b2230'; x.fillRect(0, 0, W2, H2); for (let k = 0; k < 6; k++) { x.fillStyle = k % 2 ? 'rgba(255,255,255,.03)' : 'rgba(0,0,0,.12)'; x.fillRect(k * P / 6, k * P / 6, W2 - k * P / 3, H2 - k * P / 3); }
+    const CORES = ['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787', '#fff', '#ef6a55', '#4d8dff', '#ffd23f'];
+    for (let yy = 4; yy < H2; yy += 9) for (let xx = 4; xx < W2; xx += 9) { if (xx > P - 4 && xx < W2 - P + 4 && yy > P - 4 && yy < H2 - P + 4) continue; x.fillStyle = CORES[(xx * 7 + yy * 13) % 10]; x.fillRect(xx, yy, 5, 4); x.fillStyle = ['#f1c27d', '#c68642', '#8d5524', '#e0ac69'][(xx + yy) % 4]; x.beginPath(); x.arc(xx + 2.5, yy - 1, 2, 0, 7); x.fill(); }
+    x.font = 'italic 900 26px system-ui'; x.fillStyle = 'rgba(255,255,255,.18)'; x.textAlign = 'center'; x.fillText('SIMASBALL ARENA', W2 / 2, P / 2 + 9); _arq = { w, h, c }; }
+  g.drawImage(_arq.c, -w - P, -h - P);
+  // torcida pulando: uns pontos piscando por cima
+  for (let k = 0; k < 40; k++) { const a = (k * 997) % 1000 / 1000, lado = k % 4, ph = Math.sin(T * 8 + k); if (ph < .6) continue; let x2, y2; if (lado < 2) { x2 = -w - P + a * (w + P) * 2; y2 = lado ? h + P * .5 : -h - P * .5; } else { y2 = -h - P + a * (h + P) * 2; x2 = lado === 2 ? -w - P * .5 : w + P * .5; } g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x2, y2 - ph * 3, 4, 4); }
+  // banco de reservas (dentro da arquibancada de cima) + técnicos
+  for (const s of [-1, 1]) { const bx = s * (CAMPO.w * .18 + 40) - (s < 0 ? 34 * 3 + 20 : -20), by = -(CAMPO.h / 2 + CAMPO.borda + 46); g.fillStyle = 'rgba(10,14,22,.9)'; g.fillRect(Math.min(bx, bx + s * 0) - 20, by - 22, 34 * 4 + 20, 44); g.fillStyle = s < 0 ? '#ff4d5e' : '#4d8dff'; g.fillRect(Math.min(bx, bx) - 20, by - 24, 34 * 4 + 20, 4); emo(g, '🧑‍💼', s * (CAMPO.w * .18 + 8), by, 26); g.font = '800 9px system-ui'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('TÉCNICO', s * (CAMPO.w * .18 + 8), by + 20); } }
+function bandeirinhas(g) { const w = CAMPO.w / 2, h = CAMPO.h / 2, bd = CAMPO.borda;
+  for (const [sx, sy] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) { const x = sx * w, y = sy * h; g.strokeStyle = '#ddd'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 22); g.stroke(); const ond = Math.sin(T * 6 + sx + sy) * 3; g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(x, y - 22); g.lineTo(x + 14, y - 18 + ond); g.lineTo(x, y - 13); g.fill(); }
+  const def = t => E.jogs.filter(j => j.time === t && !j.banco).map(j => j.x).sort((a, b) => t === 'r' ? a - b : b - a);
+  for (const [t, sy, lado] of [['r', -1, -1], ['b', 1, 1]]) { const xs = def(t), lx = xs.length >= 2 ? xs[1] : xs[0] ?? 0, x = lado < 0 ? Math.max(-w, Math.min(0, Math.min(lx, E.bola.x))) : Math.min(w, Math.max(0, Math.max(lx, E.bola.x))), y = sy * (h + bd * .45);
+    const bk = 'b' + t; E[bk] = E[bk] == null ? x : E[bk] + (x - E[bk]) * .08; const X = E[bk]; const sobe = E.bandeira && E.tempo < E.bandeira.ate && E.bandeira.lado === lado;
+    g.fillStyle = '#111'; g.beginPath(); g.arc(X, y, 9, 0, 7); g.fill(); g.strokeStyle = '#f2d200'; g.lineWidth = 2; g.stroke(); g.strokeStyle = '#bbb'; g.beginPath(); g.moveTo(X + 6, y); g.lineTo(X + 6, y - (sobe ? 26 : 10)); g.stroke(); g.fillStyle = sobe ? '#ff2a2a' : '#ffd23f'; g.fillRect(X + 6, y - (sobe ? 26 : 10), 10, 7); } }
+function desenhaVar(g) { const v = E.var; if (!v) return; const h = CAMPO.h / 2; g.save(); g.fillStyle = 'rgba(0,10,30,.35)'; g.fillRect(-CAMPO.w / 2 - 40, -h - 40, CAMPO.w + 80, CAMPO.h + 80);
+  g.lineWidth = 3; g.strokeStyle = '#38bdf8'; g.beginPath(); g.moveTo(v.lx, -h); g.lineTo(v.lx, h); g.stroke(); g.strokeStyle = v.imp ? '#ef4444' : '#22c55e'; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(v.ax, -h); g.lineTo(v.ax, h); g.stroke(); g.setLineDash([]);
+  g.font = '900 14px system-ui'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText('📺 VAR', 0, -h - 14); g.restore(); }
 function juizEInvasor() { if (!E || cfg.jogo !== 'fifa') return; const B = E.bola;
   const j = E.juiz || (E.juiz = { x: 0, y: -CAMPO.h / 2 + 40, vx: 0, vy: 0 }); const ax = B.x - 60 * Math.sign(B.x || 1), ay = B.y + (B.y > 0 ? -90 : 90); j.vx = (j.vx + (ax - j.x) * .004) * .9; j.vy = (j.vy + (ay - j.y) * .004) * .9; j.x += j.vx; j.y += j.vy;
   if (NET.on && !NET.host) return;
@@ -765,7 +814,7 @@ function juizEInvasor() { if (!E || cfg.jogo !== 'fifa') return; const B = E.bol
   if (!iv.on) return;
   if (!iv.pegou) { const dx = B.x - iv.x, dy = B.y - iv.y, d = Math.hypot(dx, dy); iv.x += dx / (d || 1) * 5.2; iv.y += dy / (d || 1) * 5.2; if (d < 22) { iv.pegou = true; iv.sai = { x: Math.sign(iv.x || 1) * (CAMPO.w / 2 + 200), y: CAMPO.h / 2 + 160 }; avisoTodos('ROUBARAM A BOLA 😱', 'o torcedor saiu correndo com ela', '#ef6a55', 2); } }
   else { const dx = iv.sai.x - iv.x, dy = iv.sai.y - iv.y, d = Math.hypot(dx, dy); iv.x += dx / (d || 1) * 5.5; iv.y += dy / (d || 1) * 5.5; B.x = iv.x + 10; B.y = iv.y + 8; B.vx = B.vy = 0; if (d < 10 && !iv.acabou) { iv.acabou = true; avisoTodos('PARTIDA ENCERRADA', 'sem bola não tem jogo · fica ' + E.gols.r + ' x ' + E.gols.b, '#fff', 2.5, 3); setTimeout(() => { if (E && !E.fim) fimDeJogo(); }, 1200); } } }
-function desenhaFifa(g) { if (cfg.jogo !== 'fifa' || !E) return; const j = E.juiz;
+function desenhaFifa(g) { if (cfg.jogo !== 'fifa' || !E) return; bandeirinhas(g); desenhaVar(g); const j = E.juiz;
   if (j) { g.save(); g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(j.x + 3, j.y + 5, 15, 9, 0, 0, 7); g.fill(); for (let k = 0; k < 6; k++) { g.fillStyle = k % 2 ? '#111' : '#f2d200'; g.beginPath(); g.moveTo(j.x, j.y); g.arc(j.x, j.y, 14, k * 1.047, (k + 1) * 1.047); g.fill(); } g.strokeStyle = '#000'; g.lineWidth = 2; g.beginPath(); g.arc(j.x, j.y, 14, 0, 7); g.stroke(); emo(g, '🧑‍⚖️', j.x, j.y - 22, 18);
     if (E.juizFala && E.tempo < E.juizFala.ate) { g.font = '900 13px system-ui'; const tw = g.measureText(E.juizFala.tx).width + 16; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(j.x - tw / 2, j.y - 62, tw, 24, 8); g.fill(); g.fillStyle = '#111'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(E.juizFala.tx, j.x, j.y - 50); }
     g.restore(); }
@@ -841,10 +890,11 @@ function desenharReal() {
   T += 1 / 60; estadioVolume();
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   fundoMin(g, W, H, T);
-  const tw = CAMPO.w + CAMPO.borda * 2 + 100, th = CAMPO.h + CAMPO.borda * 2 + 70 + (cfg.mapa === 'prancheta' ? 90 : CAMPO.borda2 ? 50 : 0);
+  const FX = cfg.jogo === 'fifa' && E ? 150 : 0, tw = CAMPO.w + CAMPO.borda * 2 + 100 + FX, th = CAMPO.h + CAMPO.borda * 2 + 70 + FX + (cfg.mapa === 'prancheta' ? 90 : CAMPO.borda2 ? 50 : 0);
   const esc = Math.min(W / tw, (H - 40) / th);
   g.setTransform(DPR * esc, 0, 0, DPR * esc, DPR * W / 2, DPR * (H / 2 + 18 + (cfg.mapa === 'prancheta' ? 26 * esc : 0)));
   if (E && E.shake > 0) { const k = Math.min(1, E.shake) * 9; g.translate((Math.random() - .5) * k, (Math.random() - .5) * k); }
+  if (FX) desenhaEstadio(g);
   const w = CAMPO.w / 2, h = CAMPO.h / 2, gh = CAMPO.gol / 2, bd = CAMPO.borda;
   const PR = cfg.mapa === 'prancheta' && MODOS[cfg.jogo].mapas, BOI = cfg.jogo === 'boiolagem';
   let linha = 'rgba(255,255,255,.85)';
@@ -943,7 +993,7 @@ function desenharReal() {
     if (j.diva) { emo(g, '⭐', j.x + j.r, j.y - j.r - 5, 14); }
     g.fillStyle = '#fff'; g.font = '900 13px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(j.ctrl ? (j.ctrl === 1 ? '★' : '2') : (j.nome[0] || '?').toUpperCase(), j.x, j.y + 1);
-    g.font = '800 11px system-ui'; g.fillStyle = corNome(g, j.look && j.look.nome, j.x, j.y + j.r + 11); g.fillText(j.nome, j.x, j.y + j.r + 11);
+    g.font = '800 11px system-ui'; g.fillStyle = corNome(g, j.look && j.look.nome, j.x, j.y + j.r + 11); g.fillText(j.nome, j.x, j.y + j.r + 11); if (j.am || j.vermelho) { const wn = g.measureText(j.nome).width / 2 + 9; g.fillStyle = j.vermelho ? '#e11d2e' : '#facc15'; g.fillRect(j.x - wn - 4, j.y + j.r + 4, 7, 10); if (j.am > 1 && !j.vermelho) g.fillRect(j.x - wn - 13, j.y + j.r + 4, 7, 10); }
   }
   // bola
   g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.arc(B.x + 2, B.y + 3, B.r, 0, 7); g.fill();
@@ -1326,6 +1376,7 @@ let avT = null;
 function aviso(t, sub, cor, dur) { const a = document.getElementById('aviso'); a.innerHTML = `<span style="color:${cor}">${t}</span>${sub ? `<small>${sub}</small>` : ''}`; a.classList.add('on'); clearTimeout(avT); avT = setTimeout(() => a.classList.remove('on'), dur * 1000); }
 function atualizaPlacar() {
   document.getElementById('pr').textContent = E.gols.r; document.getElementById('pb').textContent = E.gols.b;
+  if (cfg.jogo === 'fifa') { const tt = Math.min(180, E.tempo >= 180 ? E.tempo - 180 : E.tempo); document.getElementById('pt').textContent = (E.tempo >= 180 ? '2ºT ' : '1ºT ') + Math.floor(tt / 60) + ':' + String(Math.floor(tt % 60)).padStart(2, '0'); return; }
   const t = E.max ? Math.max(0, E.max - E.tempo) : E.tempo, m = Math.floor(t / 60), s = Math.floor(t % 60);
   document.getElementById('pt').textContent = (E.prorroga ? '+' : '') + m + ':' + String(s).padStart(2, '0');
 }
@@ -1515,12 +1566,15 @@ function simula() { const agora = performance.now(), dt = Math.min(0.25, (agora 
   acc += dt;
   while (acc >= 1 / 60) {
     acc -= 1 / 60;
+    if (E.estado === 'var') { E.var.t -= 1 / 60; if (E.var.t <= 0) fimVar(); continue; }
+    if (E.estado === 'intervalo') { E.intT -= 1 / 60; passo(); if (E.intT <= 0) { E.saida = 'b'; posicionar(); somApito(); if (NET.host) enviaTodos({ t: 'apito' }); } continue; }
     if (E.estado === 'gol') { E.espera -= 1 / 60; passo(); if (E.espera <= 0) { if (E.fimEm) { paraReplay(false); fimDeJogo(); break; } paraReplay(false); posicionar(); somApito(); if (NET.host) enviaTodos({ t: 'apito' }); } continue; }
     passo(); juizEInvasor();
     if (E.estado === 'jogo') {
       E.tempo += 1 / 60;
+      if (cfg.jogo === 'fifa' && !E.intervalo && E.tempo >= 180) { E.intervalo = 1; intervalo(); continue; }
       if (E.max && E.tempo >= E.max && !E.prorroga) {
-        if (E.gols.r === E.gols.b) { E.prorroga = true; aviso('PRORROGAÇÃO', 'quem fizer o próximo ganha', '#ffd23f', 2); somApito(2); }
+        if (E.gols.r === E.gols.b && cfg.jogo !== 'fifa') { E.prorroga = true; aviso('PRORROGAÇÃO', 'quem fizer o próximo ganha', '#ffd23f', 2); somApito(2); }
         else { fimDeJogo(); break; }
       }
     }
@@ -1684,8 +1738,8 @@ function criaSalaOnline() {
 function botDe(t) { return SALA.vagas.filter(v => v.time === t && v.bot).pop(); }
 function vagaLivre(pref) { const cont = t => SALA.vagas.filter(x => x.time === t).length, hum = t => SALA.vagas.filter(x => x.time === t && !x.bot).length;
   const ordem = pref ? [pref, pref === 'r' ? 'b' : 'r'] : (hum('r') <= hum('b') ? ['r', 'b'] : ['b', 'r']);
-  for (const t of ordem) if (cont(t) < cfg.modo) return { t }; for (const t of ordem) { const bt = botDe(t); if (bt) return { t, bot: bt }; } return null; }
-function infoPub() { return { t: 'info', nome: SALA.nome, jog: SALA.vagas.filter(x => !x.bot).length, esp: (SALA.esp || []).length, max: cfg.modo * 2, emJogo: !!SALA.emJogo, modo: MODOS[cfg.jogo].nome, tam: cfg.modo }; }
+  for (const t of ordem) if (cont(t) < cap()) return { t }; for (const t of ordem) { const bt = botDe(t); if (bt) return { t, bot: bt }; } return null; }
+function infoPub() { return { t: 'info', nome: SALA.nome, jog: SALA.vagas.filter(x => !x.bot).length, esp: (SALA.esp || []).length, max: cap() * 2, emJogo: !!SALA.emJogo, modo: MODOS[cfg.jogo].nome, tam: cfg.modo }; }
 function hostRecebe(c, d) { if (!d || typeof d !== 'object') return; const v = SALA && SALA.vagas.find(x => x.id === c.peer), es = SALA && (SALA.esp || []).find(x => x.id === c.peer);
   switch (d.t) {
     case 'info?': c.send(infoPub()); break;
@@ -1704,7 +1758,7 @@ function hostRecebe(c, d) { if (!d || typeof d !== 'object') return; const v = S
       atualizaSala(); setTimeout(() => { try { c.send({ t: 'sala', sala: SALA, cfg }); if (SALA.emJogo && E && !E.fim) c.send({ t: 'inicio', sala: SALA, cfg, volta: 1 }); } catch (e) { } }, 250); break; }
     case 'pronto': if (v) { v.pronto = !!d.v; atualizaSala(); } break;
     case 'troca': if (SALA.emJogo || (d.time !== 'r' && d.time !== 'b')) break;
-      if (v) { if (v.time === d.time) break; if (SALA.vagas.filter(x => x.time === d.time).length >= cfg.modo) { const bt = botDe(d.time); if (!bt) break; bt.time = v.time; } v.time = d.time; v.pronto = false; atualizaSala(); }
+      if (v) { if (v.time === d.time) break; if (SALA.vagas.filter(x => x.time === d.time).length >= cap()) { const bt = botDe(d.time); if (!bt) break; bt.time = v.time; } v.time = d.time; v.pronto = false; atualizaSala(); }
       else if (es) { const lv = vagaLivre(d.time); if (!lv || lv.t !== d.time) break; if (lv.bot) SALA.vagas.splice(SALA.vagas.indexOf(lv.bot), 1); SALA.esp = SALA.esp.filter(x => x !== es); SALA.vagas.push({ time: d.time, nome: es.nome, id: c.peer, pronto: false, look: d.look || {}, pts: +d.pts || 0 }); atualizaSala(); }
       break;
     case 'assistir': if (v && !SALA.emJogo) { SALA.vagas.splice(SALA.vagas.indexOf(v), 1); SALA.esp.push({ id: c.peer, nome: v.nome }); atualizaSala(); } break;
@@ -1726,8 +1780,9 @@ function hostSaiu(id, conn, motivo) { if (!SALA) return; if (conn && NET.conns.g
   else { if (E && !E.fim) { const j = E.jogs.find(x => x.id === id); if (j) j.ctrl = 0; } SALA.vagas.splice(SALA.vagas.indexOf(v), 1); atualizaSala(); } }
 const r1 = x => Math.round(x * 10) / 10;
 function hostTick() { const ag = performance.now(); if (ag - NET.tSt < 16) return; NET.tSt = ag; NET.nSt++;
-  const m = { t: 'st', j: E.jogs.map(j => [r1(j.x), r1(j.y), r1(j.vx), r1(j.vy), j.r, Math.round((j.carga || 0) * 100), j.chutando ? 1 : 0, j.flash || 0, j.abracoT > 0 ? 1 : 0, j.diva ? 1 : 0]),
+  const m = { t: 'st', j: E.jogs.map(j => [r1(j.x), r1(j.y), r1(j.vx), r1(j.vy), j.r, Math.round((j.carga || 0) * 100), j.chutando ? 1 : 0, j.flash || 0, j.abracoT > 0 ? 1 : 0, j.diva ? 1 : 0, j.banco ? 1 : 0, (j.am || 0) + (j.vermelho ? 10 : 0)]),
     b: [r1(E.bola.x), r1(E.bola.y), r1(E.bola.vx), r1(E.bola.vy), E.bola.diva || 0], g: [E.gols.r, E.gols.b], tm: r1(E.tempo), es: E.estado, pr: E.prorroga ? 1 : 0, pw: E.pwr.map(p => [p.t, p.x | 0, p.y | 0]) };
+  if (E.var) m.vr = [E.var.lx | 0, E.var.ax | 0, E.var.imp ? 1 : 0, E.var.ay | 0]; if (E.bandeira && E.tempo < E.bandeira.ate) m.bd = E.bandeira.lado;
   if (E.invasor && E.invasor.on) m.iv = [E.invasor.x | 0, E.invasor.y | 0]; if (E.juizFala && E.tempo < E.juizFala.ate) m.jf = E.juizFala.tx;
   if (NET.nSt % 10 === 0) m.s = E.jogs.map(j => [j.gols || 0, j.ast || 0, j.def || 0]);
   m.q = NET.nSt; for (const [id, c] of NET.conns) { const rp = NET.rap.get(id), via = rp && rp.open ? rp : c; if (via.open) try { via.send(m); } catch (e) { } } }
@@ -1784,19 +1839,19 @@ function cliRecebe(d) { if (!d || typeof d !== 'object') return;
 function chegaEstado(d) { if (!E || E.fim) return; if (d.q) { if (d.q <= NET.qUlt && NET.qUlt - d.q < 600) return; NET.qUlt = d.q; } d._t = performance.now(); NET.snaps.push(d); if (NET.snaps.length > 12) NET.snaps.shift();
   const B = E.bola, dv = Math.hypot(d.b[2] - (B._vx || 0), d.b[3] - (B._vy || 0)); if (dv > 2.6) somChute(); B._vx = d.b[2]; B._vy = d.b[3];
   E.gols = { r: d.g[0], b: d.g[1] }; E.tempo = d.tm; E.estado = d.es; E.prorroga = !!d.pr; E.pwr = d.pw.map(p => ({ t: p[0], x: p[1], y: p[2] }));
-  E.invasor = d.iv ? { on: true, x: d.iv[0], y: d.iv[1] } : null; if (d.jf) E.juizFala = { tx: d.jf, ate: E.tempo + .3 };
+  E.invasor = d.iv ? { on: true, x: d.iv[0], y: d.iv[1] } : null; E.var = d.vr ? { lx: d.vr[0], ax: d.vr[1], imp: !!d.vr[2], ay: d.vr[3] } : null; E.bandeira = d.bd ? { lado: d.bd, ate: E.tempo + .3 } : null; if (d.jf) E.juizFala = { tx: d.jf, ate: E.tempo + .3 };
   if (d.s) { d.s.forEach((a, i) => { const j = E.jogs[i]; if (j) { j.gols = a[0]; j.ast = a[1]; j.def = a[2]; } }); atualizaStats(); }
   atualizaPlacar(); }
 function interpola() { const S = NET.snaps; if (!S.length || !E) return; const alvo = performance.now() - 50; let a = S[0], b = S[S.length - 1];
   for (let i = S.length - 1; i > 0; i--) if (S[i - 1]._t <= alvo) { a = S[i - 1]; b = S[i]; break; }
   const k = b._t > a._t ? Math.max(0, Math.min(1.2, (alvo - a._t) / (b._t - a._t))) : 1, L = (x, y) => x + (y - x) * k, B = E.bola;
-  b.j.forEach((q, i) => { const j = E.jogs[i], p0 = a.j[i] || q; if (!j) return; j.x = L(p0[0], q[0]); j.y = L(p0[1], q[1]); j.vx = q[2]; j.vy = q[3]; j.r = q[4]; j.carga = q[5] / 100; j.chutando = !!q[6]; j.flash = q[7]; j.abracoT = q[8] ? 1 : 0; j.diva = !!q[9]; });
+  b.j.forEach((q, i) => { const j = E.jogs[i], p0 = a.j[i] || q; if (!j) return; j.x = L(p0[0], q[0]); j.y = L(p0[1], q[1]); j.vx = q[2]; j.vy = q[3]; j.r = q[4]; j.carga = q[5] / 100; j.chutando = !!q[6]; j.flash = q[7]; j.abracoT = q[8] ? 1 : 0; j.diva = !!q[9]; j.banco = !!q[10]; j.am = (q[11] || 0) % 10; j.vermelho = (q[11] || 0) >= 10; });
   prediz(b);
   B.x = L(a.b[0], b.b[0]); B.y = L(a.b[1], b.b[1]); B.vx = b.b[2]; B.vy = b.b[3]; B.diva = b.b[4];
   E.rastro.push({ x: B.x, y: B.y }); if (E.rastro.length > 22) E.rastro.shift(); { const ef = E.boi ? 'arco' : rastroEq(); if (ef) emiteRastro(ef, B.x, B.y, B.vx, B.vy, B.r, E.part); } }
 // previsão do próprio boneco: ele anda na hora com o teu controle (sem esperar a volta do dono) e vai se ajustando à posição oficial
 let predAcc = 0, predUlt = 0;
-function prediz(ult) { const i = E.jogs.findIndex(x => x.ctrl === 1); if (i < 0) return; const j = E.jogs[i], srv = ult.j[i]; if (!srv) return;
+function prediz(ult) { const i = E.jogs.findIndex(x => x.ctrl === 1); if (i < 0) return; const j = E.jogs[i], srv = ult.j[i]; if (!srv || srv[10]) { NET.pred = null; return; }
   const P = NET.pred || (NET.pred = { x: srv[0], y: srv[1], vx: srv[2], vy: srv[3] }); const ag = performance.now(); predAcc += Math.min(.1, (ag - (predUlt || ag)) / 1000); predUlt = ag;
   const c = NET.ctl || { x: 0, y: 0, chute: false }; let ax = c.x, ay = c.y; const m = Math.hypot(ax, ay); if (m > 1) { ax /= m; ay /= m; }
   while (predAcc >= 1 / 60) { predAcc -= 1 / 60; const a = c.chute ? F.acelChute : F.acel, am = CAMPO.amJ || F.amort; P.vx = (P.vx + ax * a) * am; P.vy = (P.vy + ay * a) * am; P.x += P.vx; P.y += P.vy; }
