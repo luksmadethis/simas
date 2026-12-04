@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SimasBall · Open Beta v1.0</title>
-<meta name="description" content="SimasBall: o futebol da galera do Simas. Open Beta v1.0.">
-<meta property="og:title" content="SimasBall · Open Beta v1.0"><meta property="og:description" content="o futebol da galera do Simas ⚽🏳️‍🌈">
+<title>SimasBall · Open Beta v2.0</title>
+<meta name="description" content="SimasBall: o futebol da galera do Simas. Open Beta v2.0.">
+<meta property="og:title" content="SimasBall · Open Beta v2.0"><meta property="og:description" content="o futebol da galera do Simas ⚽🏳️‍🌈">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasball/capa.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icone.png">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -537,7 +537,7 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;margin:0 2px;border:1px 
 <text x="110" y="225" text-anchor="middle" font-family="system-ui" font-style="italic" font-weight="900" font-size="26" fill="url(#oG)" letter-spacing="1.5">SIMASBALL</text>
 <defs><linearGradient id="shG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <clipPath id="shC"><path d="M110 24 L198 47 L198 132 C198 192 158 230 110 252 C62 230 22 192 22 132 L22 47 Z"/><path d="M2 196 L218 196 L206 216 L218 236 L2 236 L14 216 Z"/></clipPath></defs>
-<g clip-path="url(#shC)"><rect x="-120" y="-20" width="60" height="300" fill="url(#shG)" transform="skewX(-20)"><animate attributeName="x" values="-160;-160;320" keyTimes="0;.55;1" dur="4s" repeatCount="indefinite"/></rect></g></svg></div><div class="logo"><span>SimasBall</span></div><p id="introTxt">TOCA PRA ENTRAR EM CAMPO</p><span class="versao">OPEN BETA v1.0</span></div>
+<g clip-path="url(#shC)"><rect x="-120" y="-20" width="60" height="300" fill="url(#shG)" transform="skewX(-20)"><animate attributeName="x" values="-160;-160;320" keyTimes="0;.55;1" dur="4s" repeatCount="indefinite"/></rect></g></svg></div><div class="logo"><span>SimasBall</span></div><p id="introTxt">TOCA PRA ENTRAR EM CAMPO</p><span class="versao">OPEN BETA v2.0</span></div>
 <div class="tela esc" id="ajustes" style="z-index:40"><div class="caixa" style="width:min(420px,100%)">
   <b style="font:900 22px system-ui">⚙️ Ajustes</b>
   <label>🎵 música do menu <span id="vMusica"></span></label><input type="range" min="0" max="100" id="rMusica">
@@ -2116,6 +2116,8 @@ function carregaYT() { if (!MUSICAS.length || window.YT) return; const sc = docu
     setInterval(() => { try { const m = MUSICAS[TRILHA.i], y = TRILHA.yt; if (TRILHA.pronto && y.getPlayerState() === 1 && m.fim && y.getCurrentTime() >= m.fim - .4) proxMusica(); } catch (e) { } }, 500); }; }
 function proxMusica() { const y = TRILHA.yt; if (!y || TRILHA.trocando) return; TRILHA.trocando = true; setTimeout(() => TRILHA.trocando = false, 1500); TRILHA.i = (TRILHA.i + 1) % MUSICAS.length; const m = MUSICAS[TRILHA.i]; try { y.loadVideoById({ videoId: m.id, startSeconds: m.ini || 0, endSeconds: m.fim || undefined }); y.setVolume(volYT()); if (!TRILHA.liga) setTimeout(() => { try { y.pauseVideo(); } catch (e) { } }, 300); } catch (e) { } }
 function tocaTrilha() { carregaYT(); }
+// Brave (e outros) só deixam o player do YouTube tocar se o play vier de um clique: a cada clique/tecla, se a música devia estar tocando e não tá, manda tocar
+['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, () => { try { if (!TRILHA.liga) return; if (!window.YT) return carregaYT(); if (TRILHA.pronto && TRILHA.yt.getPlayerState() !== 1) { TRILHA.yt.setVolume(volYT()); TRILHA.yt.playVideo(); } } catch (e) { } }, true));
 function trilha(liga) { TRILHA.liga = liga; if (!TRILHA.pronto) return; try { TRILHA.yt.setVolume(volYT()); liga ? TRILHA.yt.playVideo() : TRILHA.yt.pauseVideo(); } catch (e) { } }
 // intro: toque entra no menu (e já libera o som do navegador)
 
@@ -2197,7 +2199,9 @@ let SRV = null; try { fetch('servidor.json?' + Date.now()).then(r => r.json()).t
 // conexão com o servidor na nuvem imitando a conexão do PeerJS (send/on/close), assim o resto do código não muda
 function wsConn(url) { const h = {}; let ws; try { ws = new WebSocket(url); } catch (e) { } const c = { open: false, peer: 'srv', send(m) { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); } catch (e) { } }, close() { try { ws && ws.close(); } catch (e) { } }, on(ev, cb) { h[ev] = cb; return c; } };
   if (ws) { ws.onopen = () => { c.open = true; h.open && h.open(); }; ws.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } h.data && h.data(d); }; ws.onclose = () => { c.open = false; h.close && h.close(); }; ws.onerror = () => { h.error && h.error(); }; } else setTimeout(() => h.error && h.error(), 0); return c; }
-async function salasSrv() { try { const r = await fetch(SRV + '/salas'); return await r.json(); } catch (e) { return null; } }
+let srvCaiuAte = 0; const usaSrv = () => !!SRV && Date.now() > srvCaiuAte;
+// se o servidor grátis estourar o limite do dia (ou cair), volta pro jeito antigo: quem cria a sala é o dono (PeerJS) por 10 min
+async function salasSrv() { try { const r = await fetch(SRV + '/salas', { cache: 'no-store' }); if (!r.ok) throw 0; const j = await r.json(); if (!Array.isArray(j)) throw 0; return j; } catch (e) { srvCaiuAte = Date.now() + 600000; return null; } }
 function mudouCfg() { if (NET.srv && !NET.host) envia({ t: 'cfg', cfg: { jogo: cfg.jogo, mapa: cfg.mapa, nivel: cfg.nivel, tipo: cfg.tipo, lim: cfg.lim } }); abreLobby(); }
 function envia(m) { try { if (NET.conn && NET.conn.open) NET.conn.send(m); } catch (e) { } }
 function enviaTodos(m, menos) { for (const [id, c] of NET.conns) if (id !== menos && c.open) try { c.send(m); } catch (e) { } }
@@ -2212,7 +2216,7 @@ function atualizaSala() { if (lobbyAberto()) abreLobby(); else mandaSala(); }
 // o dono continua simulando mesmo com a aba em segundo plano (alt-tab): um worker bate o relógio
 let ticker = null; try { ticker = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000/60)'], { type: 'text/javascript' }))); ticker.onmessage = () => { if (NET.host && E && !E.fim) simula(); }; } catch (e) { }
 // --- dono da sala ---
-function criaSalaOnline() { if (SRV) return (async () => { aviso('criando sala...', '', '#fff', 1.5); const ls = await salasSrv(); if (!ls) { aviso('o servidor não respondeu', 'tenta de novo', '#ef6a55', 2); return; } const livre = ls.find(d => d.vazia || (!d.jog && !d.emJogo)); if (!livre) { aviso('as salas tão cheias', 'tenta daqui a pouco', '#ef6a55', 2); return; } entraSala(livre.n); })();
+function criaSalaOnline() { if (usaSrv()) return (async () => { aviso('criando sala...', '', '#fff', 1.5); const ls = await salasSrv(); if (!ls) { NET.srvLista = false; return criaSalaOnlinePeer(); } NET.srvLista = true; const livre = ls.find(d => d.vazia || (!d.jog && !d.emJogo)); if (!livre) { aviso('as salas tão cheias', 'tenta daqui a pouco', '#ef6a55', 2); return; } entraSala(livre.n); })();
   return criaSalaOnlinePeer(); }
 function criaSalaOnlinePeer() {
   const meu = NOME(); aviso('criando sala...', '', '#fff', 1.5);
@@ -2291,13 +2295,13 @@ function infoSala(p, n) { return new Promise(ok => { const id = ON_PREF + n; let
 let listando = false;
 async function abreSalas() { abreTela('salas'); if (listando) return; listando = true; const L = document.getElementById('listaSalas'); L.innerHTML = '<p class="dica">procurando salas...</p>';
   let rs;
-  if (SRV) { const ls = await salasSrv(); rs = Array.from({ length: ON_MAX }, (_, i) => { const d = ls && ls.find(x => x.n === i + 1); return d && !d.vazia ? d : null; }); }
+  NET.srvLista = false; const ls = usaSrv() ? await salasSrv() : null; if (ls) { NET.srvLista = true; rs = Array.from({ length: ON_MAX }, (_, i) => { const d = ls && ls.find(x => x.n === i + 1); return d && !d.vazia ? d : null; }); }
   else { let p; try { p = await peerCli(); } catch (e) { L.innerHTML = `<p class="dica">${esc(e)}</p>`; listando = false; return; }
   rs = await Promise.all(Array.from({ length: ON_MAX }, (_, i) => infoSala(p, i + 1))); } listando = false;
   const at = rs.map((d, i) => d && { ...d, n: i + 1 }).filter(Boolean);
   L.innerHTML = at.length ? at.map(d => { const cheia = d.jog >= d.max; return `<div class="salaL"><b>${esc(d.nome)}<br><small>${esc(d.modo || '')} · ${d.tam}x${d.tam} · ${d.jog}/${d.max} jogando${d.esp ? ' · 👁 ' + d.esp : ''}${d.emJogo ? ' · 🔴 em jogo' : ''}</small></b><button data-n="${d.n}" data-esp="1" style="background:#10301c;color:#fff;border:1px solid rgba(255,255,255,.2)">👁 assistir</button><button data-n="${d.n}" ${d.emJogo || cheia ? 'disabled' : ''}>entrar</button></div>`; }).join('') : '<p class="dica">nenhuma sala aberta agora. volta e cria a tua!</p>';
   L.querySelectorAll('button[data-n]').forEach(b => b.onclick = () => { L.querySelectorAll('button').forEach(x => x.disabled = true); b.textContent = '...'; entraSala(+b.dataset.n, !!b.dataset.esp); }); }
-function entraSala(n, esp, recon) { if (SRV) return entraSrv(n, esp, recon); const vai = async () => { let p; try { p = await peerCli(); } catch (e) { aviso('erro', String(e), '#ef6a55', 2); return falhou(); }
+function entraSala(n, esp, recon) { if (NET.srvLista || (recon && NET.srv)) return entraSrv(n, esp, recon); const vai = async () => { let p; try { p = await peerCli(); } catch (e) { aviso('erro', String(e), '#ef6a55', 2); return falhou(); }
   if (!recon) aviso(esp ? 'entrando pra assistir...' : 'entrando...', '', '#fff', 1.2);
   const c = p.connect(ON_PREF + n, { reliable: true, serialization: 'json' }); NET.conn = c; NET.on = true; NET.host = false; NET.sala = n; NET.saindo = false; let abriu = false;
   c.on('open', () => { abriu = true; NET.conectado = true; NET.reconTent = 0; if (!recon) document.getElementById('chatLog').innerHTML = ''; c.send({ t: 'oi', nome: NOME(), look: meuLook(), pts: SAVE.pts, esp: !!esp });
@@ -2310,7 +2314,7 @@ function entraSrv(n, esp, recon) { if (!recon) aviso(esp ? 'entrando pra assisti
   const c = wsConn(SRV.replace(/^http/, 'ws') + '/sala/' + n); NET.conn = c; NET.on = true; NET.host = false; NET.srv = true; NET.sala = n; NET.crap = null; let abriu = false;
   c.on('open', () => { abriu = true; NET.conectado = true; NET.reconTent = 0; if (!recon) { document.getElementById('chatLog').innerHTML = ''; if (!E) abreTela('salas'); } c.send({ t: 'oi', nome: NOME(), look: meuLook(), pts: SAVE.pts, esp: !!esp }); });
   c.on('data', cliRecebe); c.on('close', () => { if (NET.conn === c) cliCaiu(); }); c.on('error', () => { if (NET.conn === c && !abriu) cliCaiu(); });
-  setTimeout(() => { if (!abriu && NET.conn === c) { try { c.close(); } catch (e) { } NET.conn = null; if (recon) return cliCaiu(); aviso('não deu pra entrar', 'tenta de novo', '#ef6a55', 2); netSai(); abreSalas(); } }, 9000); }
+  setTimeout(() => { if (!abriu && NET.conn === c) { try { c.close(); } catch (e) { } NET.conn = null; if (recon) return cliCaiu(); srvCaiuAte = Date.now() + 600000; NET.srvLista = false; aviso('servidor fora do ar', 'voltando pro modo antigo (dono hospeda)', '#ffd23f', 2.5); netSai(); abreSalas(); } }, 9000); }
 // caiu: tenta voltar sozinho algumas vezes antes de desistir
 function cliCaiu() { if (!NET.on || NET.host || NET.saindo) return; NET.conectado = false; NET.conn = null;
   if (NET.reconTent < 6) { NET.reconTent++; aviso('🔌 RECONECTANDO...', 'tentativa ' + NET.reconTent + ' de 6', '#ffd23f', 1.6); setTimeout(() => { if (NET.on && !NET.conectado && !NET.saindo) { const sl = NET.sala, es = NET.esp; try { NET.peer && NET.peer.destroy(); } catch (e) { } NET.peer = null; entraSala(sl, es, true); } }, 1500); return; }
