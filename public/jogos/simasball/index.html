@@ -265,6 +265,39 @@ input{background:rgba(0,0,0,.35)!important;border:1px solid var(--ln2)!important
 #lobby .lobbyBox>.arena .vsBox{display:none}
 #lobby .mini{width:auto;flex:1 1 88px}
 }
+
+/* lobby ocupa a tela toda + chat como coluna da direita */
+@media (min-width:1000px){
+#lobby{padding:16px 372px 16px 16px!important}
+#lobby .lobbyBox{width:100%!important;max-width:none!important}
+#lobby .vagas{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))!important}
+body.emLobby #chat{left:auto!important;right:16px;top:16px;bottom:16px;width:340px!important;background:var(--pn,#14121b);border:1px solid var(--ln,#2a2733);border-radius:24px;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+body.emLobby #chat::before{content:"💬 CHAT DA SALA";font:900 12px system-ui;letter-spacing:.12em;color:#9aa;padding:2px 4px 6px;border-bottom:1px solid rgba(255,255,255,.08)}
+body.emLobby #chatLog{max-height:none!important;flex:1;overflow:auto!important;scrollbar-width:thin}
+body.emLobby #chatLog div{opacity:1!important}
+}
+@media (min-width:1000px){#lobby .lobbyBox{min-height:calc(100vh - 32px);grid-template-rows:auto 1fr auto auto auto}
+#lobby #modoJogo{display:grid!important;grid-template-columns:repeat(4,1fr)}#lobby #mapa{display:grid!important;grid-template-columns:repeat(3,1fr)}
+#lobby .lobbyBox>.lobBtns{align-self:end}}
+@media (min-width:1000px){
+#lobby .lobbyBox>.arena,#lobby .lobbyBox>.cfgStrip{align-self:stretch}
+#lobby .arena{grid-template-rows:1fr 1fr}
+#lobby .timeCol{display:flex;flex-direction:column}
+#lobby .timeCol .vagas{flex:1;grid-auto-rows:1fr}
+#lobby .vaga canvas{width:min(9vh,90px)!important;height:min(9vh,90px)!important}
+#lobby .cfgStrip{display:flex!important;flex-direction:column;justify-content:space-between}
+#lobby .cfgSec,#lobby .minis{width:100%!important}
+#lobby .mini{width:auto!important;max-width:none!important}
+#lobby .mini canvas{width:100%!important;height:auto!important;aspect-ratio:76/46}
+}
+@media (min-width:1000px){#lobby .cfgStrip{justify-content:flex-start;gap:14px!important}#lobby .cfgPeq{flex:0 0 auto!important;width:100%!important;flex-wrap:wrap}#lobby #mapaBox{flex:1 1 auto}}
+#timeEdit{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}#timeEdit.on{display:flex}
+.teBox{background:#14121b;border:1px solid #2a2733;border-radius:20px;padding:20px;width:min(340px,92vw);display:flex;flex-direction:column;gap:8px}
+.teBox label{font:900 11px system-ui;letter-spacing:.12em;color:#9aa;text-transform:uppercase}.teBox input{padding:10px;border-radius:10px;border:1px solid #333;background:#0d0c12;color:#fff;font:800 16px system-ui;text-transform:uppercase}
+#teCores{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}#teCores button{aspect-ratio:1;border-radius:50%;border:3px solid transparent;cursor:pointer}#teCores button.on{border-color:#fff;transform:scale(1.1)}#teCores button:disabled{opacity:.2;cursor:not-allowed}
+.teBts{display:flex;gap:8px;margin-top:6px}.teBts button{flex:1;padding:10px;border-radius:12px;border:1px solid #333;background:#1d1a26;color:#fff;font-weight:800;cursor:pointer}
+.teBt{display:none;background:none;border:0;cursor:pointer;font-size:13px;margin-left:6px}.teBt.on{display:inline-block}.timeHead .tn{font:inherit}
+@media (min-width:1000px){#lobby .mini canvas{max-height:min(9vh,80px);object-fit:contain}#lobby .lobbyBox{max-height:calc(100vh - 32px)}}
 </style>
 </head>
 <body>
@@ -395,13 +428,14 @@ input{background:rgba(0,0,0,.35)!important;border:1px solid var(--ln2)!important
   </div>
 </div>
 
+<div id="timeEdit"><div class="teBox"><b>🎽 teu time</b><label>nome</label><input id="teNome" maxlength="18"><label>cor</label><div id="teCores"></div><div class="teBts"><button onclick="document.getElementById('timeEdit').classList.remove('on')">cancelar</button><button class="vai" onclick="salvaTime()">salvar</button></div></div></div>
 <div class="tela esc" id="lobby"><div class="caixa lobbyBox">
   <div class="lobTopo"><div><b id="salaNome">sala</b><span class="chip" id="salaInfo"></span></div>
     <div class="icones"><button id="ajSala" title="ajustes">⚙️</button><button id="lojaSala" title="loja">🛒</button><button id="sairSala" title="sair da sala">⎋ sair</button></div></div>
   <div class="arena">
-    <div class="timeCol r"><div class="timeHead"><i></i>VERMELHO<span id="nR"></span></div><div class="vagas" id="vR"></div></div>
+    <div class="timeCol r"><div class="timeHead"><i></i><b class="tn">VERMELHO</b><button class="teBt" onclick="editaTime('r')">✏️</button><span id="nR"></span></div><div class="vagas" id="vR"></div></div>
     <div class="vsBox">VS</div>
-    <div class="timeCol b"><div class="timeHead"><i></i>AZUL<span id="nB"></span></div><div class="vagas" id="vB"></div></div>
+    <div class="timeCol b"><div class="timeHead"><i></i><b class="tn">AZUL</b><button class="teBt" onclick="editaTime('b')">✏️</button><span id="nB"></span></div><div class="vagas" id="vB"></div></div>
   </div>
   <p class="dica" id="espLista"></p>
   <div class="cfgStrip">
@@ -461,7 +495,7 @@ const R_JOG = 15, R_BOLA = 10;
 const F = { acel: 0.15, acelChute: 0.13, amort: 0.96, amortBola: 0.986, chute: 5.8, massaJog: 1 / 0.5, massaBola: 1 / 1, ricoBola: 0.02, ricoJog: 0.5, ricoParede: 0.5, ricoTrave: 0.5 };
 const TRAVES = [];
 const NOMES_BOT = ['Dudu', 'Cas', 'Alan', 'Yori', 'Nauj', 'Meco', 'Gelado', 'Matt', 'Ltzin', 'Poli', 'Nerivan', 'Luketa'];
-let cfg = { tipo: 'gols', modo: 1, nivel: 1, lim: 3, dupla: 0, mapa: 'classico', jogo: 'classico' };
+let cfg = { times: { r: { nome: 'VERMELHO', cor: '#e8343f' }, b: { nome: 'AZUL', cor: '#2f6bff' } }, tipo: 'gols', modo: 1, nivel: 1, lim: 3, dupla: 0, mapa: 'classico', jogo: 'classico' };
 let E = null;   // estado da partida
 
 function tam() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px'; }
@@ -551,7 +585,7 @@ function somApito(n = 1) { try { AC = AC || new AudioContext(); for (let i = 0; 
 
 // ---------- partida ----------
 function meuTime() { const v = SALA && SALA.vagas.find(x => x.eu); return v ? v.time : 'r'; }
-function novaPartida(volta) {
+function novaPartida(volta) { aplicaTimes();
   CAMPO = montaCampo(); const BOI = cfg.jogo === 'boiolagem';
   const jogs = [], idx = { r: 0, b: 0 };
   const nT = { r: 0, b: 0 };
@@ -612,6 +646,7 @@ function abreLobby() {
   const J = document.getElementById("modoJogo"); J.innerHTML = Object.entries(MODOS).map(([k, m]) => `<button data-v="${k}" class="mini ${k === cfg.jogo ? 'on' : ''}"><canvas width="152" height="92"></canvas><b>${m.nome.replace('Modo ', '')}</b><small>${CURTO[k] || ''}</small></button>`).join('');
   const M = document.getElementById('mapa'); M.innerHTML = Object.entries(MAPAS).map(([k, m]) => `<button data-v="${k}" class="mini ${k === cfg.mapa ? 'on' : ''}"><canvas width="152" height="92"></canvas><b>${m.nome}</b><small>${k === 'classico' ? 'o gramado de sempre' : CURTO[k] || ''}</small></button>`).join('');
   J.querySelectorAll('button').forEach(b => miniCampo(b.querySelector('canvas'), b.dataset.v, MODOS[b.dataset.v].mapas ? cfg.mapa : 'classico')); M.querySelectorAll('button').forEach(b => miniCampo(b.querySelector('canvas'), cfg.jogo, b.dataset.v));
+  aplicaTimes(); for (const t of ['r', 'b']) { const ld = liderDe(t); document.querySelector('.timeCol.' + t + ' .teBt').classList.toggle('on', !!(ld && ld.eu)); }
   { const hum = t => SALA.vagas.filter(v => v.time === t).length; document.getElementById('nR').textContent = hum('r') + '/' + cap(); document.getElementById('nB').textContent = hum('b') + '/' + cap(); }
   document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
   if (0) document.getElementById('mapaDica').textContent = MODOS[cfg.jogo].dica + (MODOS[cfg.jogo].mapas && MAPAS[cfg.mapa].dica && cfg.mapa !== 'classico' ? ' · mapa: ' + MAPAS[cfg.mapa].dica : '');
@@ -832,7 +867,7 @@ function gol(time, pts = 1, rotulo) {
   if (cfg.jogo === 'volei') E.saida = time === 'r' ? 'b' : 'r';
   const marc = cfg.jogo === 'volei' ? null : (E.bola.ultChute && E.bola.ultChute.time === time ? E.jogs.reduce((a, j) => j.time === time && Math.hypot(j.x - E.bola.ultChute.x, j.y - E.bola.ultChute.y) < (a ? Math.hypot(a.x - E.bola.ultChute.x, a.y - E.bola.ultChute.y) : 1e9) ? j : a, null) : maisPerto(time));
   const frase = marc && marc.look && marc.look.come ? ITEM[marc.look.come] : null;
-  aviso(rotulo ? (cfg.jogo === 'volei' ? 'PONTO! ' : '') + rotulo.toUpperCase() : E.boi ? 'GOOOL VIADÍSSIMO! 🏳️‍🌈' : 'GOOOL!', (marc ? marc.nome + ' fez' : '') + (frase && frase.txt ? ' · ' + frase.txt : ''), time === 'r' ? '#ff4d5e' : '#4d8dff', 2); somGol();
+  aviso(rotulo ? (cfg.jogo === 'volei' ? 'PONTO! ' : '') + rotulo.toUpperCase() : E.boi ? 'GOOOL VIADÍSSIMO! 🏳️‍🌈' : 'GOOOL!', (marc ? marc.nome + ' fez' : '') + (frase && frase.txt ? ' · ' + frase.txt : ''), COR[time], 2); somGol();
   if (marc) marc.gols = (marc.gols || 0) + 1;
   { const pen = E.bola.penult; if (marc && pen && pen.j !== marc && pen.j.time === time && E.tempo - pen.t < 8) { pen.j.ast = (pen.j.ast || 0) + 1; } E.bola.penult = null; }
   atualizaStats();
@@ -846,7 +881,7 @@ function gol(time, pts = 1, rotulo) {
 // ---------- MODO FIFA: juiz, bola fora, impedimento, invasor ----------
 function avisoTodos(a, b, c, d, ap) { aviso(a, b, c, d); if (ap) somApito(ap); if (NET.host) enviaTodos({ t: 'aviso', a, b, c, d, ap }); }
 function juizFala(tx) { E.juizFala = { tx, ate: E.tempo + 2.2 }; }
-function bolaParada(time, x, y, nome) { const B = E.bola; B.x = x; B.y = y; B.vx = B.vy = 0; E.estado = 'parada'; E.saida = time; E.impLinha = null; juizFala(nome); avisoTodos(nome.toUpperCase(), 'bola do ' + (time === 'r' ? 'vermelho' : 'azul'), time === 'r' ? '#ff4d5e' : '#4d8dff', 1.3, 1); }
+function bolaParada(time, x, y, nome) { const B = E.bola; B.x = x; B.y = y; B.vx = B.vy = 0; E.estado = 'parada'; E.saida = time; E.impLinha = null; juizFala(nome); avisoTodos(nome.toUpperCase(), 'bola do ' + nomeTime(time), COR[time], 1.3, 1); }
 function bolaFora() { const B = E.bola, w = CAMPO.w / 2, h = CAMPO.h / 2, ult = B.ultChute ? B.ultChute.time : 'r', outro = ult === 'r' ? 'b' : 'r';
   if (Math.abs(B.y) > h) return bolaParada(outro, Math.max(-w + 10, Math.min(w - 10, B.x)), Math.sign(B.y) * (h - 2), 'lateral');
   const lado = Math.sign(B.x), dono = lado < 0 ? 'r' : 'b';   // de quem é esse gol
@@ -965,6 +1000,14 @@ function bot(j) {
 
 // ---------- desenho ----------
 const COR = { r: '#e8343f', b: '#2f6bff' };
+const CORES_TIME = ['#e8343f', '#2f6bff', '#ff8c1a', '#ffd23f', '#3fc27a', '#a3e635', '#00e5ff', '#b77dff', '#ff6ec7', '#ffffff', '#8b5a2b', '#111111'];
+function nomeTime(t) { return (cfg.times && cfg.times[t] && cfg.times[t].nome) || (t === 'r' ? 'VERMELHO' : 'AZUL'); }
+function aplicaTimes() { if (!cfg.times) cfg.times = { r: { nome: 'VERMELHO', cor: '#e8343f' }, b: { nome: 'AZUL', cor: '#2f6bff' } }; for (const t of ['r', 'b']) { COR[t] = cfg.times[t].cor || COR[t]; const hd = document.querySelector('.timeCol.' + t + ' .timeHead'); if (hd) { hd.style.color = COR[t]; hd.querySelector('i').style.cssText = 'background:' + COR[t] + ';box-shadow:0 0 10px ' + COR[t]; hd.querySelector('.tn').textContent = nomeTime(t); hd.parentElement.style.background = 'linear-gradient(180deg,' + COR[t] + '2e,rgba(0,0,0,.15))'; } const pl = document.getElementById(t === 'r' ? 'pr' : 'pb'); if (pl) pl.style.color = COR[t]; } }
+function liderDe(t) { return SALA && SALA.vagas.find(v => v.time === t && !v.bot); }
+function mudaTime(t, nome, cor) { nome = String(nome || '').toUpperCase().replace(/[<>]/g, '').trim().slice(0, 18); if (!nome) nome = t === 'r' ? 'VERMELHO' : 'AZUL'; if (!CORES_TIME.includes(cor)) cor = cfg.times[t].cor; const outro = t === 'r' ? 'b' : 'r'; if (cor === cfg.times[outro].cor) cor = cfg.times[t].cor; cfg.times[t] = { nome, cor }; aplicaTimes(); }
+function editaTime(t) { const ld = liderDe(t); if (!ld || !ld.eu) return; const box = document.getElementById('timeEdit'); box.dataset.t = t; document.getElementById('teNome').value = nomeTime(t); const cs = document.getElementById('teCores'); cs.innerHTML = ''; const outro = cfg.times[t === 'r' ? 'b' : 'r'].cor; for (const c of CORES_TIME) { const b = document.createElement('button'); b.style.background = c; if (c === cfg.times[t].cor) b.className = 'on'; if (c === outro) { b.disabled = true; b.title = 'cor do outro time'; } b.onclick = () => { cs.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; cs.appendChild(b); } box.classList.add('on'); document.getElementById('teNome').focus(); }
+function salvaTime() { const box = document.getElementById('timeEdit'), t = box.dataset.t, on = document.querySelector('#teCores .on'), cor = on ? CORES_TIME.find(c => on.style.background && c === rgbHex(on.style.background)) || cfg.times[t].cor : cfg.times[t].cor, nome = document.getElementById('teNome').value; box.classList.remove('on'); if (NET.on && !NET.host) { envia({ t: 'timeCfg', time: t, nome, cor }); return; } mudaTime(t, nome, cor); if (NET.on) mandaSala(); abreLobby(); }
+function rgbHex(c) { const m = c.match(/\d+/g); return m ? '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('') : c; }
 function cor(nome) { let h = 0; for (const ch of nome) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
 const ARCO = ['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787'];
 let T = 0;
@@ -1501,7 +1544,7 @@ function fimDeJogo() {
   setTimeout(() => {
     const tr = tier(SAVE.pts);
     document.getElementById('resCorpo').innerHTML = `<div class="big" style="color:${res === 'v' ? '#ffd23f' : res === 'd' ? '#ef6a55' : '#cfcbd9'}">${res === 'v' ? 'VITÓRIA' : res === 'd' ? 'DERROTA' : 'EMPATE'}</div>
-      <div class="lin"><span style="color:#ff4d5e">${r}</span><span style="color:#6c6878">x</span><span style="color:#4d8dff">${b}</span></div>
+      <div class="lin"><span style="color:${COR.r}">${r}</span><span style="color:#6c6878">x</span><span style="color:${COR.b}">${b}</span></div>
       ${vale ? `<div class="lin"><span>${pts >= 0 ? '+' : ''}${pts} pts de rank</span><span style="color:#ffd23f">+${coins} <i class="mo"></i></span></div>
       <p><span class="tier" style="background:${tr.cor}">${tr.ic} ${tr.nome}</span> · ${SAVE.pts} pts</p>${meus ? `<p class="dica">tu fez ${meus} gol${meus > 1 ? 's' : ''} (+${meus * 15} 🪙)</p>` : ''}` : '<p class="dica">jogo de 2 no mesmo PC não vale rank nem moeda</p>'}
       <button class="vai" id="denovo">⬅ VOLTAR PRA SALA</button><div class="lado"><button id="resMenu">menu</button><button id="resLoja">🛒 loja</button></div>`;
@@ -1600,7 +1643,7 @@ ITENS.push({ id: 'x_gorro', cat: 'chapeu', nome: 'Gorro do Papai Noel', desc: 'E
 const ITEM = {}; for (const it of ITENS) ITEM[it.id] = it;
 const CATS = { rosto: '🧔 Rosto', borda: '🔥 Bordas animadas', nome: '🎨 Cor do nome', bola: '⚽ Bolas', uni: '👕 Roupas', chapeu: '🎩 Chapéus e acessórios', rastro: '✨ Rastro da bola', come: '🎉 Comemoração de gol' };
 let telaVolta = 'menu';
-function abreTela(id) { if (id === 'menu' || id === 'lobby') telaVolta = id; document.getElementById('login').classList.toggle('esc', id !== 'login'); if (id === 'menu') setTimeout(() => typeof avatarMenu === 'function' && avatarMenu(), 0); for (const t of ['menu', 'lobby', 'loja', 'rank', 'resultado', 'pre', 'salas']) document.getElementById(t).classList.toggle('esc', t !== id); }
+function abreTela(id) { if (id === 'menu' || id === 'lobby') telaVolta = id; document.getElementById('login').classList.toggle('esc', id !== 'login'); if (id === 'menu') setTimeout(() => typeof avatarMenu === 'function' && avatarMenu(), 0); document.body.classList.toggle('emLobby', id === 'lobby'); for (const t of ['menu', 'lobby', 'loja', 'rank', 'resultado', 'pre', 'salas']) document.getElementById(t).classList.toggle('esc', t !== id); }
 function fechaTelas() { for (const t of ['menu', 'lobby', 'loja', 'rank', 'resultado', 'pre', 'salas']) document.getElementById(t).classList.add('esc'); }
 let lojaCat = 'borda';
 function abreLoja() {
@@ -1850,6 +1893,7 @@ function hostRecebe(c, d) { if (!d || typeof d !== 'object') return; const v = S
       chatMsg('🌐', nome + (lv ? ' entrou na sala' : ' tá assistindo'), '#8fd1a2'); enviaTodos({ t: 'chat', nome: '🌐', txt: nome + (lv ? ' entrou na sala' : ' tá assistindo'), cor: '#8fd1a2' }, c.peer);
       atualizaSala(); setTimeout(() => { try { c.send({ t: 'sala', sala: SALA, cfg }); if (SALA.emJogo && E && !E.fim) c.send({ t: 'inicio', sala: SALA, cfg, volta: 1 }); } catch (e) { } }, 250); break; }
     case 'pronto': if (v) { v.pronto = !!d.v; atualizaSala(); } break;
+    case 'timeCfg': if (SALA.emJogo || (d.time !== 'r' && d.time !== 'b') || !v || liderDe(d.time) !== v) break; mudaTime(d.time, d.nome, d.cor); atualizaSala(); break;
     case 'troca': if (SALA.emJogo || (d.time !== 'r' && d.time !== 'b')) break;
       if (v) { if (v.time === d.time) break; if (SALA.vagas.filter(x => x.time === d.time).length >= cap()) { const bt = botDe(d.time); if (!bt) break; bt.time = v.time; } v.time = d.time; v.pronto = false; atualizaSala(); }
       else if (es) { const lv = vagaLivre(d.time); if (!lv || lv.t !== d.time) break; if (lv.bot) SALA.vagas.splice(SALA.vagas.indexOf(lv.bot), 1); SALA.esp = SALA.esp.filter(x => x !== es); SALA.vagas.push({ time: d.time, nome: es.nome, id: c.peer, pronto: false, look: d.look || {}, pts: +d.pts || 0 }); atualizaSala(); }
@@ -1914,7 +1958,7 @@ function cliRecebe(d) { if (!d || typeof d !== 'object') return;
     case 'sala': SALA = d.sala; Object.assign(cfg, d.cfg); marcaEu(); if (!E || E.fim) { const vis = id => !document.getElementById(id).classList.contains('esc'); if (vis('lobby') || vis('salas')) abreLobby(); } break;
     case 'inicio': SALA = d.sala; Object.assign(cfg, d.cfg); marcaEu(); NET.qUlt = 0; NET.snaps = []; NET.pred = null; novaPartida(d.volta); break;
     case 'st': chegaEstado(d); break;
-    case 'gol': if (!E) break; E.gols = d.g; comecaReplay(); { const it = d.come ? ITEM[d.come] : null; aviso(E.boi ? 'GOOOL VIADÍSSIMO! 🏳️‍🌈' : 'GOOOL!', (d.nome ? d.nome + ' fez' : '') + (it && it.txt ? ' · ' + it.txt : ''), d.time === 'r' ? '#ff4d5e' : '#4d8dff', 2); somGol();
+    case 'gol': if (!E) break; E.gols = d.g; comecaReplay(); { const it = d.come ? ITEM[d.come] : null; aviso(E.boi ? 'GOOOL VIADÍSSIMO! 🏳️‍🌈' : 'GOOOL!', (d.nome ? d.nome + ' fez' : '') + (it && it.txt ? ' · ' + it.txt : ''), COR[d.time], 2); somGol();
       if (it && it.fx) celebra(it.fx, d.bx, d.by, E.part, CAMPO.w / 2, CAMPO.h / 2, 1); else if (E.boi) celebra('confete', d.bx, d.by, E.part, CAMPO.w / 2, CAMPO.h / 2, 1); } atualizaPlacar(); break;
     case 'apito': somApito(); NET.pred = null; paraReplay(false); break;
     case 'trave': somTrave(); break;
@@ -1975,7 +2019,7 @@ function iniciaVoto(time, quem) { if (E.voto) return; const tj = E.jogs.filter(j
   decideVoto(); }
 function decideVoto() { const v = E && E.voto; if (!v) return; const prec = Math.floor(v.total / 2) + 1, falta = v.total - v.sim.size - v.nao.size, acabou = performance.now() > v.fim;
   const pub = { time: v.time, quem: v.quem, sim: [...v.sim], nao: [...v.nao], total: v.total, resta: Math.max(0, v.fim - performance.now()) };
-  if (v.sim.size >= prec) { E.voto = null; enviaTodos({ t: 'voto', v: null }); const tx = 'o time ' + (v.time === 'r' ? 'vermelho' : 'azul') + ' se rendeu'; chatMsg('🏳️', tx, '#ffd23f'); enviaTodos({ t: 'chat', nome: '🏳️', txt: tx, cor: '#ffd23f' }); E.gols[v.time] = -1; E.rendeuTime = v.time; if (v.time === meuTime()) E.desistiu = true; fimDeJogo(); return; }
+  if (v.sim.size >= prec) { E.voto = null; enviaTodos({ t: 'voto', v: null }); const tx = 'o time ' + nomeTime(v.time) + ' se rendeu'; chatMsg('🏳️', tx, '#ffd23f'); enviaTodos({ t: 'chat', nome: '🏳️', txt: tx, cor: '#ffd23f' }); E.gols[v.time] = -1; E.rendeuTime = v.time; if (v.time === meuTime()) E.desistiu = true; fimDeJogo(); return; }
   if (v.nao.size > v.total - prec || falta <= 0 || acabou) { E.voto = null; enviaTodos({ t: 'voto', v: null }); renderCd = performance.now() + 30000; const tx = 'render recusada, bora virar'; chatMsg('🏳️', tx, '#ef6a55'); enviaTodos({ t: 'chat', nome: '🏳️', txt: tx, cor: '#ef6a55' }); mostraVoto(); return; }
   enviaTodos({ t: 'voto', v: pub }); if (v.time === meuTime()) { v.euVotei = v.sim.has(NOME()) || v.nao.has(NOME()); mostraVoto(); } }
 setInterval(() => { if (NET.host && E && E.voto) decideVoto(); }, 1000);
