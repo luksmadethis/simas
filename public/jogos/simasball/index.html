@@ -346,6 +346,17 @@ body.emLobby #chatLog div{opacity:1!important}
 #loja .it{cursor:pointer}#loja .it.prova{border-color:#ffd23f!important;box-shadow:0 0 0 2px #ffd23f55}
 #loja .it button.nocar{background:#3fc27a!important;color:#062!important}
 @media (max-width:899px){.lojaLado{grid-column:1;grid-row:auto}}
+
+/* ===== tapa visual: cantos quadrados, sem firula ===== */
+.caixa,.it,.vaga,.mini,.timeCol,.cfgStrip,.seg,.seg button,.chip,.provador,.carrinho,.teBox,.mt,.mt .mi,.cats button,.lojaSetas button,.icones button,.lobBtns button,.vai,.lado button,input,.chips span,.mini2,#chat,#chatTxt,#hud button,.xFecha,.timeHead,.mini canvas,.vagas>*{border-radius:4px!important}
+.caixa{box-shadow:0 0 0 1px rgba(255,255,255,.06),6px 6px 0 rgba(0,0,0,.45)!important;backdrop-filter:none!important}
+.vai{box-shadow:3px 3px 0 rgba(0,0,0,.45)!important}.vai:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.45)!important}
+#loja .it:hover,.mt:hover{transform:none!important}#loja .it:hover{border-color:rgba(255,255,255,.35)!important}
+#loja .it{overflow:hidden}
+.preco{font:900 15px system-ui;color:#ffd23f;margin:4px 0}
+.bts2{display:flex;gap:6px;width:100%}.bts2 button{flex:1;margin-top:0!important;padding:8px 4px!important;font-size:12px!important}
+.bts2 .prov{background:#2a2733!important;color:#fff!important}.bts2 .prov.on{background:#ffd23f33!important;color:#ffd23f!important}
+#loja .cats button,#menu #bAjustes,#menu #bSairConta,#menu .mt,#loja .lojaSetas button,#lobby .vaga,#lobby .mini{border-radius:4px!important}
 </style>
 </head>
 <body>
@@ -1767,14 +1778,14 @@ function ladoLoja() { const pr = Object.entries(PROVA).filter(([, v]) => v).map(
     <div class="carrinho"><b>🛒 carrinho ${its.length ? '(' + its.length + ')' : ''}</b><div class="carLista">${its.length ? its.map(i => `<div><span>${esc(i.nome)}</span><span><i class="mo"></i> ${i.preco} <button data-tira="${i.id}">✕</button></span></div>`).join('') : '<p class="dica" style="margin:6px 0">vazio. bota coisa aí</p>'}</div>
     ${its.length ? `<div class="carTot"><span>total</span><b><i class="mo"></i> ${tot}</b></div><button class="vai" id="fechaCompra" ${falta > 0 ? 'disabled' : ''}>${falta > 0 ? 'faltam ' + falta + ' coins' : '✅ COMPRAR TUDO'}</button>` : ''}</div></div>`; }
 function abreLoja() {
-  const el = document.getElementById('lojaItens');
-  el.innerHTML = `<div class="cats">${Object.entries(CATS).filter(([c]) => ITENS.some(i => i.cat === c && (!i.exclusivo || SAVE.inv.includes(i.id)))).map(([c, nome]) => `<button data-c="${c}" class="${c === lojaCat ? 'on' : ''}">${nome}</button>`).join('')}</div>` + Object.entries(CATS).filter(([c]) => c === lojaCat).map(([c, nome]) => `<div class="lojaPainel"><div class="lojaHead"><h3>${nome}</h3><span class="dica" style="margin:0">rola pro lado ➜</span><div class="lojaSetas"><button data-s="-1">‹</button><button data-s="1">›</button></div></div><div class="itens">${ITENS.filter(i => i.cat === c && (!i.exclusivo || SAVE.inv.includes(i.id))).map(i => {
+  const el = document.getElementById('lojaItens'); const sc0 = el.querySelector('.itens'), scX = sc0 && sc0.dataset.cat === lojaCat ? sc0.scrollLeft : 0;
+  el.innerHTML = `<div class="cats">${Object.entries(CATS).filter(([c]) => ITENS.some(i => i.cat === c && (!i.exclusivo || SAVE.inv.includes(i.id)))).map(([c, nome]) => `<button data-c="${c}" class="${c === lojaCat ? 'on' : ''}">${nome}</button>`).join('')}</div>` + Object.entries(CATS).filter(([c]) => c === lojaCat).map(([c, nome]) => `<div class="lojaPainel"><div class="lojaHead"><h3>${nome}</h3><span class="dica" style="margin:0">rola pro lado ➜</span><div class="lojaSetas"><button data-s="-1">‹</button><button data-s="1">›</button></div></div><div class="itens" data-cat="${c}">${ITENS.filter(i => i.cat === c && (!i.exclusivo || SAVE.inv.includes(i.id))).map(i => {
     const tem = SAVE.inv.includes(i.id), usa = SAVE.eq[c] === i.id;
     const car = CARRINHO.includes(i.id), pv = PROVA[c] === i.id;
-    return `<div class="it${pv ? ' prova' : ''}" data-pv="${i.id}" title="clica pra experimentar"><canvas data-p="${i.id}" width="128" height="128"></canvas><b>${i.nome}</b><small${i.exclusivo ? ' style="color:#ffd23f"' : ''}>${i.desc}</small>${tem ? `<button data-id="${i.id}" class="${usa ? 'usando' : 'eq'}">${usa ? '✔ usando' : 'usar'}</button>` : `<button data-car="${i.id}" class="${car ? 'nocar' : ''}">${car ? '✓ no carrinho' : '🛒 <i class="mo"></i> ' + i.preco}</button>`}</div>`;
+    return `<div class="it${pv ? ' prova' : ''}" data-pv="${i.id}" title="clica pra experimentar"><canvas data-p="${i.id}" width="128" height="128"></canvas><b>${i.nome}</b><small${i.exclusivo ? ' style="color:#ffd23f"' : ''}>${i.desc}</small>${tem ? `<button data-id="${i.id}" class="${usa ? 'usando' : 'eq'}">${usa ? '✔ usando' : 'usar'}</button>` : `<div class="preco"><i class="mo"></i> ${i.preco}</div><div class="bts2"><button class="prov${pv ? ' on' : ''}" data-pv2="${i.id}">${pv ? '👁 provando' : '👁 provar'}</button><button data-car="${i.id}" class="${car ? 'nocar' : ''}">${car ? '✓ no carrinho' : '＋ carrinho'}</button></div>`}</div>`;
   }).join('')}</div></div>`).join('') + ladoLoja();
   el.querySelectorAll('.cats button').forEach(b => b.onclick = () => { lojaCat = b.dataset.c; abreLoja(); });
-  { const its = el.querySelector('.itens'); if (its) { its.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { its.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false }); el.querySelectorAll('.lojaSetas button').forEach(b => b.onclick = () => its.scrollBy({ left: +b.dataset.s * its.clientWidth * .8 })); } }
+  { const its = el.querySelector('.itens'); if (its) { its.style.scrollBehavior = 'auto'; its.scrollLeft = scX; its.style.scrollBehavior = ''; its.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { its.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false }); el.querySelectorAll('.lojaSetas button').forEach(b => b.onclick = () => its.scrollBy({ left: +b.dataset.s * its.clientWidth * .8 })); } }
   el.querySelectorAll('canvas[data-p]').forEach(c => { const it = ITENS.find(i => i.id === c.dataset.p), x = c.getContext('2d'); x.scale(2, 2);
     const anima = fn => { const cv3 = c, t0 = performance.now(); const an = () => { if (!cv3.isConnected) return; x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 64, 64); fn((performance.now() - t0) / 1000); requestAnimationFrame(an); }; an(); };
     if (it.cat === 'bola') anima(t => desenhaBola(x, 32, 34, 17, it.id, t));
@@ -1790,6 +1801,7 @@ function abreLoja() {
         for (let q = parts.length - 1; q >= 0; q--) if (parts[q].v <= 0) parts.splice(q, 1); requestAnimationFrame(an); }; an(); }
     else if (false) { for (let k = 0; k < 8; k++) { x.globalAlpha = k / 8 * .7; x.fillStyle = it.ef === 'arco' ? ARCO[k % 6] : it.ef === 'fogo' ? (k % 2 ? '#ff8c00' : '#ff3b1f') : '#ff6ec7'; x.beginPath(); x.arc(8 + k * 6, 40 - k * 2, 3 + k, 0, 7); x.fill(); } x.globalAlpha = 1; desenhaBola(x, 54, 24, 9); }
     else { } });
+  el.querySelectorAll('[data-pv2]').forEach(b => b.onclick = () => b.closest('.it').click());
   el.querySelectorAll('.it[data-pv]').forEach(d => d.onclick = e => { if (e.target.closest('button')) return; const it = ITENS.find(i => i.id === d.dataset.pv); PROVA[it.cat] = PROVA[it.cat] === it.id ? undefined : it.id; abreLoja(); });
   el.querySelectorAll('button[data-car]').forEach(bt => bt.onclick = () => { const id = bt.dataset.car, k = CARRINHO.indexOf(id); if (k >= 0) CARRINHO.splice(k, 1); else { CARRINHO.push(id); const it = ITENS.find(i => i.id === id); PROVA[it.cat] = id; } som(700, 0.08, 'triangle', 0.06); abreLoja(); });
   el.querySelectorAll('[data-tira]').forEach(bt => bt.onclick = () => { CARRINHO.splice(CARRINHO.indexOf(bt.dataset.tira), 1); abreLoja(); });
