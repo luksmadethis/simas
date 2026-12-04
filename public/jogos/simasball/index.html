@@ -430,6 +430,13 @@ table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
 @keyframes vO3{to{background-position:0 120px,-200% 0}}
 @keyframes vD3{to{background-position:0 85px,30px 150px,0 0}}
 @keyframes vL3{to{background-position:0 -90px,35px 160px,0 0}}
+
+#lobby .vaga .x{position:absolute!important;top:6px;right:6px;left:auto;z-index:3!important;width:26px;height:26px;display:grid;place-items:center;padding:0;background:#c81e2e!important;color:#fff!important;border:1px solid #ff6b6b!important;border-radius:4px!important;font:900 15px system-ui;line-height:1;opacity:.9;cursor:pointer;box-shadow:2px 2px 0 rgba(0,0,0,.5)}
+#lobby .vaga .x:hover{opacity:1;background:#e3263a!important}
+/* coisas do elo passando dentro (desfocadas e suaves) */
+#lobby .vaga[class*="tr"] .elofx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0!important;border-radius:inherit}
+.elofx i{position:absolute;left:var(--x);bottom:-30px;font-style:normal;font-size:var(--s,18px);filter:blur(1.5px);opacity:0;animation:eloSobe var(--d,7s) linear var(--w,0s) infinite}
+@keyframes eloSobe{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:.35}85%{opacity:.35}100%{transform:translateY(-300px) rotate(25deg);opacity:0}}
 </style>
 </head>
 <body>
@@ -777,6 +784,8 @@ function miniCampo(cv, jogo, mapa) { const x = cv.getContext('2d'), W2 = cv.widt
   const gh = fh * (jogo === 'grandao' ? .2 : .28); x.lineWidth = 2.5; x.strokeStyle = '#ff4d5e'; x.beginPath(); x.moveTo(pad + m, H2 / 2 - gh / 2); x.lineTo(pad + m, H2 / 2 + gh / 2); x.stroke(); x.strokeStyle = '#4d8dff'; x.beginPath(); x.moveTo(W2 - pad - m, H2 / 2 - gh / 2); x.lineTo(W2 - pad - m, H2 / 2 + gh / 2); x.stroke();
   const ic = jogo === 'fifa' ? '🧑‍⚖️' : jogo === 'boiolagem' ? '🦄' : (M2.decor || [])[0]; if (ic) { x.font = '16px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ic, W2 / 2 + fw * .22, H2 / 2 - fh * .18); }
   x.fillStyle = '#fff'; x.beginPath(); x.arc(W2 / 2, H2 / 2, 3, 0, 7); x.fill(); }
+const ELO_FX = ['💩', '🔩', '🥉', '🥈', '🪙', '💎', '👑'];
+function eloFx(i) { const e = ELO_FX[i] || ''; let h = ''; for (let k = 0; k < 3; k++) h += `<i style="--x:${15 + k * 30}%;--d:${7 + k * 1.7}s;--w:${-k * 2.6}s;--s:${14 + (k % 2) * 6}px">${e}</i>`; return `<span class="elofx">${h}</span>`; }
 function abreLobby() {
   const cli = NET.on && !NET.host, fifa = cfg.jogo === 'fifa'; if (fifa) cfg.modo = 2; document.getElementById('lobby').classList.toggle('fifa', fifa);
   document.getElementById('modo').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('tipoP').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
@@ -798,7 +807,7 @@ function abreLobby() {
   for (const id of ['modo', 'nivel', 'lim']) { const el = document.getElementById(id); el.querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.v === cfg[id]); b.onclick = () => { if (cli) return; cfg[id] = +b.dataset.v; if (id === 'modo') completaBots(); abreLobby(); }; }); }
   for (const t of ['r', 'b']) {
     const el = document.getElementById(t === 'r' ? 'vR' : 'vB'), vs = SALA.vagas.filter(v => v.time === t);
-    let html = vs.map((v, iv) => `<div class="vaga ${v.eu ? 'eu' : ''} tr${TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop())}" style="--tc:${tier(v.pts || 0).cor}" data-i="${SALA.vagas.indexOf(v)}">${fifa && iv >= 2 ? '<span class="res">🪑 RESERVA</span>' : ''}<span class="tg">${tier(v.pts || 0).ic} ${tier(v.pts || 0).nome}</span>${dono && !v.eu ? `<button class="x" title="${v.bot ? 'tirar bot' : 'expulsar da sala'}">${v.bot ? '×' : '🚫'}</button>` : ''}<canvas width="168" height="168"></canvas><b class="nm">${esc(v.nome)}${v.dono ? ' 👑' : ''}</b><span class="st ${v.pronto ? 'ok' : ''}">${v.bot ? '🤖 bot' : v.pronto ? '✓ PRONTO' : 'esperando'}</span></div>`).join('');
+    let html = vs.map((v, iv) => `<div class="vaga ${v.eu ? 'eu' : ''} tr${TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop())}" style="--tc:${tier(v.pts || 0).cor}" data-i="${SALA.vagas.indexOf(v)}">${eloFx(TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop()))}${fifa && iv >= 2 ? '<span class="res">🪑 RESERVA</span>' : ''}<span class="tg">${tier(v.pts || 0).ic} ${tier(v.pts || 0).nome}</span>${dono && !v.eu ? `<button class="x" title="${v.bot ? 'tirar bot' : 'expulsar da sala'}">${v.bot ? '×' : '🚫'}</button>` : ''}<canvas width="168" height="168"></canvas><b class="nm">${esc(v.nome)}${v.dono ? ' 👑' : ''}</b><span class="st ${v.pronto ? 'ok' : ''}">${v.bot ? '🤖 bot' : v.pronto ? '✓ PRONTO' : 'esperando'}</span></div>`).join('');
     const euAqui = eu && eu.time === t;
     for (let k = vs.length; k < cap(); k++) html += `<div class="vaga vazia" data-t="${t}"><small>${fifa && k >= 2 ? '🪑 reserva livre' : 'vaga livre'}</small>${!euAqui ? `<button class="vb troca">${eu ? '↔ trocar pra cá' : '🪑 sentar aqui'}</button>` : ''}${dono ? '<button class="vb bot">🤖 pôr bot</button>' : ''}</div>`;
     el.innerHTML = html;
