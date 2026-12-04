@@ -503,7 +503,7 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;margin:0 2px;border:1px 
 <div id="placar"><span class="r" id="pr">0</span><span class="t" id="pt">3:00</span><span class="b" id="pb">0</span></div>
 <div id="aviso"></div>
 <button id="pausa" title="menu (Esc)">☰</button>
-<div id="hud" class="esc"><button id="hudVol" title="volume">🔊</button><button id="hudRender" title="se render">🏳️</button><button id="hudHF" title="high five (H)">✋</button></div><div id="faixaEsp">👁 ASSISTINDO</div><div id="replayTag">⏪ REPLAY <small>· espaço ou clique pra pular</small></div><div id="pingNet" style="display:none;position:fixed;bottom:14px;right:14px;z-index:8;font:800 12px system-ui;background:rgba(5,8,12,.6);border-radius:999px;padding:4px 10px;pointer-events:none"></div>
+<div id="hud" class="esc"><button id="hudVol" title="volume">🔊</button><button id="hudRender" title="se render">🏳️</button><button id="hudHF" title="high five (H)">✋</button></div><div id="faixaEsp">👁 ASSISTINDO</div><div id="replayTag">⏪ REPLAY</div><div id="pingNet" style="display:none;position:fixed;bottom:14px;right:14px;z-index:8;font:800 12px system-ui;background:rgba(5,8,12,.6);border-radius:999px;padding:4px 10px;pointer-events:none"></div>
 <div id="votoRender"></div><div id="stats" class="esc"></div>
 <div id="chat" class="esc"><div id="chatLog"></div><input id="chatTxt" maxlength="120" placeholder="Enter pra falar no chat" autocomplete="off"></div>
 <div class="tela esc" id="menuPausa" style="z-index:30;background:rgba(5,7,12,.55)!important"><div class="caixa" style="width:min(360px,100%);text-align:center">
@@ -624,7 +624,7 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;margin:0 2px;border:1px 
     <div class="lado"><button id="bLoja" class="mt"><span class="mi">🛒</span><span><b>LOJA</b><small>bola, roupa, chapéu, rastro…</small></span></button><button id="bRank" class="mt"><span class="mi">🏆</span><span><b>RANKING</b><small>teu elo e o top da galera</small></span></button></div>
     <button id="bTuto" class="mt" onclick="abreTuto()" style="grid-column:1/-1"><span class="mi">📖</span><span><b>TUTORIAL</b><small>controles, modos e como funciona o FIFA</small></span></button>
     <div class="lado"><button id="bAjustes">⚙️ ajustes</button><button id="bSairConta">🚪 sair da conta</button></div>
-    <p class="dica"><b>setas</b>/<b>WASD</b> anda · <b>X</b>/<b>espaço</b> chuta (segura pra carregar a força) · <b>Shift</b> domina · <b>H</b> high five · <b>Esc</b> pausa</p>
+    <p class="dica"><b>setas</b>/<b>WASD</b> anda · <b>X</b>/<b>espaço</b>/<b>clique</b> chuta (segura pra carregar a força) · <b>Shift</b> domina · <b>H</b> high five · <b>Esc</b> pausa</p>
   </div></div>
 </div>
 
@@ -711,6 +711,8 @@ addEventListener('keydown', e => { const digitando = e.target && /INPUT|TEXTAREA
   if (digitando) { if (e.code === 'Escape') e.target.blur(); return; }
   K[e.code] = true; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault(); if (e.code === 'Escape' && E && !E.fim) pausar(!E.menu); });
 addEventListener('keyup', e => { K[e.code] = false; });
+cv.addEventListener('mousedown', e => { if (e.button === 0) K.Mouse0 = true; });
+addEventListener('mouseup', e => { if (e.button === 0) K.Mouse0 = false; }); addEventListener('blur', () => { K.Mouse0 = false; });
 addEventListener('blur', () => { for (const k in K) K[k] = false; });
 const TQ = { x: 0, y: 0, chute: false, dom: false };
 const ehToque = matchMedia('(pointer:coarse)').matches;
@@ -737,7 +739,7 @@ function controle(j) { { const qs = querSairBot(j); if (qs) return qs; }
     if (E.menu || document.activeElement && document.activeElement.id === 'chatTxt') return { x: 0, y: 0, chute: false, corre: false };
     let x = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0), y = (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0);
     if (ehToque && (TQ.x || TQ.y)) { x = TQ.x; y = TQ.y; }
-    return { x, y, chute: !!(K.KeyX || K.Space || TQ.chute), corre: false, domina: !!(K.ShiftLeft || K.ShiftRight || TQ.dom) };
+    return { x, y, chute: !!(K.KeyX || K.Space || K.Mouse0 || TQ.chute), corre: false, domina: !!(K.ShiftLeft || K.ShiftRight || TQ.dom) };
   }
   if (j.ctrl === 3) { const i = NET.inputs[j.id] || {}; return { x: +i.x || 0, y: +i.y || 0, chute: !!i.c, corre: false, domina: !!i.d }; }
   if (j.ctrl === 2) return { x: (K.KeyL ? 1 : 0) - (K.KeyJ ? 1 : 0), y: (K.KeyK ? 1 : 0) - (K.KeyI ? 1 : 0), chute: !!K.KeyU, corre: !!K.KeyO };
@@ -802,7 +804,7 @@ function novaPartida(volta) { if (cfg.jogo !== 'fifa' && SALA) { const n = t => 
   E = { jogs, bola: { x: 0, y: 0, vx: 0, vy: 0, r: R_BOLA }, gols: { r: 0, b: 0 }, tempo: 0, max: cfg.jogo === 'fifa' ? 360 : cfg.tipo === 'tempo' && cfg.lim ? cfg.lim * 60 : 0, saida: 'r', boi: BOI, pwr: [], pwrT: 4, part: [], rastro: [], estado: 'saida', espera: 0, pausa: false, prorroga: false, fim: false };
   if (cfg.jogo === 'fifa') { const k = { r: 0, b: 0 }; for (const j of E.jogs) if (!j.banco) j.idx = k[j.time]++; }
   posicionar(); atualizaStats();
-  if (cfg.jogo === 'fifa' && !(NET.on && !NET.host) && Math.random() < 0.005) E.invasor = { em: 25 + Math.random() * (E.max ? Math.max(30, E.max - 40) : 150) };
+  if (cfg.jogo === 'fifa' && !(NET.on && !NET.host) && Math.random() < 0.01) E.invasor = { em: 25 + Math.random() * (E.max ? Math.max(30, E.max - 40) : 150) };
   E.remoto = NET.on && !NET.host; if (NET.host) { NET.inputs = {}; enviaTodos({ t: 'inicio', sala: SALA, cfg }); }
   fechaTelas();
   document.getElementById('toque').classList.toggle('on', ehToque);
@@ -927,7 +929,7 @@ function trave(o, r, px, py) {   // trave = disco parado
   const dx = o.x - px, dy = o.y - py, d = Math.hypot(dx, dy), min = r + 8;
   if (d >= min || d === 0) return;
   const nx = dx / d, ny = dy / d; o.x = px + nx * min; o.y = py + ny * min;
-  if (o === (E && E.bola) && Math.hypot(o.vx, o.vy) > .5 && performance.now() - (E.ultTrave || 0) > 120) { E.ultTrave = performance.now(); somTrave(); if (NET.host) enviaTodos({ t: 'trave' }); }
+  if (o === (E && E.bola) && Math.hypot(o.vx, o.vy) > .8 && performance.now() - (E.ultTrave || 0) > 350) { E.ultTrave = performance.now(); somTrave(); if (NET.host) enviaTodos({ t: 'trave' }); }
   const vn = o.vx * nx + o.vy * ny; if (vn < 0) { o.vx -= (1 + F.ricoTrave) * vn * nx; o.vy -= (1 + F.ricoTrave) * vn * ny; somBate(); }
 }
 function passo() {
@@ -1275,7 +1277,7 @@ function comecaReplay() { if (!E || REP.buf.length < 30) return semReplay(); con
 // online: o replay só pula quando TODO MUNDO da partida apertou
 function humanosOn() { return E.jogs.filter(j => j.ctrl === 1 || (j.ctrl === 3 && !j.caiu)).length || 1; }
 function tagPulo(n, tot) { const el = document.getElementById('replayTag'); if (!el._orig) el._orig = el.innerHTML; el.innerHTML = el._orig + (n ? ' · pular ' + n + '/' + tot : ''); }
-function pedePular() { if (!REP.on) return; if (!NET.on) return paraReplay(true); if (REP.votei) return; REP.votei = true; if (NET.host) registraPulo('eu'); else envia({ t: 'pula' }); }
+function pedePular() { return; if (!REP.on) return; if (!NET.on) return paraReplay(true); if (REP.votei) return; REP.votei = true; if (NET.host) registraPulo('eu'); else envia({ t: 'pula' }); }
 function registraPulo(id) { if (!REP.on || !E) return; E.pulos = E.pulos || new Set(); E.pulos.add(id); const n = E.pulos.size, tot = humanosOn(); tagPulo(n, tot); enviaTodos({ t: 'pulos', n, tot });
   if (n >= tot) { enviaTodos({ t: 'pulaRep' }); paraReplay(false); if (E.estado === 'gol') E.espera = Math.min(E.espera, .8); } }
 function paraReplay(pulou) { REP.votei = false; if (E) E.pulos = null; tagPulo(0); if (!REP.on) return; REP.on = false; REP.buf = []; document.getElementById('replayTag').style.display = 'none'; if (E && (!NET.on || NET.host) && E.estado === 'gol' && !E.fimEm) E.espera = Math.min(E.espera, .35); }
@@ -2348,7 +2350,7 @@ function cliRecebe(d) { if (!d || typeof d !== 'object') return;
   } }
 // estado do dono chega 30x/s; desenha ~80ms atrás interpolando entre dois estados (fica liso mesmo com a rede tremendo)
 function chegaEstado(d) { if (!E || E.fim) return; if (d.q) { if (d.q <= NET.qUlt && NET.qUlt - d.q < 600) return; NET.qUlt = d.q; } d._t = performance.now(); NET.snaps.push(d); if (NET.snaps.length > 12) NET.snaps.shift();
-  { const bx = d.b[0], by = d.b[1], w = CAMPO.w / 2, gh = CAMPO.gol / 2; if (CAMPO.gol > 0) for (const sx of [-1, 1]) for (const sy of [-1, 1]) if (Math.hypot(bx - sx * w, by - sy * gh) < E.bola.r + 8 + 6 && performance.now() - (E.ultTraveLocal || 0) > 300) { E.ultTraveLocal = performance.now(); somTrave(); } }
+  { const bx = d.b[0], by = d.b[1], w = CAMPO.w / 2, gh = CAMPO.gol / 2; if (CAMPO.gol > 0) for (const sx of [-1, 1]) for (const sy of [-1, 1]) if (Math.hypot(bx - sx * w, by - sy * gh) < E.bola.r + 8 + 8 && Math.hypot(d.b[2] - (E.bola._vx || 0), d.b[3] - (E.bola._vy || 0)) > 0.8 && performance.now() - (E.ultTraveLocal || 0) > 400) { E.ultTraveLocal = performance.now(); somTrave(); } }
   const B = E.bola, dv = Math.hypot(d.b[2] - (B._vx || 0), d.b[3] - (B._vy || 0)); if (dv > 2.6) somChute(); B._vx = d.b[2]; B._vy = d.b[3];
   E.gols = { r: d.g[0], b: d.g[1] }; E.tempo = d.tm; E.estado = d.es; E.paradaT = (d.pt || 0) / 10; E.prorroga = !!d.pr; E.pwr = d.pw.map(p => ({ t: p[0], x: p[1], y: p[2] }));
   E.invasor = d.iv ? { on: true, x: d.iv[0], y: d.iv[1] } : null; E.var = d.vr ? { lx: d.vr[0], ax: d.vr[1], imp: !!d.vr[2], ay: d.vr[3] } : null; E.bandeira = d.bd ? { lado: d.bd, ate: E.tempo + .3 } : null; if (d.jf) E.juizFala = { tx: d.jf, ate: E.tempo + .3 };
@@ -2371,7 +2373,7 @@ function prediz(ult) { const i = E.jogs.findIndex(x => x.ctrl === 1); if (i < 0)
   j.x = P.x; j.y = P.y; j.vx = P.vx; j.vy = P.vy; }
 function mandaInput() { interpola(); juizEInvasor(); for (const pt of E.part) passoPart(pt); E.part = E.part.filter(pt => pt.v > 0); if (E.shake > 0) E.shake -= 1 / 60;
   const j = E.jogs.find(x => x.ctrl === 1); if (!j) return;
-  const c = (E.menu || (document.activeElement && document.activeElement.id === 'chatTxt')) ? { x: 0, y: 0, chute: false } : (() => { let x = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0), y = (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0); if (ehToque && (TQ.x || TQ.y)) { x = TQ.x; y = TQ.y; } return { x, y, chute: !!(K.KeyX || K.Space || TQ.chute), domina: !!(K.ShiftLeft || K.ShiftRight || TQ.dom) }; })();
+  const c = (E.menu || (document.activeElement && document.activeElement.id === 'chatTxt')) ? { x: 0, y: 0, chute: false } : (() => { let x = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0), y = (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0); if (ehToque && (TQ.x || TQ.y)) { x = TQ.x; y = TQ.y; } return { x, y, chute: !!(K.KeyX || K.Space || K.Mouse0 || TQ.chute), domina: !!(K.ShiftLeft || K.ShiftRight || TQ.dom) }; })();
   NET.ctl = c;
   const k = c.x + ',' + c.y + ',' + (c.chute ? 1 : 0) + (c.domina ? 'd' : ''), ag = performance.now(); if (k !== NET.ultIn || ag - NET.tIn > (NET.srv ? 250 : 100)) { NET.ultIn = k; NET.tIn = ag; const mi = { t: 'in', x: r1(c.x), y: r1(c.y), c: c.chute ? 1 : 0, d: c.domina ? 1 : 0 }; if (NET.crap && NET.crap.open) try { NET.crap.send(mi); } catch (e) { envia(mi); } else envia(mi); } }
 // --- high five: encosta num parceiro e aperta H ---
