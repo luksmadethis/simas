@@ -397,6 +397,25 @@ table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
 @keyframes vgLenda{50%{filter:brightness(1.18)}}
 @keyframes vgCoroa{50%{transform:rotate(8deg) translateY(-4px)}}
 @keyframes vgTxt{to{background-position:200% 0}}
+
+/* ===== coisas animadas dentro das vagas, por elo ===== */
+#lobby .vaga[class*="tr"]>:not(.res){position:relative;z-index:1}
+#lobby .vaga[class*="tr"]::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;border-radius:inherit;overflow:hidden}
+#lobby .vaga.tr0::before{content:"🪰";inset:auto;left:20%;top:30%;font-size:13px;animation:vMosca 3.2s ease-in-out infinite}
+#lobby .vaga.tr1::before{background:radial-gradient(circle,#ffb347 0 1.3px,transparent 2px) 0 0/37px 53px,radial-gradient(circle,#ff7a1a 0 1px,transparent 1.6px) 18px 20px/29px 41px;opacity:.55;animation:vFaisca 1.6s linear infinite}
+#lobby .vaga.tr2::before{background:radial-gradient(circle,rgba(227,160,102,.55) 0 1.5px,transparent 2.5px) 0 0/43px 47px,radial-gradient(circle,rgba(205,127,50,.4) 0 1px,transparent 2px) 21px 11px/31px 37px;animation:vSobe 6s linear infinite}
+#lobby .vaga.tr3::before{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 48%,rgba(255,255,255,.05) 55%,transparent 65%) 0 0/300% 100%,radial-gradient(circle,rgba(255,255,255,.35) 0 1px,transparent 2px) 0 0/41px 59px;animation:vBrilho 3s ease-in-out infinite}
+#lobby .vaga.tr4::before{background:radial-gradient(circle,#ffe27a 0 2px,transparent 3px) 0 0/33px 61px,radial-gradient(circle,#ffd23f 0 1.4px,transparent 2.4px) 15px 30px/47px 53px,radial-gradient(circle,#fff6c0 0 1px,transparent 2px) 7px 12px/23px 41px,linear-gradient(115deg,transparent 40%,rgba(255,230,140,.18) 50%,transparent 60%) 0 0/300% 100%;animation:vOuro 4s linear infinite}
+#lobby .vaga.tr5::before{background:radial-gradient(circle,#fff 0 1.5px,transparent 2.5px) 0 0/31px 43px,radial-gradient(circle,#7fe7ff 0 2px,transparent 3px) 13px 21px/53px 61px,radial-gradient(circle,#bfefff 0 1px,transparent 2px) 5px 9px/19px 29px,radial-gradient(80% 60% at 50% 110%,rgba(59,130,246,.35),transparent 70%);animation:vDiam 5s linear infinite,vPisca 1.3s ease-in-out infinite}
+#lobby .vaga.tr6::before{background:radial-gradient(circle,#fff 0 1.5px,transparent 2.5px) 0 0/29px 37px,radial-gradient(circle,#ffd23f 0 2px,transparent 3px) 11px 17px/47px 53px,radial-gradient(circle,#ff6ec7 0 1.6px,transparent 2.6px) 5px 25px/37px 41px,conic-gradient(from var(--ang),rgba(228,3,3,.22),rgba(255,140,0,.22),rgba(255,237,0,.18),rgba(0,193,58,.2),rgba(42,107,255,.22),rgba(155,43,194,.25),rgba(228,3,3,.22));animation:vLenda 3s linear infinite,vgGira 4s linear infinite,vPisca 1s ease-in-out infinite}
+@keyframes vMosca{0%{transform:translate(0,0) rotate(0)}20%{transform:translate(50px,-20px) rotate(40deg)}40%{transform:translate(20px,60px) rotate(-30deg)}60%{transform:translate(70px,90px) rotate(90deg)}80%{transform:translate(-5px,40px) rotate(-60deg)}100%{transform:translate(0,0) rotate(0)}}
+@keyframes vFaisca{to{background-position:0 53px,18px 61px}}
+@keyframes vSobe{to{background-position:0 -94px,21px -63px}}
+@keyframes vBrilho{0%{background-position:100% 0,0 0}100%{background-position:-100% 0,0 -59px}}
+@keyframes vOuro{to{background-position:0 122px,15px 136px,7px 94px,-200% 0}}
+@keyframes vDiam{to{background-position:31px 86px,-40px 82px,5px 67px,0 0}}
+@keyframes vLenda{to{background-position:0 -74px,11px 123px,42px 25px,0 0}}
+@keyframes vPisca{50%{opacity:.6}}
 </style>
 </head>
 <body>
@@ -1298,6 +1317,7 @@ function discoJogador(g, j, ima, tAnim) {
   const L = j.look || {}, tt = tAnim ?? T;
   const uni = L.uni ? (ITEM[L.uni] || {}).ef : null;
   if (L.borda) desenhaBorda(g, j.x, j.y, j.r, (ITEM[L.borda] || {}).ef, tt, false);
+  if (L.chapeu && (ITEM[L.chapeu] || {}).ic === '🛵') bagCostas(g, j.x, j.y, j.r);
   g.save(); g.beginPath(); g.arc(j.x, j.y, j.r, 0, 7); g.clip();
   g.fillStyle = COR[j.time]; g.fillRect(j.x - j.r, j.y - j.r, j.r * 2, j.r * 2);
   if (uni === 'listra') { g.fillStyle = 'rgba(255,255,255,.55)'; for (let k = -2; k <= 2; k++) g.fillRect(j.x + k * j.r * .4 - 2, j.y - j.r, 4, j.r * 2); }
@@ -1492,6 +1512,12 @@ function celebra(fx, x, y, L, ax, ay, esc) {
   }
 }
 // chapéus desenhados de verdade, sentados no topo do boneco (inclina com o movimento)
+function bagCostas(g, x, y, r) { const s = r, w2 = s * 1.7, h2 = s * 1.45; g.save(); g.translate(x + s * .55, y - s * .6); g.rotate(.16);
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(-w2 / 2 + 4, -h2 / 2 + 5, w2, h2);
+  g.fillStyle = '#d0142f'; g.fillRect(-w2 / 2, -h2 / 2, w2, h2); g.fillStyle = '#ee2a48'; g.fillRect(-w2 / 2, -h2 / 2, w2, h2 * .2); g.fillStyle = '#a30d24'; g.fillRect(w2 / 2 - w2 * .14, -h2 / 2, w2 * .14, h2);
+  g.fillStyle = '#d9dde2'; g.fillRect(-w2 / 2, h2 * .12, w2, h2 * .08);
+  g.fillStyle = '#fff'; g.font = `italic 900 ${s * .34}px system-ui`; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText('iFome', w2 / 2 - w2 * .17, -h2 * .2);
+  g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 1.5; g.strokeRect(-w2 / 2, -h2 / 2, w2, h2); g.restore(); }
 function desenhaChapeu(g, ic, x, y, r, t, vx) {
   const C2 = (c, a, b, rr3) => { g.fillStyle = c; g.beginPath(); g.arc(a, b, rr3, 0, 7); g.fill(); };
   const s = r, rr2 = (a, b, c, d, e) => { g.beginPath(); g.roundRect(a, b, c, d, e); };
@@ -1515,17 +1541,9 @@ function desenhaChapeu(g, ic, x, y, r, t, vx) {
     case '🏴‍☠️': sombra(s * .9); g.fillStyle = '#111'; g.beginPath(); g.moveTo(-s * 1.05, 0); g.quadraticCurveTo(-s * .6, -s * .35, -s * .45, -s * .95); g.quadraticCurveTo(0, -s * .7, s * .45, -s * .95); g.quadraticCurveTo(s * .6, -s * .35, s * 1.05, 0); g.quadraticCurveTo(0, -s * .2, -s * 1.05, 0); g.fill(); g.strokeStyle = '#d4a017'; g.lineWidth = s * .06; g.stroke(); emo(g, '💀', 0, -s * .45, s * .45); break;
     case '🎅': sombra(s * .7); g.fillStyle = '#dc2626'; g.beginPath(); g.moveTo(-s * .65, 0); g.quadraticCurveTo(-s * .2, -s * 1.2, s * .5 + Math.sin(t * 3) * s * .1, -s * .9); g.lineTo(s * .65, 0); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-s * .75, -s * .2, s * 1.5, s * .3, s * .15); g.fill(); C2('#fff', s * .55 + Math.sin(t * 3) * s * .1, -s * .9, s * .18); break;
     case '🥷': { g.fillStyle = '#111'; g.fillRect(-s * .85, -s * .1, s * 1.7, s * .3); for (const k of [0, 1]) { g.beginPath(); g.moveTo(s * .8, 0); g.quadraticCurveTo(s * 1.2, s * (.1 + k * .2) + Math.sin(t * 8 + k) * s * .15, s * 1.6, s * (.15 + k * .25) + Math.sin(t * 9 + k) * s * .2); g.lineTo(s * 1.6, s * (.28 + k * .25) + Math.sin(t * 9 + k) * s * .2); g.quadraticCurveTo(s * 1.2, s * (.25 + k * .2), s * .8, s * .2); g.fill(); } g.fillStyle = '#9ca3af'; g.fillRect(-s * .2, -s * .07, s * .4, s * .24); break; }
-    case '🛵': { const w2 = s * 1.25, h2 = s * 1.15; g.translate(s * .62, s * .55); g.rotate(.18);
-      g.strokeStyle = '#1b1b1b'; g.lineWidth = s * .12; g.beginPath(); g.moveTo(-w2 * .35, -h2 * .2); g.quadraticCurveTo(-w2 * .9, s * .1, -w2 * .75, s * .7); g.moveTo(-w2 * .35, -h2 * .75); g.quadraticCurveTo(-w2 * 1.1, -h2 * .6, -w2 * 1.05, -h2 * .05); g.stroke();
-      g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.roundRect(-w2 / 2 + 4, -h2 + 5, w2, h2, 3); g.fill();
-      g.fillStyle = '#d0142f'; g.beginPath(); g.roundRect(-w2 / 2, -h2, w2, h2, 3); g.fill();
-      g.fillStyle = '#a30d24'; g.fillRect(w2 / 2 - w2 * .16, -h2 + 3, w2 * .16 - 2, h2 - 6);
-      g.fillStyle = '#ee2a48'; g.beginPath(); g.roundRect(-w2 / 2, -h2, w2, h2 * .22, [3, 3, 0, 0]); g.fill();
-      g.strokeStyle = '#111'; g.lineWidth = s * .07; g.beginPath(); g.moveTo(-w2 * .18, -h2); g.quadraticCurveTo(0, -h2 - s * .25, w2 * .18, -h2); g.stroke();
-      g.fillStyle = '#d9dde2'; g.fillRect(-w2 / 2, -h2 * .2, w2, h2 * .09); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(-w2 / 2, -h2 * .2, w2, h2 * .03);
-      g.fillStyle = '#fff'; g.font = `italic 900 ${s * .32}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('iFome', -w2 * .07, -h2 * .55);
-      g.strokeStyle = '#fff'; g.lineWidth = s * .05; g.beginPath(); g.arc(-w2 * .07, -h2 * .5, s * .22, .5, Math.PI - .5); g.stroke();
-      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.beginPath(); g.roundRect(-w2 / 2 + .5, -h2 + .5, w2 - 1, h2 - 1, 3); g.stroke(); break; }
+    case '🛵': { g.rotate(-Math.max(-.35, Math.min(.35, vx * .06))); g.translate(0, s * .78); g.strokeStyle = '#1b1b1b'; g.lineWidth = s * .13; g.lineCap = 'round';
+      for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * s * .42, -s * .9); g.quadraticCurveTo(sx * s * .62, 0, sx * s * .38, s * .86); g.stroke(); }
+      g.strokeStyle = '#d9dde2'; g.lineWidth = s * .05; for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * s * .5, -s * .3); g.lineTo(sx * s * .57, s * .1); g.stroke(); } break; }
     case '🌸': for (let k = 0; k < 7; k++) { const a = Math.PI + k / 6 * Math.PI; emo(g, k % 2 ? '🌸' : '🌼', Math.cos(a) * s * .75, Math.sin(a) * s * .3 - s * .05, s * .48); } break;
     case '🍺': case '🌽': case '🚕': case '🐔': case '🦆': case '🍄': case '🎀': case '🎃': case '🐸': sombra(s * .45); emo(g, ic, 0, -s * .4 + Math.sin(t * 3) * s * .04, s * 1.2); break;
     default: g.restore(); g.save(); g.translate(x + r * 1.02, y + r * .3 + Math.sin(t * 2) * r * .05); g.rotate(-.2); emo(g, ic, 0, 0, s * .95);
