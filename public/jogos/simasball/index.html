@@ -779,7 +779,7 @@ function somApito(n = 1) { try { AC = AC || new AudioContext(); for (let i = 0; 
 
 // ---------- partida ----------
 function meuTime() { const v = SALA && SALA.vagas.find(x => x.eu); return v ? v.time : 'r'; }
-function novaPartida(volta) { aplicaTimes(); document.body.classList.remove('emLobby');
+function novaPartida(volta) { if (cfg.jogo !== 'fifa' && SALA) { const n = t => SALA.vagas.filter(v => v.time === t).length; cfg.modo = Math.max(1, Math.min(4, Math.max(n('r'), n('b')))); } aplicaTimes(); document.body.classList.remove('emLobby');
   CAMPO = montaCampo(); const BOI = cfg.jogo === 'boiolagem';
   const jogs = [], idx = { r: 0, b: 0 };
   const nT = { r: 0, b: 0 };
@@ -810,7 +810,7 @@ function criarSalaLocal() {
   completaBots(); abreLobby();
 }
 // bots só entram quando alguém põe na mão; aqui só tira bot que sobrou quando o tamanho diminui
-const cap = () => cfg.jogo === 'fifa' ? 4 : cfg.modo;
+const cap = () => 4;
 function completaBots() { for (const t of ['r', 'b']) { let n = SALA.vagas.filter(v => v.time === t).length; for (let i = SALA.vagas.length - 1; i >= 0 && n > cap(); i--) { const v = SALA.vagas[i]; if (v.time === t && v.bot) { SALA.vagas.splice(i, 1); n--; } } } }
 function botNovo(t) { const usados = new Set(SALA.vagas.map(v => v.nome.toLowerCase())); const n = NOMES_BOT.find(x => !usados.has(x.toLowerCase())) || 'Bot'; SALA.vagas.push({ time: t, nome: n, bot: true, pronto: true, look: lookBot(), pts: Math.floor(Math.random() * 1600) }); }
 const CURTO = { classico: 'futebol raiz do HaxBall', grandao: 'campo grande, pra 3x3 e 4x4', fifa: 'juiz, VAR, cartão e 2 tempos', boiolagem: 'purpurina, power-up e abraço 💕',
@@ -833,12 +833,13 @@ function miniCampo(cv, jogo, mapa) { const x = cv.getContext('2d'), W2 = cv.widt
 const ELO_FX = ['💩', '🔩', '🥉', '🥈', '🪙', '💎', '👑'];
 function eloFx(i) { const e = ELO_FX[i] || ''; let h = ''; for (let k = 0; k < 3; k++) h += `<i style="--x:${15 + k * 30}%;--d:${7 + k * 1.7}s;--w:${-k * 2.6}s;--s:${14 + (k % 2) * 6}px">${e}</i>`; return `<span class="elofx">${h}</span>`; }
 function abreLobby() {
-  const cli = NET.on && !NET.host, fifa = cfg.jogo === 'fifa'; if (fifa) cfg.modo = 2; document.getElementById('lobby').classList.toggle('fifa', fifa);
-  document.getElementById('modo').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('tipoP').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
+  const cli = NET.on && !NET.host, fifa = cfg.jogo === 'fifa'; if (fifa) cfg.modo = 2; document.getElementById('lobby').classList.toggle('fifa', true); document.getElementById('modo').parentElement.style.display = 'none';
+   document.getElementById('tipoP').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
+  document.getElementById('nivel').parentElement.style.display = SALA.vagas.some(v => v.bot) ? '' : 'none';
   const eu = SALA.vagas.find(v => v.eu); if (eu) { eu.look = meuLook(); eu.pts = SAVE.pts; eu.nome = NOME(); }
   const dono = !NET.on || NET.host;
   document.getElementById('salaNome').textContent = '🏟️ ' + SALA.nome;
-  document.getElementById('salaInfo').textContent = MODOS[cfg.jogo].ic + ' ' + MODOS[cfg.jogo].nome + (MODOS[cfg.jogo].mapas ? ' · ' + MAPAS[cfg.mapa].nome : '') + ' · ' + cfg.modo + 'x' + cfg.modo;
+  document.getElementById('salaInfo').textContent = MODOS[cfg.jogo].ic + ' ' + MODOS[cfg.jogo].nome + (MODOS[cfg.jogo].mapas ? ' · ' + MAPAS[cfg.mapa].nome : '') + ' · ' + (cfg.jogo === 'fifa' ? '2x2 + reservas' : SALA.vagas.filter(v => v.time === 'r').length + 'x' + SALA.vagas.filter(v => v.time === 'b').length);
   const J = document.getElementById("modoJogo"); J.innerHTML = Object.entries(MODOS).map(([k, m]) => `<button data-v="${k}" class="mini ${k === cfg.jogo ? 'on' : ''}"><canvas width="152" height="92"></canvas><b>${m.nome.replace('Modo ', '')}</b><small>${CURTO[k] || ''}</small></button>`).join('');
   const M = document.getElementById('mapa'); M.innerHTML = Object.entries(MAPAS).map(([k, m]) => `<button data-v="${k}" class="mini ${k === cfg.mapa ? 'on' : ''}"><canvas width="152" height="92"></canvas><b>${m.nome}</b><small>${k === 'classico' ? 'o gramado de sempre' : CURTO[k] || ''}</small></button>`).join('');
   J.querySelectorAll('button').forEach(b => miniCampo(b.querySelector('canvas'), b.dataset.v, MODOS[b.dataset.v].mapas ? cfg.mapa : 'classico')); M.querySelectorAll('button').forEach(b => miniCampo(b.querySelector('canvas'), cfg.jogo, b.dataset.v));
