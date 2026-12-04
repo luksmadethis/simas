@@ -505,7 +505,7 @@ addEventListener('resize', tam); tam();
 const K = {};
 addEventListener('keydown', e => { const digitando = e.target && /INPUT|TEXTAREA/.test(e.target.tagName);
   if (e.code === 'Enter' && !digitando && chatVisivel()) { e.preventDefault(); document.getElementById('chatTxt').focus(); return; }
-  if (!digitando && REP.on && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) { e.preventDefault(); paraReplay(true); return; }
+  if (!digitando && REP.on && (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape')) { e.preventDefault(); pedePular(); return; }
   if (!digitando && e.code === 'KeyH' && E && !E.fim) { pedeHF(); return; }
   if (!digitando && E && E.voto && !E.voto.euVotei && (e.code === 'KeyY' || e.code === 'KeyN')) { NET.on ? votaOn(e.code === 'KeyY') : votaEu(e.code === 'KeyY'); return; }
   if (digitando) { if (e.code === 'Escape') e.target.blur(); return; }
@@ -935,12 +935,24 @@ function trocaJog(ent, sai) { const h = CAMPO.h / 2; ent.banco = false; ent.idx 
 function colocaBanco(j) { const lado = j.time === 'r' ? -1 : 1, lista = E.jogs.filter(o => o.time === j.time && o.banco), k = lista.indexOf(j); j.x = lado * (CAMPO.w * .18 + 34 * k + 40); j.y = -(CAMPO.h / 2 + CAMPO.borda + 46); j.vx = j.vy = 0; }
 // estádio do FIFA: arquibancada com torcida (desenhada uma vez), banco de reservas, técnicos, bandeirinhas e bandeiras de escanteio
 let _arq = null;
-function desenhaEstadio(g) { const w = CAMPO.w / 2 + CAMPO.borda, h = CAMPO.h / 2 + CAMPO.borda, P = 78;
-  if (!_arq || _arq.w !== w || _arq.h !== h) { const c = document.createElement('canvas'), W2 = (w + P) * 2, H2 = (h + P) * 2; c.width = W2; c.height = H2; const x = c.getContext('2d');
-    x.fillStyle = '#121720'; x.fillRect(0, 0, W2, H2); for (let k = 1; k < 4; k++) { x.strokeStyle = 'rgba(255,255,255,.045)'; x.lineWidth = 1; const q = k * P / 4; x.strokeRect(q, q, W2 - q * 2, H2 - q * 2); }
-    x.fillStyle = '#0b0f15'; x.fillRect(P - 4, P - 4, W2 - P * 2 + 8, H2 - P * 2 + 8);
-    x.font = '900 18px system-ui'; x.fillStyle = 'rgba(255,255,255,.12)'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('S I M A S B A L L   A R E N A', W2 / 2, H2 - P / 2); _arq = { w, h, c }; }
-  g.drawImage(_arq.c, -w - P, -h - P);
+function desenhaEstadio(g) { const w = CAMPO.w / 2 + CAMPO.borda, h = CAMPO.h / 2 + CAMPO.borda, P = 150, chave = w + '|' + h + '|' + COR.r + COR.b + nomeTime('r') + nomeTime('b');
+  if (!_arq || _arq.k !== chave) { const W2 = (w + P) * 2, H2 = (h + P) * 2, fr = [];
+    for (let f = 0; f < 2; f++) { const c = document.createElement('canvas'); c.width = W2; c.height = H2; const x = c.getContext('2d');
+      x.fillStyle = '#10141c'; x.fillRect(0, 0, W2, H2);
+      // degraus
+      for (let k = 0; k < 10; k++) { const q = k * P / 10; x.strokeStyle = k % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.25)'; x.lineWidth = P / 10; x.strokeRect(q + P / 20, q + P / 20, W2 - q * 2 - P / 10, H2 - q * 2 - P / 10); }
+      // torcedores: metade esquerda = time da esquerda, direita = time da direita
+      let n = 0; for (let yy = 8; yy < H2; yy += 13) for (let xx = 8; xx < W2; xx += 12) { n++; if (xx > P - 6 && xx < W2 - P + 6 && yy > P - 6 && yy < H2 - P + 6) continue; if ((n * 37) % 11 === 0) continue;
+        const t = xx < W2 / 2 ? 'r' : 'b', pula = ((n * 13 + f) % 3 === 0) ? -3 : 0, cor = (n * 7) % 5 === 0 ? '#ffffff' : COR[t];
+        x.fillStyle = cor; x.globalAlpha = .85; x.fillRect(xx - 4, yy - 2 + pula, 8, 7); x.globalAlpha = 1; x.fillStyle = ['#f1c27d', '#c68642', '#8d5524', '#e0ac69'][n % 4]; x.beginPath(); x.arc(xx, yy - 5 + pula, 3, 0, 7); x.fill();
+        if (pula && n % 4 === 0) { x.fillStyle = cor; x.fillRect(xx + 3, yy - 12 + pula, 2, 6); } }
+      // bandeirões com o nome do time
+      x.font = '900 22px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      const faixa = (t, cx, cy, rot) => { x.save(); x.translate(cx, cy); x.rotate(rot); const tx = nomeTime(t), tw = x.measureText(tx).width + 40, ond = f ? 3 : -3; x.fillStyle = COR[t]; x.beginPath(); x.moveTo(-tw / 2, -18 + ond); x.quadraticCurveTo(0, -18 - ond, tw / 2, -18 + ond); x.lineTo(tw / 2, 18 + ond); x.quadraticCurveTo(0, 18 - ond, -tw / 2, 18 + ond); x.fill(); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 3; x.stroke(); x.fillStyle = COR[t] === '#ffffff' || COR[t] === '#ffd23f' || COR[t] === '#a3e635' ? '#111' : '#fff'; x.fillText(tx, 0, ond); x.restore(); };
+      for (const [t, sx] of [['r', .25], ['b', .75]]) { faixa(t, W2 * sx, P * .45, 0); faixa(t, W2 * sx, H2 - P * .45, 0); faixa(t, sx < .5 ? P * .45 : W2 - P * .45, H2 / 2, sx < .5 ? -Math.PI / 2 : Math.PI / 2); }
+      x.fillStyle = '#0b0f15'; x.fillRect(P - 4, P - 4, W2 - P * 2 + 8, H2 - P * 2 + 8); fr.push(c); }
+    _arq = { k: chave, fr }; }
+  g.drawImage(_arq.fr[Math.floor(T * 3) % 2], -w - P, -h - P);
   // banco (na arquibancada) + área técnica tracejada na lateral de cima
   const hh = CAMPO.h / 2, bd = CAMPO.borda;
   for (const t of ['r', 'b']) { const [x0, x1] = zonaBanco(t), by = -(hh + bd + 46); g.fillStyle = 'rgba(255,255,255,.05)'; g.beginPath(); g.roundRect(t === 'r' ? -CAMPO.w * .18 - 40 - 34 * 3 - 20 : CAMPO.w * .18 + 20, by - 20, 34 * 3 + 40, 40, 10); g.fill(); g.fillStyle = COR[t]; g.fillRect(t === 'r' ? -CAMPO.w * .18 - 40 - 34 * 3 - 20 : CAMPO.w * .18 + 20, by + 18, 34 * 3 + 40, 3);
@@ -1039,7 +1051,13 @@ let T = 0;
 const REP = { buf: [], on: false, ini: 0, de: 0, ate: 0, vel: .6 };
 function gravaReplay() { if (!E || REP.on) return; const ag = performance.now(); REP.buf.push({ t: ag, j: E.jogs.map(j => [j.x, j.y, j.r]), b: [E.bola.x, E.bola.y] }); while (REP.buf.length && ag - REP.buf[0].t > 5000) REP.buf.shift(); }
 function comecaReplay() { if (!E || REP.buf.length < 30) return; const fimT = performance.now(); setTimeout(() => { if (!E || E.fim) return; REP.frames = REP.buf.filter(f => f.t >= fimT - 3200); if (REP.frames.length < 20) return; REP.on = true; REP.ini = performance.now(); REP.de = REP.frames[0].t; REP.ate = REP.frames[REP.frames.length - 1].t; document.getElementById('replayTag').style.display = 'block'; }, 1400); }
-function paraReplay(pulou) { if (!REP.on) return; REP.on = false; REP.buf = []; document.getElementById('replayTag').style.display = 'none'; if (pulou && E && !NET.on && E.estado === 'gol') E.espera = Math.min(E.espera, .8); }
+// online: o replay só pula quando TODO MUNDO da partida apertou
+function humanosOn() { return E.jogs.filter(j => j.ctrl === 1 || (j.ctrl === 3 && !j.caiu)).length || 1; }
+function tagPulo(n, tot) { const el = document.getElementById('replayTag'); if (!el._orig) el._orig = el.innerHTML; el.innerHTML = el._orig + (n ? ' · pular ' + n + '/' + tot : ''); }
+function pedePular() { if (!REP.on) return; if (!NET.on) return paraReplay(true); if (REP.votei) return; REP.votei = true; if (NET.host) registraPulo('eu'); else envia({ t: 'pula' }); }
+function registraPulo(id) { if (!REP.on || !E) return; E.pulos = E.pulos || new Set(); E.pulos.add(id); const n = E.pulos.size, tot = humanosOn(); tagPulo(n, tot); enviaTodos({ t: 'pulos', n, tot });
+  if (n >= tot) { enviaTodos({ t: 'pulaRep' }); paraReplay(false); if (E.estado === 'gol') E.espera = Math.min(E.espera, .8); } }
+function paraReplay(pulou) { REP.votei = false; if (E) E.pulos = null; tagPulo(0); if (!REP.on) return; REP.on = false; REP.buf = []; document.getElementById('replayTag').style.display = 'none'; if (pulou && E && !NET.on && E.estado === 'gol') E.espera = Math.min(E.espera, .8); }
 function frameReplay() { const tt = REP.de + (performance.now() - REP.ini) * REP.vel; if (tt >= REP.ate) { paraReplay(false); return null; } const F2 = REP.frames; let i = 1; while (i < F2.length - 1 && F2[i].t < tt) i++; const a = F2[i - 1], b = F2[i], k = b.t > a.t ? Math.min(1, (tt - a.t) / (b.t - a.t)) : 1; return { j: b.j.map((q, n) => [a.j[n][0] + (q[0] - a.j[n][0]) * k, a.j[n][1] + (q[1] - a.j[n][1]) * k, q[2]]), b: [a.b[0] + (b.b[0] - a.b[0]) * k, a.b[1] + (b.b[1] - a.b[1]) * k] }; }
 function desenhar() {
   if (REP.on && E) { const f = frameReplay(); if (f) { const sv = E.jogs.map(j => [j.x, j.y, j.r]), sb = [E.bola.x, E.bola.y], sr = E.rastro, sp = E.part; E.jogs.forEach((j, n) => { if (f.j[n]) { j.x = f.j[n][0]; j.y = f.j[n][1]; j.r = f.j[n][2]; } }); E.bola.x = f.b[0]; E.bola.y = f.b[1]; E.rastro = []; E.part = [];
@@ -1862,7 +1880,7 @@ document.getElementById('fechaAjustes').onclick = () => document.getElementById(
 })();
 document.getElementById('pausa').onclick = () => { if (E) pausar(!E.menu); };
 document.getElementById('hudHF').onclick = pedeHF;
-document.getElementById('replayTag').onclick = () => paraReplay(true); addEventListener('pointerdown', () => { if (REP.on) paraReplay(true); });
+document.getElementById('replayTag').onclick = () => pedePular(); addEventListener('pointerdown', () => { if (REP.on) pedePular(); });
 document.getElementById('mpVoltar').onclick = () => pausar(false);
 document.getElementById('mpAjustes').onclick = abreAjustes; document.getElementById('hudVol').onclick = abreAjustes;
 document.getElementById('mpRender').onclick = () => { pausar(false); pedeRender(); }; document.getElementById('hudRender').onclick = pedeRender;
@@ -1926,6 +1944,7 @@ function hostRecebe(c, d) { if (!d || typeof d !== 'object') return; const v = S
       break;
     case 'assistir': if (v && !SALA.emJogo) { SALA.vagas.splice(SALA.vagas.indexOf(v), 1); SALA.esp.push({ id: c.peer, nome: v.nome }); atualizaSala(); } break;
     case 'chat': chatMsg(String(d.nome).slice(0, 16), String(d.txt).slice(0, 120), d.cor); enviaTodos(d, c.peer); break;
+    case 'pula': registraPulo(c.peer); break;
     case 'in': NET.inputs[c.peer] = d; break;
     case 'hf': if (E && !E.fim && v) { const j = E.jogs.find(x => x.id === c.peer); if (j) highFive(j); } break;
     case 'render': if (E && !E.fim && v) iniciaVoto(v.time, v.nome); break;
@@ -1986,6 +2005,8 @@ function cliRecebe(d) { if (!d || typeof d !== 'object') return;
     case 'st': chegaEstado(d); break;
     case 'gol': if (!E) break; E.gols = d.g; comecaReplay(); { const it = d.come ? ITEM[d.come] : null; aviso(E.boi ? 'GOOOL VIADÍSSIMO! 🏳️‍🌈' : 'GOOOL!', (d.nome ? d.nome + ' fez' : '') + (it && it.txt ? ' · ' + it.txt : ''), COR[d.time], 2); somGol();
       if (it && it.fx) celebra(it.fx, d.bx, d.by, E.part, CAMPO.w / 2, CAMPO.h / 2, 1); else if (E.boi) celebra('confete', d.bx, d.by, E.part, CAMPO.w / 2, CAMPO.h / 2, 1); } atualizaPlacar(); break;
+    case 'pulos': tagPulo(d.n, d.tot); break;
+    case 'pulaRep': paraReplay(false); break;
     case 'apito': somApito(); NET.pred = null; paraReplay(false); break;
     case 'trave': somTrave(); break;
     case 'aviso': aviso(d.a, d.b, d.c, d.d); if (d.ap) somApito(d.ap); break;
