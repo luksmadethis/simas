@@ -254,6 +254,17 @@ input{background:rgba(0,0,0,.35)!important;border:1px solid var(--ln2)!important
 #lobby.fifa .vaga canvas{width:48px!important;height:48px!important}
 #lobby.fifa .vaga button{font-size:10px!important;padding:4px 6px!important}
 @media (max-height:820px){#lobby .vaga{min-height:100px!important}#lobby .vaga canvas{width:48px;height:48px}.lobbyBox{padding:14px 16px!important}.cfgStrip{gap:8px!important}.mini canvas{height:36px}}
+
+/* sala larga: times na esquerda, config na direita */
+@media (min-width:1000px){
+#lobby .lobbyBox{width:min(1600px,96vw)!important;display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:18px;align-items:start}
+#lobby .lobbyBox>*{grid-column:1/-1}
+#lobby .lobbyBox>.arena{grid-column:1;grid-row:2}
+#lobby .lobbyBox>.cfgStrip{grid-column:2;grid-row:2;margin-top:0!important}
+#lobby .lobbyBox>.arena{grid-template-columns:1fr!important;row-gap:10px}
+#lobby .lobbyBox>.arena .vsBox{display:none}
+#lobby .mini{width:auto;flex:1 1 88px}
+}
 </style>
 </head>
 <body>
