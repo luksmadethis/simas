@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="build" content="1796416850">
+<meta name="build" content="1796417074">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SimasBall · Open Beta v2.0</title>
@@ -1294,11 +1294,11 @@ function desenhar() {
   desenharReal(); desenhaEsp(); }
 
 // espectadores andando do lado de fora do campo (não encostam em nada)
-function limEsp(x, y) { if (!E) return [x, y]; const tw = E._tw || CAMPO.w + CAMPO.borda * 2 + 100 + (cfg.jogo === 'fifa' ? 150 : 0), th = E._th || CAMPO.h + CAMPO.borda * 2 + 70 + (cfg.jogo === 'fifa' ? 150 : 0), mx = tw / 2 - 14, my = th / 2 - 14, fx = CAMPO.w / 2 + CAMPO.borda + 16, fy = CAMPO.h / 2 + CAMPO.borda + 16;
+function limEsp(x, y) { if (!E) return [x, y]; const tw = E._tw || CAMPO.w + CAMPO.borda * 2 + 100 + (cfg.jogo === 'fifa' ? 150 : 0), th = E._th || CAMPO.h + CAMPO.borda * 2 + 70 + (cfg.jogo === 'fifa' ? 150 : 0), mx = tw / 2 - 14, my = th / 2 - 14, fx = CAMPO.w / 2 + 14, fy = CAMPO.h / 2 + 14;
   x = Math.max(-mx, Math.min(mx, x)); y = Math.max(-my, Math.min(my, y));
   if (Math.abs(x) < fx && Math.abs(y) < fy) { const dx = fx - Math.abs(x), dy = fy - Math.abs(y); if (dx < dy) x = Math.sign(x || 1) * fx; else y = Math.sign(y || 1) * fy; }
   return [x, y]; }
-function moveEsp() { if (!E || E.fim || !NET.esp) return; if (!NET.ep) { const p = limEsp(-CAMPO.w / 2, -CAMPO.h / 2 - 999); NET.ep = { x: p[0], y: p[1] }; }
+function moveEsp() { if (!E || E.fim || !NET.esp) return; if (!NET.ep) { const p = limEsp(-CAMPO.w / 4, CAMPO.h / 2 + 30); NET.ep = { x: p[0], y: p[1] }; }
   const chat = document.activeElement && document.activeElement.id === 'chatTxt'; let x = 0, y = 0;
   if (!chat && !E.menu) { x = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0); y = (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0); if (ehToque && (TQ.x || TQ.y)) { x = TQ.x; y = TQ.y; } }
   const m = Math.hypot(x, y) || 1; const p = limEsp(NET.ep.x + x / m * 3.2, NET.ep.y + y / m * 3.2); NET.ep.x = p[0]; NET.ep.y = p[1];
