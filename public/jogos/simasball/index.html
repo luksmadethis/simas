@@ -451,6 +451,21 @@ table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
 #lobby .vaga.tr3::before,#lobby .vaga.tr4::before{background:none!important;animation:none!important}
 .elofx::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,color-mix(in srgb,var(--tc) 35%,transparent) 48%,rgba(255,255,255,.06) 54%,transparent 64%) 0 0/300% 100%;animation:vBr 4s ease-in-out infinite}
 .vaga.tr0 .elofx::after{opacity:.4}.vaga.tr6 .elofx::after{animation-duration:2.8s;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.25) 48%,rgba(255,110,199,.15) 54%,transparent 64%) 0 0/300% 100%}
+
+/* bordas mais caprichadas: cantoneiras e filete interno a partir do bronze */
+.elofx::before{content:"";position:absolute;inset:5px;pointer-events:none;--c:var(--tc);--L:16px;--t:2px;
+ background:linear-gradient(var(--c),var(--c)) top left/var(--L) var(--t),linear-gradient(var(--c),var(--c)) top left/var(--t) var(--L),
+ linear-gradient(var(--c),var(--c)) top right/var(--L) var(--t),linear-gradient(var(--c),var(--c)) top right/var(--t) var(--L),
+ linear-gradient(var(--c),var(--c)) bottom left/var(--L) var(--t),linear-gradient(var(--c),var(--c)) bottom left/var(--t) var(--L),
+ linear-gradient(var(--c),var(--c)) bottom right/var(--L) var(--t),linear-gradient(var(--c),var(--c)) bottom right/var(--t) var(--L);background-repeat:no-repeat;opacity:0}
+.vaga.tr2 .elofx::before,.vaga.tr3 .elofx::before{opacity:.75;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc) 25%,transparent)}
+.vaga.tr4 .elofx::before{opacity:1;--L:20px;--t:3px;box-shadow:inset 0 0 0 1px rgba(255,210,63,.35);filter:drop-shadow(0 0 4px #ffd23f)}
+.vaga.tr5 .elofx::before{opacity:1;--L:22px;--t:3px;--c:#e0faff;box-shadow:inset 0 0 0 1px rgba(127,231,255,.4),inset 0 0 0 4px rgba(127,231,255,.08);filter:drop-shadow(0 0 5px #7fe7ff);animation:vPisca 1.8s ease-in-out infinite}
+.vaga.tr6 .elofx::before{opacity:1;--L:26px;--t:3px;--c:#ffd23f;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),inset 0 0 0 5px rgba(255,110,199,.12);filter:drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 10px #ff6ec7)}
+
+#lobby .vaga .x,.demo .vaga .x{font-size:0!important;color:transparent!important}
+#lobby .vaga .x::before,#lobby .vaga .x::after,.demo .vaga .x::before,.demo .vaga .x::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:2.5px;background:#fff;border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
+#lobby .vaga .x::after,.demo .vaga .x::after{transform:translate(-50%,-50%) rotate(-45deg)}
 </style>
 </head>
 <body>
