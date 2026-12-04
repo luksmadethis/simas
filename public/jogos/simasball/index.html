@@ -373,6 +373,12 @@ table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
 .pos{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:3px;background:rgba(255,255,255,.08);font:900 12px system-ui;margin-right:4px}.pos.p1{background:#ffd23f;color:#111}.pos.p2{background:#cfd6df;color:#111}.pos.p3{background:#c47a3a;color:#111}
 .tier{border-radius:3px!important}
 @media (max-width:899px){#rank .rankBox{height:auto}.rkGrid{grid-template-columns:1fr}}
+
+/* avisos discretos: tarjinha embaixo do placar */
+#aviso{top:64px!important;left:50%!important;right:auto!important;transform:translate(-50%,-6px);width:max-content;max-width:90vw;font:900 15px system-ui!important;letter-spacing:.04em!important;text-shadow:none!important;background:rgba(8,10,14,.72);border:1px solid rgba(255,255,255,.12);border-radius:4px;padding:6px 12px;display:flex;align-items:baseline;gap:8px;transition:opacity .2s,transform .2s!important}
+#aviso.on{transform:translate(-50%,0)}
+#aviso small{display:inline!important;font:700 12px system-ui!important;margin:0!important;opacity:.75}
+#aviso.big{font-size:22px!important;padding:8px 16px}
 </style>
 </head>
 <body>
@@ -830,7 +836,7 @@ function passo() {
       if (d < j.r + B.r + 11 && (!bloqueia || j.time === E.saida)) {
         if (cfg.jogo === 'volei' && bloqueia) E.vLado = j.time;
         const forca = F.chute * (j.ctrl ? 0.75 + cargaSolta * 1.35 : 1.1 + Math.random() * 0.5) * (j.diva ? 2.1 : 1);
-        if (j.diva) { j.diva = false; aviso('CHUTE DIVA ✨', j.nome, '#ff6ec7', 1); som(880, 0.3, 'sawtooth', 0.08); E.bola.diva = 90; }
+        if (j.diva) { j.diva = false; avisoTodos('CHUTE DIVA ✨', j.nome, '#ff6ec7', 1); som(880, 0.3, 'sawtooth', 0.08); E.bola.diva = 90; }
         // direção: o contato com a bola + um pouco pra onde tu tá apertando (dá pra mirar)
         let kx = dx / d, ky = dy / d; const im = Math.hypot(j.dirX || 0, j.dirY || 0);
         if (false && im) { kx = kx * 0.75 + j.dirX / im * 0.25; ky = ky * 0.75 + j.dirY / im * 0.25; const kn = Math.hypot(kx, ky); kx /= kn; ky /= kn; }
@@ -877,7 +883,7 @@ function passo() {
       if (bateu && E.boi && a.time !== o.time && rel > 2.6 && !(a.abracoT > 0) && !(o.abracoT > 0) && E.estado === 'jogo') {
         // MODO BOIOLAGEM: esbarrou forte no adversário = abraço apaixonado, os dois travam
         a.abracoT = o.abracoT = 1.3; a.vx = a.vy = o.vx = o.vy = 0;
-        aviso('QUE CASAL 💕', a.nome + ' + ' + o.nome, '#ff6ec7', 1.3); som(660, 0.15, 'sine', 0.1); setTimeout(() => som(990, 0.2, 'sine', 0.1), 120);
+        avisoTodos('QUE CASAL 💕', a.nome + ' + ' + o.nome, '#ff6ec7', 1.3); som(660, 0.15, 'sine', 0.1); setTimeout(() => som(990, 0.2, 'sine', 0.1), 120);
         for (let q = 0; q < 10; q++) E.part.push({ x: (a.x + o.x) / 2, y: (a.y + o.y) / 2, vx: (Math.random() - .5) * 3, vy: -Math.random() * 3, v: 1, t: 'cor' });
       }
     }
@@ -929,9 +935,9 @@ function passo() {
       pw.vida -= 1 / 60;
       for (const j of E.jogs) if (Math.hypot(j.x - pw.x, j.y - pw.y) < j.r + 14) {
         pw.vida = -1;
-        if (pw.t === 'purpurina') { j.speedT = 5; aviso('PURPURINA 💖', j.nome + ' tá voando', '#ff6ec7', 1); }
-        if (pw.t === 'diva') { j.diva = true; aviso('CHUTE DIVA ⭐', 'o próximo chute de ' + j.nome + ' é bomba', '#ffd23f', 1.2); }
-        if (pw.t === 'unicornio') { j.grandeT = 6; aviso('UNICÓRNIO 🦄', j.nome + ' ficou gigante', '#b77dff', 1.2); }
+        if (pw.t === 'purpurina') { j.speedT = 5; avisoTodos('PURPURINA 💖', j.nome + ' tá voando', '#ff6ec7', 1); }
+        if (pw.t === 'diva') { j.diva = true; avisoTodos('CHUTE DIVA ⭐', 'o próximo chute de ' + j.nome + ' é bomba', '#ffd23f', 1.2); }
+        if (pw.t === 'unicornio') { j.grandeT = 6; avisoTodos('UNICÓRNIO 🦄', j.nome + ' ficou gigante', '#b77dff', 1.2); }
         som(1200, 0.12, 'triangle', 0.1); setTimeout(() => som(1600, 0.15, 'triangle', 0.08), 80);
         for (let q = 0; q < 14; q++) E.part.push({ x: pw.x, y: pw.y, vx: (Math.random() - .5) * 4, vy: (Math.random() - .5) * 4, v: 1, t: 'cor' });
         break;
@@ -1666,7 +1672,7 @@ function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y
 
 // ---------- placar, avisos, tempo ----------
 let avT = null;
-function aviso(t, sub, cor, dur) { const a = document.getElementById('aviso'); a.innerHTML = `<span style="color:${cor}">${t}</span>${sub ? `<small>${sub}</small>` : ''}`; a.classList.add('on'); clearTimeout(avT); avT = setTimeout(() => a.classList.remove('on'), dur * 1000); }
+function aviso(t, sub, cor, dur) { const a = document.getElementById('aviso'); a.classList.toggle('big', /GO+L|FIM DE JOGO|GANHOU|PERDEU|EMPATE|^PONTO/.test(t)); a.innerHTML = `<span style="color:${cor}">${t}</span>${sub ? `<small>${sub}</small>` : ''}`; a.classList.add('on'); clearTimeout(avT); avT = setTimeout(() => a.classList.remove('on'), dur * 1000); }
 function atualizaPlacar() {
   document.getElementById('pr').textContent = E.gols.r; document.getElementById('pb').textContent = E.gols.b;
   if (cfg.jogo === 'fifa') { const tt = Math.min(180, E.tempo >= 180 ? E.tempo - 180 : E.tempo); document.getElementById('pt').textContent = (E.tempo >= 180 ? '2ºT ' : '1ºT ') + Math.floor(tt / 60) + ':' + String(Math.floor(tt % 60)).padStart(2, '0'); return; }
@@ -1889,7 +1895,7 @@ function simula() { const agora = performance.now(), dt = Math.min(0.25, (agora 
       E.tempo += 1 / 60;
       if (cfg.jogo === 'fifa' && !E.intervalo && E.tempo >= 180) { E.intervalo = 1; intervalo(); continue; }
       if (E.max && E.tempo >= E.max && !E.prorroga) {
-        if (E.gols.r === E.gols.b && cfg.jogo !== 'fifa') { E.prorroga = true; aviso('PRORROGAÇÃO', 'quem fizer o próximo ganha', '#ffd23f', 2); somApito(2); }
+        if (E.gols.r === E.gols.b && cfg.jogo !== 'fifa') { E.prorroga = true; avisoTodos('PRORROGAÇÃO', 'quem fizer o próximo ganha', '#ffd23f', 2); somApito(2); }
         else { fimDeJogo(); break; }
       }
     }
