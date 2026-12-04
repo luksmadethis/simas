@@ -2199,8 +2199,8 @@ let SRV = null; try { fetch('servidor.json?' + Date.now()).then(r => r.json()).t
 // conexão com o servidor na nuvem imitando a conexão do PeerJS (send/on/close), assim o resto do código não muda
 function wsConn(url) { const h = {}; let ws; try { ws = new WebSocket(url); } catch (e) { } const c = { open: false, peer: 'srv', send(m) { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); } catch (e) { } }, close() { try { ws && ws.close(); } catch (e) { } }, on(ev, cb) { h[ev] = cb; return c; } };
   if (ws) { ws.onopen = () => { c.open = true; h.open && h.open(); }; ws.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } h.data && h.data(d); }; ws.onclose = () => { c.open = false; h.close && h.close(); }; ws.onerror = () => { h.error && h.error(); }; } else setTimeout(() => h.error && h.error(), 0); return c; }
-// servidor da Cloudflare DESLIGADO: as salas ficavam nos EUA (ping ~120ms). Pra religar, troca pra true.
-const SERVIDOR_LIGADO = false;
+// servidor no Fly.io em São Paulo (servidor.json). false = volta pro dono hospedando
+const SERVIDOR_LIGADO = true;
 let srvCaiuAte = 0; const usaSrv = () => SERVIDOR_LIGADO && !!SRV && Date.now() > srvCaiuAte;
 // se o servidor grátis estourar o limite do dia (ou cair), volta pro jeito antigo: quem cria a sala é o dono (PeerJS) por 10 min
 async function salasSrv() { try { const r = await fetch(SRV + '/salas', { cache: 'no-store' }); if (!r.ok) throw 0; const j = await r.json(); if (!Array.isArray(j)) throw 0; return j; } catch (e) { srvCaiuAte = Date.now() + 600000; return null; } }
