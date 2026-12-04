@@ -195,6 +195,55 @@ h3{color:#ffd23f}
 @keyframes entraLogo{from{transform:scale(.3) rotate(-8deg);opacity:0}}
 @keyframes quica{from{transform:translateY(-30px)}to{transform:translateY(0) scaleY(.85)}}
 @keyframes pisca{50%{opacity:.35}}
+
+/* ===== VISUAL v2 (refinado) ===== */
+:root{--vd:#0b1511;--pn:rgba(14,22,19,.78);--ln:rgba(255,255,255,.09);--ln2:rgba(255,255,255,.16);--tx2:#a9b8b0;--ou:#ffd23f}
+.caixa{background:var(--pn)!important;border:1px solid var(--ln)!important;border-radius:24px!important;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)!important;backdrop-filter:blur(14px) saturate(1.2)!important;padding:26px!important}
+label{font:800 10.5px system-ui!important;letter-spacing:1.6px!important;color:var(--tx2)!important;margin:14px 0 7px!important}
+.dica{color:#8b9a92!important}
+input{background:rgba(0,0,0,.35)!important;border:1px solid var(--ln2)!important;border-radius:12px!important;transition:border-color .15s}
+.op button,.lado button,.cats button,.seg button{transition:background .15s,border-color .15s,transform .1s,color .15s}
+.op button{background:rgba(255,255,255,.04)!important;border:1px solid var(--ln)!important;border-radius:12px!important;font:700 13.5px system-ui!important;color:#e9f0ec!important}
+.op button:hover,.lado button:hover,.cats button:hover{background:rgba(255,255,255,.08)!important;border-color:var(--ln2)!important}
+.op button.on,.cats button.on{background:#f4f7f5!important;color:#0c1a12!important;border-color:#fff!important}
+.lado button{background:rgba(255,255,255,.04)!important;border:1px solid var(--ln)!important;border-radius:14px!important;font:800 14px system-ui!important}
+.vai{border-radius:16px!important;font:900 17px system-ui!important;letter-spacing:.3px;background:linear-gradient(180deg,#ffe25a,#ffbe0b)!important;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 10px 28px rgba(255,190,11,.25)!important;color:#1a1300!important}
+.vai:hover{transform:translateY(-1px);filter:brightness(1.05)}.vai:active{transform:translateY(1px)!important}
+.vai.verde{background:linear-gradient(180deg,#4ade80,#16a34a)!important;color:#03140a!important;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 10px 28px rgba(22,163,74,.3)!important}
+.vai:disabled{background:rgba(255,255,255,.06)!important;color:#7c8a83!important;box-shadow:none!important}
+.it{background:rgba(0,0,0,.25)!important;border:1px solid var(--ln)!important;border-radius:16px!important;transition:transform .12s,border-color .12s}.it:hover{transform:translateY(-2px);border-color:var(--ln2)!important}
+.cats button{border-radius:999px!important}
+#topo{border-bottom:1px solid var(--ln);padding-bottom:12px;margin-bottom:10px!important}
+/* sala */
+.lobbyBox{width:min(1120px,100%)!important;padding:20px 22px!important}
+.lobTopo{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--ln)}
+.lobTopo b{font:900 21px system-ui;letter-spacing:-.3px}.lobTopo .chip{margin-left:10px;font:700 12px system-ui;color:var(--tx2);background:rgba(255,255,255,.05);border:1px solid var(--ln);border-radius:999px;padding:4px 10px;vertical-align:3px}
+.icones{display:flex;gap:6px}.icones button{height:36px;min-width:36px;padding:0 10px;border-radius:10px;border:1px solid var(--ln);background:rgba(255,255,255,.04);color:#fff;font:800 13px system-ui;cursor:pointer}.icones button:hover{border-color:var(--ln2);background:rgba(255,255,255,.08)}
+.arena{display:grid;grid-template-columns:1fr 54px 1fr;gap:12px;margin-top:16px;align-items:stretch}
+.timeCol{border-radius:18px;padding:12px;border:1px solid var(--ln);min-height:170px}
+.timeCol.r{background:linear-gradient(180deg,rgba(255,77,94,.13),rgba(255,77,94,.02))}.timeCol.b{background:linear-gradient(180deg,rgba(77,141,255,.13),rgba(77,141,255,.02))}
+.timeHead{display:flex;align-items:center;gap:8px;font:900 13px system-ui;letter-spacing:2px;margin-bottom:10px}.timeHead i{width:10px;height:10px;border-radius:50%}
+.timeCol.r .timeHead{color:#ff7a87}.timeCol.r .timeHead i{background:#ff4d5e;box-shadow:0 0 10px #ff4d5e}.timeCol.b .timeHead{color:#7fb0ff}.timeCol.b .timeHead i{background:#4d8dff;box-shadow:0 0 10px #4d8dff}
+.timeHead span{margin-left:auto;font:800 11px system-ui;color:var(--tx2);letter-spacing:0}
+.vsBox{display:flex;align-items:center;justify-content:center;font:italic 900 22px system-ui;color:rgba(255,255,255,.25)}
+.vagas{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important;gap:10px!important}
+.vaga{background:rgba(0,0,0,.28)!important;border-radius:16px!important;min-height:132px!important}
+.vaga.vazia{border:1.5px dashed rgba(255,255,255,.14)!important;background:transparent!important}
+.vaga .vb{background:rgba(255,255,255,.05)!important;border:1px solid var(--ln)!important}
+#espLista{margin:10px 0 0!important;text-align:left}
+.cfgStrip{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.2);border:1px solid var(--ln)}
+.cfgSec label{margin-top:0!important}
+.minis{display:flex;gap:7px;flex-wrap:wrap}
+.mini{width:86px;padding:5px 5px 6px;border-radius:12px;border:1px solid var(--ln);background:rgba(255,255,255,.03);color:#e9f0ec;cursor:pointer;text-align:left;transition:border-color .15s,background .15s,transform .1s;opacity:.72}
+.mini:hover{opacity:1;transform:translateY(-1px)}.mini.on{opacity:1;border-color:var(--ou);background:rgba(255,210,63,.08);box-shadow:0 0 0 1px var(--ou) inset}
+.mini canvas{width:76px;height:46px;display:block;border-radius:7px;margin:0 auto 4px}
+.mini b{display:block;font:800 11.5px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini small{display:block;font:600 9.5px/1.2 system-ui;color:#8b9a92;margin-top:1px}
+.cfgPeq{display:flex;flex-basis:100%;gap:16px;padding-top:10px;border-top:1px solid var(--ln)}.cfgPeq>div{flex:1}.cfgPeq label{margin:0 0 5px!important}.cfgPeq>div:last-child{flex:1.6;display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}.cfgPeq>div:last-child label{flex-basis:100%}.cfgPeq>div:last-child .seg{flex:1;margin:0!important}
+.seg{display:flex;background:rgba(0,0,0,.3);border:1px solid var(--ln);border-radius:10px;padding:3px;gap:2px}.seg+.seg{margin-top:5px}
+.seg button{flex:1;border:0;background:transparent;color:#b9c6bf;font:800 12px system-ui;padding:6px 8px;border-radius:7px;cursor:pointer}.seg button:hover{color:#fff}.seg button.on{background:#f4f7f5;color:#0c1a12}
+#lobby.cli .seg button,#lobby.cli .mini{pointer-events:none}#lobby.cli .mini:not(.on){display:none}#lobby.cli .seg button:not(.on){opacity:.4}
+.lobBtns{margin-top:4px}
+@media(max-width:900px){.arena{grid-template-columns:1fr}.vsBox{display:none}.cfgStrip{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -321,26 +370,30 @@ h3{color:#ffd23f}
     <div class="lado"><button id="bEntrar">🌐 ENTRAR NUMA SALA</button></div>
     <div class="lado"><button id="bLoja">🛒 LOJA</button><button id="bRank">🏆 RANKING</button></div>
     <div class="lado"><button id="bAjustes">⚙️ ajustes</button><button id="bSairConta">🚪 sair da conta</button></div>
-    <p class="dica"><b>setas</b>/<b>WASD</b> anda · <b>X</b>/<b>espaço</b> chuta (segura pra carregar a força, solta pra chutar) · <b>Esc</b> pausa</p>
+    <p class="dica"><b>setas</b>/<b>WASD</b> anda · <b>X</b>/<b>espaço</b> chuta (segura pra carregar a força) · <b>Shift</b> domina · <b>H</b> high five · <b>Esc</b> pausa</p>
   </div>
 </div>
 
-<div class="tela esc" id="lobby"><div class="caixa" style="width:min(1180px,100%)">
-  <div id="topo"><b style="font:900 20px system-ui" id="salaNome">sala</b><span class="rk" id="salaInfo"></span></div>
-  <div class="lobGrid"><div class="lobCfg">
-  <label>modo</label><div class="op" id="modoJogo"></div>
-  <div id="mapaBox"><label>mapa</label><div class="op" id="mapa"></div></div>
-  <p class="dica" id="mapaDica" style="margin-top:6px;text-align:left"></p>
-  <div class="cfgL">
-    <div><label>tamanho</label><div class="op" id="modo"><button data-v="1" class="on">1x1</button><button data-v="2">2x2</button><button data-v="3">3x3</button><button data-v="4">4x4</button></div></div>
-    <div><label>bots</label><div class="op" id="nivel"><button data-v="0">pereba</button><button data-v="1" class="on">normal</button><button data-v="2">craque</button></div></div>
-    <div><label>partida</label><div class="op" id="tipoP"><button data-t="gols">⚽ por gols</button><button data-t="tempo">⏱️ por tempo</button></div><div class="op" id="lim" style="margin-top:8px"></div></div>
-  </div></div></div>
-  <p class="dica" id="espLista" style="text-align:left;margin:8px 0 0"></p>
-  <div class="times"><div><h3 style="color:#ff4d5e">🔴 Vermelho</h3><div class="vagas" id="vR"></div></div><div><h3 style="color:#4d8dff">🔵 Azul</h3><div class="vagas" id="vB"></div></div></div>
-  <div class="lobBtns"><button class="vai" id="pronto">✅ TÔ PRONTO</button>
-  <button class="vai" id="iniciar" style="background:linear-gradient(90deg,#3fc27a,#1aa3a3)">▶ INICIAR PARTIDA</button></div>
-  <div class="lado"><button id="sairSala">⬅ sair da sala</button><button id="lojaSala">🛒 loja</button><button id="ajSala">⚙️</button></div>
+<div class="tela esc" id="lobby"><div class="caixa lobbyBox">
+  <div class="lobTopo"><div><b id="salaNome">sala</b><span class="chip" id="salaInfo"></span></div>
+    <div class="icones"><button id="ajSala" title="ajustes">⚙️</button><button id="lojaSala" title="loja">🛒</button><button id="sairSala" title="sair da sala">⎋ sair</button></div></div>
+  <div class="arena">
+    <div class="timeCol r"><div class="timeHead"><i></i>VERMELHO<span id="nR"></span></div><div class="vagas" id="vR"></div></div>
+    <div class="vsBox">VS</div>
+    <div class="timeCol b"><div class="timeHead"><i></i>AZUL<span id="nB"></span></div><div class="vagas" id="vB"></div></div>
+  </div>
+  <p class="dica" id="espLista"></p>
+  <div class="cfgStrip">
+    <div class="cfgSec"><label>modo</label><div class="minis" id="modoJogo"></div></div>
+    <div class="cfgSec" id="mapaBox"><label>mapa</label><div class="minis" id="mapa"></div></div>
+    <div class="cfgSec cfgPeq">
+      <div><label>tamanho</label><div class="seg" id="modo"><button data-v="1" class="on">1x1</button><button data-v="2">2x2</button><button data-v="3">3x3</button><button data-v="4">4x4</button></div></div>
+      <div><label>bots</label><div class="seg" id="nivel"><button data-v="0">pereba</button><button data-v="1" class="on">normal</button><button data-v="2">craque</button></div></div>
+      <div><label>partida</label><div class="seg" id="tipoP"><button data-t="gols">por gols</button><button data-t="tempo">por tempo</button></div><div class="seg" id="lim"></div></div>
+    </div>
+  </div>
+  <p id="mapaDica" style="display:none"></p>
+  <div class="lobBtns"><button class="vai" id="pronto">✅ TÔ PRONTO</button><button class="vai verde" id="iniciar">▶ INICIAR PARTIDA</button></div>
 </div></div>
 
 <div class="tela esc" id="loja"><div class="caixa" style="width:min(760px,100%)">
@@ -511,17 +564,36 @@ function criarSalaLocal() {
 const cap = () => cfg.jogo === 'fifa' ? 4 : cfg.modo;
 function completaBots() { for (const t of ['r', 'b']) { let n = SALA.vagas.filter(v => v.time === t).length; for (let i = SALA.vagas.length - 1; i >= 0 && n > cap(); i--) { const v = SALA.vagas[i]; if (v.time === t && v.bot) { SALA.vagas.splice(i, 1); n--; } } } }
 function botNovo(t) { const usados = new Set(SALA.vagas.map(v => v.nome.toLowerCase())); const n = NOMES_BOT.find(x => !usados.has(x.toLowerCase())) || 'Bot'; SALA.vagas.push({ time: t, nome: n, bot: true, pronto: true, look: lookBot(), pts: Math.floor(Math.random() * 1600) }); }
+const CURTO = { classico: 'futebol raiz do HaxBall', grandao: 'campo grande, pra 3x3 e 4x4', fifa: 'juiz, VAR, cartão e 2 tempos', boiolagem: 'purpurina, power-up e abraço 💕',
+  prancheta: 'tática no giz', rio: 'areia: a bola anda menos', recife: 'sombrinha de frevo no meio', indonesia: 'chuva e coqueiro', rancharia: 'vaca e cupinzeiro no campo' };
+CURTO.classico = 'futebol raiz do HaxBall'; MAPAS.classico && (CURTO['classico_m'] = 'o gramado de sempre');
+// prévia do campo: desenha o mapa (e o jeitão do modo) num quadrinho
+function miniCampo(cv, jogo, mapa) { const x = cv.getContext('2d'), W2 = cv.width, H2 = cv.height, M2 = MAPAS[mapa] || MAPAS.classico, gr = M2.grama || ['#3f8f4c', '#46995a'];
+  x.clearRect(0, 0, W2, H2); const pad = jogo === 'fifa' ? 14 : 8, fw = W2 - pad * 2, fh = H2 - pad * 2;
+  if (jogo === 'fifa') { x.fillStyle = '#1b2230'; x.fillRect(0, 0, W2, H2); const C = ['#e40303', '#ffed00', '#004dff', '#fff', '#ff8c00']; for (let yy = 2; yy < H2; yy += 5) for (let xx = 2; xx < W2; xx += 5) if (xx < pad - 2 || xx > W2 - pad || yy < pad - 2 || yy > H2 - pad) { x.fillStyle = C[(xx * 3 + yy * 7) % 5]; x.fillRect(xx, yy, 3, 3); } }
+  if (mapa === 'prancheta') { x.fillStyle = '#6b4526'; x.beginPath(); x.roundRect(pad - 5, pad - 5, fw + 10, fh + 10, 8); x.fill(); }
+  else if (M2.borda2) { x.fillStyle = M2.borda2; x.beginPath(); x.roundRect(pad - 4, pad - 4, fw + 8, fh + 8, 8); x.fill(); }
+  x.save(); x.beginPath(); x.roundRect(pad, pad, fw, fh, 6); x.clip();
+  const n = jogo === 'grandao' ? 12 : 8; for (let k = 0; k < n; k++) { x.fillStyle = mapa === 'prancheta' ? (k % 2 ? '#2c5e3a' : '#2f6440') : gr[k % 2]; x.fillRect(pad + k * fw / n, pad, fw / n + 1, fh); }
+  if (jogo === 'boiolagem') { x.globalAlpha = mapa === 'classico' ? .9 : .3; ['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787'].forEach((c, k) => { x.fillStyle = c; x.fillRect(pad, pad + k * fh / 6, fw, fh / 6 + 1); }); x.globalAlpha = 1; }
+  x.restore();
+  const ln = M2.linha || 'rgba(255,255,255,.85)', m = jogo === 'grandao' ? 10 : 14; x.strokeStyle = ln; x.lineWidth = 1.5; x.strokeRect(pad + m, pad + m * .7, fw - m * 2, fh - m * 1.4); x.beginPath(); x.moveTo(W2 / 2, pad + m * .7); x.lineTo(W2 / 2, H2 - pad - m * .7); x.stroke(); x.beginPath(); x.arc(W2 / 2, H2 / 2, fh * (jogo === 'grandao' ? .12 : .17), 0, 7); x.stroke();
+  const gh = fh * (jogo === 'grandao' ? .2 : .28); x.lineWidth = 2.5; x.strokeStyle = '#ff4d5e'; x.beginPath(); x.moveTo(pad + m, H2 / 2 - gh / 2); x.lineTo(pad + m, H2 / 2 + gh / 2); x.stroke(); x.strokeStyle = '#4d8dff'; x.beginPath(); x.moveTo(W2 - pad - m, H2 / 2 - gh / 2); x.lineTo(W2 - pad - m, H2 / 2 + gh / 2); x.stroke();
+  const ic = jogo === 'fifa' ? '🧑‍⚖️' : jogo === 'boiolagem' ? '🦄' : (M2.decor || [])[0]; if (ic) { x.font = '16px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ic, W2 / 2 + fw * .22, H2 / 2 - fh * .18); }
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(W2 / 2, H2 / 2, 3, 0, 7); x.fill(); }
 function abreLobby() {
   const cli = NET.on && !NET.host, fifa = cfg.jogo === 'fifa'; if (fifa) cfg.modo = 2;
-  document.getElementById('modo').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('tipoP').parentElement.style.display = fifa ? 'none' : '';
+  document.getElementById('modo').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('tipoP').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
   const eu = SALA.vagas.find(v => v.eu); if (eu) { eu.look = meuLook(); eu.pts = SAVE.pts; eu.nome = NOME(); }
   const dono = !NET.on || NET.host;
   document.getElementById('salaNome').textContent = '🏟️ ' + SALA.nome;
   document.getElementById('salaInfo').textContent = MODOS[cfg.jogo].ic + ' ' + MODOS[cfg.jogo].nome + (MODOS[cfg.jogo].mapas ? ' · ' + MAPAS[cfg.mapa].nome : '') + ' · ' + cfg.modo + 'x' + cfg.modo;
-  const J = document.getElementById("modoJogo"); J.innerHTML = Object.entries(MODOS).map(([k, m]) => `<button data-v="${k}" class="${k === cfg.jogo ? 'on' : ''} ${k === 'boiolagem' ? 'boi' : ''}">${m.ic} ${m.nome}</button>`).join('');
-  const M = document.getElementById('mapa'); M.innerHTML = Object.entries(MAPAS).map(([k, m]) => `<button data-v="${k}" class="${k === cfg.mapa ? 'on' : ''}">${m.ic || ''} ${m.nome}</button>`).join('');
+  const J = document.getElementById("modoJogo"); J.innerHTML = Object.entries(MODOS).map(([k, m]) => `<button data-v="${k}" class="mini ${k === cfg.jogo ? 'on' : ''}"><canvas width="152" height="92"></canvas><b>${m.nome.replace('Modo ', '')}</b><small>${CURTO[k] || ''}</small></button>`).join('');
+  const M = document.getElementById('mapa'); M.innerHTML = Object.entries(MAPAS).map(([k, m]) => `<button data-v="${k}" class="mini ${k === cfg.mapa ? 'on' : ''}"><canvas width="152" height="92"></canvas><b>${m.nome}</b><small>${k === 'classico' ? 'o gramado de sempre' : CURTO[k] || ''}</small></button>`).join('');
+  J.querySelectorAll('button').forEach(b => miniCampo(b.querySelector('canvas'), b.dataset.v, MODOS[b.dataset.v].mapas ? cfg.mapa : 'classico')); M.querySelectorAll('button').forEach(b => miniCampo(b.querySelector('canvas'), cfg.jogo, b.dataset.v));
+  { const hum = t => SALA.vagas.filter(v => v.time === t).length; document.getElementById('nR').textContent = hum('r') + '/' + cap(); document.getElementById('nB').textContent = hum('b') + '/' + cap(); }
   document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
-  document.getElementById('mapaDica').textContent = MODOS[cfg.jogo].dica + (MODOS[cfg.jogo].mapas && MAPAS[cfg.mapa].dica && cfg.mapa !== 'classico' ? ' · mapa: ' + MAPAS[cfg.mapa].dica : '');
+  if (0) document.getElementById('mapaDica').textContent = MODOS[cfg.jogo].dica + (MODOS[cfg.jogo].mapas && MAPAS[cfg.mapa].dica && cfg.mapa !== 'classico' ? ' · mapa: ' + MAPAS[cfg.mapa].dica : '');
   J.querySelectorAll('button').forEach(b => b.onclick = () => { if (cli) return; cfg.jogo = b.dataset.v; abreLobby(); });
   M.querySelectorAll('button').forEach(b => b.onclick = () => { if (cli) return; cfg.mapa = b.dataset.v; abreLobby(); });
   const tp = cfg.tipo === 'tempo'; document.getElementById('tipoP').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === cfg.tipo); b.onclick = () => { if (cli) return; cfg.tipo = b.dataset.t; abreLobby(); }; });
