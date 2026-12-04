@@ -959,7 +959,7 @@ function avisoTodos(a, b, c, d, ap) { aviso(a, b, c, d); if (ap) somApito(ap); i
 function juizFala(tx) { E.juizFala = { tx, ate: E.tempo + 2.2 }; }
 function bolaParada(time, x, y, nome, cena) { const B = E.bola; B.x = x; B.y = y; B.vx = B.vy = 0; E.estado = 'parada'; E.paradaT = 0;
   if (cena) { const tit = E.jogs.filter(j => j.time === time && !j.banco); let k = null, dm = 1e9; for (const j of tit) { const d = Math.hypot(j.x - x, j.y - y); if (d < dm) { dm = d; k = j; } }
-    if (k) { const sx = Math.sign(x) || 1, sy = Math.sign(y); E.cena = { t: 1.5, k, tx: nome === 'escanteio' ? x + sx * 20 : x + sx * 30, ty: nome === 'escanteio' ? y + sy * 20 : y }; E.estado = 'cena'; } } E.saida = time; E.impLinha = null; juizFala(nome); avisoTodos(nome.toUpperCase(), 'bola do ' + nomeTime(time), COR[time], 1.3, 1); }
+    if (k) { const sx = Math.sign(x) || 1, sy = Math.sign(y); E.cena = { t: 1.5, k, tx: nome === 'escanteio' ? x + sx * 20 : x + ladoT(time) * 30, ty: nome === 'escanteio' ? y + sy * 20 : y }; E.estado = 'cena'; } } E.saida = time; E.impLinha = null; juizFala(nome); avisoTodos(nome.toUpperCase(), 'bola do ' + nomeTime(time), COR[time], 1.3, 1); }
 function bolaFora() { const B = E.bola, w = CAMPO.w / 2, h = CAMPO.h / 2, ult = B.ultChute ? B.ultChute.time : 'r', outro = ult === 'r' ? 'b' : 'r';
   const lado = Math.sign(B.x), dono = timeDoLado(lado);   // de quem é esse gol
   if (ult === dono) return bolaParada(dono === 'r' ? 'b' : 'r', lado * (w - 8), Math.sign(B.y || 1) * (h - 8), 'escanteio', 1);
@@ -967,14 +967,14 @@ function bolaFora() { const B = E.bola, w = CAMPO.w / 2, h = CAMPO.h / 2, ult = 
 // impedimento: no passe, o companheiro tava na frente da bola e do penúltimo adversário, no campo do rival
 function checaImpedimento(a) { const B = E.bola, dir = -ladoT(a.time), L = E.impLinha;
   if (L && L.time === a.time && a !== L.passou) { const c = L.cand.find(q => q.j === a); E.impLinha = null;
-    if (c && c.m > 4) { if (c.m < 18) return iniciaVar(true, c, a); E.bandeira = { lado: a.x < 0 ? -1 : 1, ate: E.tempo + 2 }; juizFala('IMPEDIMENTO!'); return bolaParada(a.time === 'r' ? 'b' : 'r', c.ax, c.ay, 'impedimento'); }
+    if (c && c.m > 4) { if (c.m < 18) return iniciaVar(true, c, a); E.bandeira = { lado: a.x < 0 ? -1 : 1, ate: E.tempo + 2 }; juizFala('IMPEDIMENTO!'); return bolaParada(a.time === 'r' ? 'b' : 'r', c.ax, c.ay, 'impedimento', 1); }
     if (c && c.m > -14) return iniciaVar(false, c, a); }
   const rivais = E.jogs.filter(o => o.time !== a.time && !o.banco).map(o => o.x * dir).sort((p, q) => q - p);
   const linha = rivais.length >= 2 ? rivais[1] : CAMPO.w / 2, bx = B.x * dir;
   E.impLinha = { time: a.time, passou: a, cand: E.jogs.filter(o => o.time === a.time && o !== a && !o.banco && o.x * dir > 0 && o.x * dir > bx + 4).map(o => ({ j: o, m: o.x * dir - linha, lx: linha * dir, ax: o.x, ay: o.y })) }; }
 // VAR: lance apertado = para tudo, mostra as linhas e decide
 function iniciaVar(imp, c, a) { E.var = { t: 3.4, imp, lx: c.lx, ax: c.ax, ay: c.ay, time: a.time }; E.estado = 'var'; E.bola.vx = E.bola.vy = 0; juizFala('📺 VAR'); avisoTodos('📺 VAR', 'checando o impedimento...', '#4d8dff', 1.8, 1); }
-function fimVar() { const v = E.var; E.var = null; if (v.imp) { E.bandeira = { lado: v.ax < 0 ? -1 : 1, ate: E.tempo + 2 }; avisoTodos('❌ IMPEDIMENTO', 'o VAR confirmou', '#ef6a55', 1.6); bolaParada(v.time === 'r' ? 'b' : 'r', v.ax, v.ay, 'impedimento'); } else { E.estado = 'jogo'; juizFala('SEGUE!'); avisoTodos('✅ LANCE LEGAL', 'o VAR liberou, segue o jogo', '#3fc27a', 1.6); } }
+function fimVar() { const v = E.var; E.var = null; if (v.imp) { E.bandeira = { lado: v.ax < 0 ? -1 : 1, ate: E.tempo + 2 }; avisoTodos('❌ IMPEDIMENTO', 'o VAR confirmou', '#ef6a55', 1.6); bolaParada(v.time === 'r' ? 'b' : 'r', v.ax, v.ay, 'impedimento', 1); } else { E.estado = 'jogo'; juizFala('SEGUE!'); avisoTodos('✅ LANCE LEGAL', 'o VAR liberou, segue o jogo', '#3fc27a', 1.6); } }
 // falta: chegou forte em quem tava com a bola
 function checaFalta(a, o, rel) { if (E.estado !== 'jogo' || a.banco || o.banco) return; const B = E.bola, da = Math.hypot(a.x - B.x, a.y - B.y), dn = Math.hypot(o.x - B.x, o.y - B.y);
   const vit = da < dn ? a : o, fal = vit === a ? o : a; if (Math.min(da, dn) > vit.r + B.r + 14) return;
