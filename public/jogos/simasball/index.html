@@ -466,6 +466,23 @@ table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
 #lobby .vaga .x,.demo .vaga .x{font-size:0!important;color:transparent!important}
 #lobby .vaga .x::before,#lobby .vaga .x::after,.demo .vaga .x::before,.demo .vaga .x::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:2.5px;background:#fff;border-radius:1px;transform:translate(-50%,-50%) rotate(45deg)}
 #lobby .vaga .x::after,.demo .vaga .x::after{transform:translate(-50%,-50%) rotate(-45deg)}
+
+/* botões das vagas vazias: mesmo jeito compacto do FIFA em todos os modos */
+#lobby .vaga .vb{font-size:10px!important;padding:5px 6px!important;width:auto!important;min-width:70%;border-radius:4px!important}
+#lobby .vaga.vazia{gap:6px}
+
+/* X de expulsar: ícone svg centralizado (nada de letra torta) */
+#lobby .vaga .x::before,#lobby .vaga .x::after{display:none!important}
+#lobby .vaga .x{background:#c81e2e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 2.5l7 7M9.5 2.5l-7 7' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/12px 12px no-repeat!important}
+#lobby .vaga.tr0 .x{transform:rotate(.6deg)}
+/* editar time */
+.teBt{font:800 11px system-ui!important;color:#fff!important;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.2)!important;border-radius:4px!important;padding:3px 8px!important;margin-left:10px!important;letter-spacing:0;text-transform:none}
+.teBt:hover{background:rgba(255,255,255,.16)!important}
+.tePrev{border-radius:4px;padding:14px;text-align:center;font:900 20px system-ui;letter-spacing:.08em;border:2px solid;margin-bottom:4px;transition:all .15s}
+#teCores{grid-template-columns:repeat(6,1fr)!important}#teCores button{border-radius:4px!important;aspect-ratio:1.4!important;position:relative}
+#teCores button.on::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font:900 16px system-ui;color:#fff;text-shadow:0 0 3px #000}
+.teBox .dica{margin:0;font-size:11px;text-align:left}
+.teBts button{height:44px!important;padding:0!important;margin:0!important}
 </style>
 </head>
 <body>
@@ -597,14 +614,14 @@ table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
   </div></div>
 </div>
 
-<div id="timeEdit"><div class="teBox"><b>🎽 teu time</b><label>nome</label><input id="teNome" maxlength="18"><label>cor</label><div id="teCores"></div><div class="teBts"><button onclick="document.getElementById('timeEdit').classList.remove('on')">cancelar</button><button class="vai" onclick="salvaTime()">salvar</button></div></div></div>
+<div id="timeEdit"><div class="teBox"><b>🎽 personaliza teu time</b><p class="dica">tu é o líder: o nome e a cor aparecem no placar, nos bonecos e nos avisos pra todo mundo</p><div class="tePrev" id="tePrev">VERMELHO</div><label>nome do time</label><input id="teNome" maxlength="18" placeholder="ex: TROPA DO GALADO"><label>cor (a do outro time fica bloqueada)</label><div id="teCores"></div><div class="teBts"><button onclick="document.getElementById('timeEdit').classList.remove('on')">cancelar</button><button class="vai" onclick="salvaTime()">salvar</button></div></div></div>
 <div class="tela esc" id="lobby"><div class="caixa lobbyBox">
   <div class="lobTopo"><div><b id="salaNome">sala</b><span class="chip" id="salaInfo"></span></div>
     <div class="icones"><button id="ajSala" title="ajustes">⚙️</button><button id="lojaSala" title="loja">🛒</button><button id="sairSala" title="sair da sala">⎋ sair</button></div></div>
   <div class="arena">
-    <div class="timeCol r"><div class="timeHead"><i></i><b class="tn">VERMELHO</b><button class="teBt" onclick="editaTime('r')">✏️</button><span id="nR"></span></div><div class="vagas" id="vR"></div></div>
+    <div class="timeCol r"><div class="timeHead"><i></i><b class="tn">VERMELHO</b><button class="teBt" onclick="editaTime('r')">✏️ editar time</button><span id="nR"></span></div><div class="vagas" id="vR"></div></div>
     <div class="vsBox">VS</div>
-    <div class="timeCol b"><div class="timeHead"><i></i><b class="tn">AZUL</b><button class="teBt" onclick="editaTime('b')">✏️</button><span id="nB"></span></div><div class="vagas" id="vB"></div></div>
+    <div class="timeCol b"><div class="timeHead"><i></i><b class="tn">AZUL</b><button class="teBt" onclick="editaTime('b')">✏️ editar time</button><span id="nB"></span></div><div class="vagas" id="vB"></div></div>
   </div>
   <p class="dica" id="espLista"></p>
   <div class="cfgStrip">
@@ -1223,7 +1240,8 @@ function nomeTime(t) { return (cfg.times && cfg.times[t] && cfg.times[t].nome) |
 function aplicaTimes() { if (!cfg.times) cfg.times = { r: { nome: 'VERMELHO', cor: '#e8343f' }, b: { nome: 'AZUL', cor: '#2f6bff' } }; for (const t of ['r', 'b']) { COR[t] = cfg.times[t].cor || COR[t]; const hd = document.querySelector('.timeCol.' + t + ' .timeHead'); if (hd) { hd.style.color = COR[t]; hd.querySelector('i').style.cssText = 'background:' + COR[t] + ';box-shadow:0 0 10px ' + COR[t]; hd.querySelector('.tn').textContent = nomeTime(t); hd.parentElement.style.background = 'linear-gradient(180deg,' + COR[t] + '2e,rgba(0,0,0,.15))'; } const pl = document.getElementById(t === 'r' ? 'pr' : 'pb'); if (pl) pl.style.color = COR[t]; } }
 function liderDe(t) { return SALA && SALA.vagas.find(v => v.time === t && !v.bot); }
 function mudaTime(t, nome, cor) { nome = String(nome || '').toUpperCase().replace(/[<>]/g, '').trim().slice(0, 18); if (!nome) nome = t === 'r' ? 'VERMELHO' : 'AZUL'; if (!CORES_TIME.includes(cor)) cor = cfg.times[t].cor; const outro = t === 'r' ? 'b' : 'r'; if (cor === cfg.times[outro].cor) cor = cfg.times[t].cor; cfg.times[t] = { nome, cor }; aplicaTimes(); }
-function editaTime(t) { const ld = liderDe(t); if (!ld || !ld.eu) return; const box = document.getElementById('timeEdit'); box.dataset.t = t; document.getElementById('teNome').value = nomeTime(t); const cs = document.getElementById('teCores'); cs.innerHTML = ''; const outro = cfg.times[t === 'r' ? 'b' : 'r'].cor; for (const c of CORES_TIME) { const b = document.createElement('button'); b.style.background = c; if (c === cfg.times[t].cor) b.className = 'on'; if (c === outro) { b.disabled = true; b.title = 'cor do outro time'; } b.onclick = () => { cs.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); }; cs.appendChild(b); } box.classList.add('on'); document.getElementById('teNome').focus(); }
+function editaTime(t) { const ld = liderDe(t); if (!ld || !ld.eu) return; const box = document.getElementById('timeEdit'); box.dataset.t = t; document.getElementById('teNome').value = nomeTime(t); const cs = document.getElementById('teCores'); cs.innerHTML = ''; const outro = cfg.times[t === 'r' ? 'b' : 'r'].cor; for (const c of CORES_TIME) { const b = document.createElement('button'); b.style.background = c; if (c === cfg.times[t].cor) b.className = 'on'; if (c === outro) { b.disabled = true; b.title = 'cor do outro time'; } b.onclick = () => { cs.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); tePrev(); }; cs.appendChild(b); } box.classList.add('on'); const inp = document.getElementById('teNome'); inp.oninput = tePrev; inp.onkeydown = e => { if (e.key === 'Enter') salvaTime(); if (e.key === 'Escape') box.classList.remove('on'); }; tePrev(); inp.focus(); inp.select(); }
+function tePrev() { const on = document.querySelector('#teCores .on'), cor = on ? rgbHex(on.style.background) : '#888', el = document.getElementById('tePrev'), nm = (document.getElementById('teNome').value || '').toUpperCase().trim() || 'NOME DO TIME'; el.textContent = nm; el.style.color = cor; el.style.borderColor = cor; el.style.background = cor + '22'; }
 function salvaTime() { const box = document.getElementById('timeEdit'), t = box.dataset.t, on = document.querySelector('#teCores .on'), cor = on ? CORES_TIME.find(c => on.style.background && c === rgbHex(on.style.background)) || cfg.times[t].cor : cfg.times[t].cor, nome = document.getElementById('teNome').value; box.classList.remove('on'); if (NET.on && !NET.host) { envia({ t: 'timeCfg', time: t, nome, cor }); return; } mudaTime(t, nome, cor); if (NET.on) mandaSala(); abreLobby(); }
 function rgbHex(c) { const m = c.match(/\d+/g); return m ? '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('') : c; }
 function cor(nome) { let h = 0; for (const ch of nome) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
