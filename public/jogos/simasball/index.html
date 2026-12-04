@@ -416,6 +416,20 @@ table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
 @keyframes vDiam{to{background-position:31px 86px,-40px 82px,5px 67px,0 0}}
 @keyframes vLenda{to{background-position:0 -74px,11px 123px,42px 25px,0 0}}
 @keyframes vPisca{50%{opacity:.6}}
+
+/* animações das vagas: versão clean */
+#lobby .vaga.tr0::before{opacity:.55;font-size:11px}
+#lobby .vaga.tr1::before{background:none!important;animation:none!important}
+#lobby .vaga.tr2::before{background:radial-gradient(circle,rgba(227,160,102,.35) 0 1.2px,transparent 2px) 0 0/90px 110px!important;animation:vSobe2 9s linear infinite!important}
+#lobby .vaga.tr3::before{background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.1) 50%,transparent 60%) 0 0/300% 100%!important;animation:vBr 4.5s ease-in-out infinite!important}
+#lobby .vaga.tr4::before{background:linear-gradient(115deg,transparent 40%,rgba(255,220,120,.12) 50%,transparent 60%) 0 0/300% 100%,radial-gradient(circle,rgba(255,226,122,.6) 0 1.3px,transparent 2.2px) 0 0/80px 130px!important;animation:vOuro2 6s linear infinite!important}
+#lobby .vaga.tr5::before{background:radial-gradient(circle,rgba(255,255,255,.7) 0 1.2px,transparent 2px) 0 0/70px 95px,radial-gradient(70% 45% at 50% 110%,rgba(127,231,255,.16),transparent 70%)!important;animation:vDiam2 8s linear infinite,vPisca 2.2s ease-in-out infinite!important}
+#lobby .vaga.tr6::before{background:radial-gradient(circle,rgba(255,255,255,.65) 0 1.2px,transparent 2px) 0 0/75px 100px,radial-gradient(90% 55% at 50% 0%,rgba(255,110,199,.14),transparent 70%),radial-gradient(90% 55% at 50% 100%,rgba(127,231,255,.1),transparent 70%)!important;animation:vLenda2 7s linear infinite,vPisca 2s ease-in-out infinite!important}
+@keyframes vSobe2{to{background-position:0 -110px}}
+@keyframes vBr{0%{background-position:100% 0}60%,100%{background-position:-100% 0}}
+@keyframes vOuro2{to{background-position:-200% 0,0 130px}}
+@keyframes vDiam2{to{background-position:0 95px,0 0}}
+@keyframes vLenda2{to{background-position:0 -100px,0 0,0 0}}
 </style>
 </head>
 <body>
