@@ -244,6 +244,16 @@ input{background:rgba(0,0,0,.35)!important;border:1px solid var(--ln2)!important
 #lobby.cli .seg button,#lobby.cli .mini{pointer-events:none}#lobby.cli .mini:not(.on){display:none}#lobby.cli .seg button:not(.on){opacity:.4}
 .lobBtns{margin-top:4px}
 @media(max-width:900px){.arena{grid-template-columns:1fr}.vsBox{display:none}.cfgStrip{grid-template-columns:1fr}}
+
+/* lobby cabe na tela (fifa/zoom) */
+.tela{overflow-y:auto!important;align-items:safe center!important}
+.tela>.caixa{max-height:none!important;overflow:visible!important;margin:auto 0}
+#lobby .caixa{margin-bottom:0!important}
+#lobby.fifa .vagas{grid-template-columns:repeat(4,1fr)!important;gap:6px!important}
+#lobby.fifa .vaga{min-height:104px!important;padding:4px!important}
+#lobby.fifa .vaga canvas{width:48px!important;height:48px!important}
+#lobby.fifa .vaga button{font-size:10px!important;padding:4px 6px!important}
+@media (max-height:820px){#lobby .vaga{min-height:100px!important}#lobby .vaga canvas{width:48px;height:48px}.lobbyBox{padding:14px 16px!important}.cfgStrip{gap:8px!important}.mini canvas{height:36px}}
 </style>
 </head>
 <body>
@@ -582,7 +592,7 @@ function miniCampo(cv, jogo, mapa) { const x = cv.getContext('2d'), W2 = cv.widt
   const ic = jogo === 'fifa' ? '🧑‍⚖️' : jogo === 'boiolagem' ? '🦄' : (M2.decor || [])[0]; if (ic) { x.font = '16px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ic, W2 / 2 + fw * .22, H2 / 2 - fh * .18); }
   x.fillStyle = '#fff'; x.beginPath(); x.arc(W2 / 2, H2 / 2, 3, 0, 7); x.fill(); }
 function abreLobby() {
-  const cli = NET.on && !NET.host, fifa = cfg.jogo === 'fifa'; if (fifa) cfg.modo = 2;
+  const cli = NET.on && !NET.host, fifa = cfg.jogo === 'fifa'; if (fifa) cfg.modo = 2; document.getElementById('lobby').classList.toggle('fifa', fifa);
   document.getElementById('modo').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('tipoP').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
   const eu = SALA.vagas.find(v => v.eu); if (eu) { eu.look = meuLook(); eu.pts = SAVE.pts; eu.nome = NOME(); }
   const dono = !NET.on || NET.host;
