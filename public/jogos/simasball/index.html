@@ -198,7 +198,7 @@ h3{color:#ffd23f}
 <div id="placar"><span class="r" id="pr">0</span><span class="t" id="pt">3:00</span><span class="b" id="pb">0</span></div>
 <div id="aviso"></div>
 <button id="pausa" title="menu (Esc)">☰</button>
-<div id="hud" class="esc"><button id="hudVol" title="volume">🔊</button><button id="hudRender" title="se render">🏳️</button><button id="hudHF" title="high five (H)">✋</button></div><div id="faixaEsp">👁 ASSISTINDO</div>
+<div id="hud" class="esc"><button id="hudVol" title="volume">🔊</button><button id="hudRender" title="se render">🏳️</button><button id="hudHF" title="high five (H)">✋</button></div><div id="faixaEsp">👁 ASSISTINDO</div><div id="pingNet" style="display:none;position:fixed;bottom:14px;right:14px;z-index:8;font:800 12px system-ui;background:rgba(5,8,12,.6);border-radius:999px;padding:4px 10px;pointer-events:none"></div>
 <div id="votoRender"></div><div id="stats" class="esc"></div>
 <div id="chat" class="esc"><div id="chatLog"></div><input id="chatTxt" maxlength="120" placeholder="Enter pra falar no chat" autocomplete="off"></div>
 <div class="tela esc" id="menuPausa" style="z-index:30;background:rgba(5,7,12,.55)!important"><div class="caixa" style="width:min(360px,100%);text-align:center">
@@ -1596,11 +1596,14 @@ document.getElementById('mpSair').onclick = () => { pausar(false); if (NET.esp) 
 const ON_PREF = 'simasball-sala-', ON_MAX = 6;
 const ON_XT = { username: '000000002110340597', credential: 'U4qy8QoeIvlClfNWfeKEe5H5SEg=' }, ON_MT = { username: '548494ace23c20cd695390e4', credential: '8J1k5FjHjBiCcjCh' };
 const ON_PEER = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.relay.metered.ca:80'] }, { urls: ['turn:free.expressturn.com:3478', 'turn:free.expressturn.com:3478?transport=tcp'], ...ON_XT }, { urls: 'turn:global.relay.metered.ca:80', ...ON_MT }, { urls: 'turns:global.relay.metered.ca:443?transport=tcp', ...ON_MT }] } };
-const NET = { on: false, host: false, esp: false, peer: null, conns: new Map(), conn: null, meuId: null, inputs: {}, conectado: false, tSt: 0, nSt: 0, ultIn: '', tIn: 0, pend: new Map(), sala: 0, saindo: false, reconTent: 0, snaps: [] };
+const NET = { rap: new Map(), crap: null, qUlt: 0, ping: 0, ponte: false, on: false, host: false, esp: false, peer: null, conns: new Map(), conn: null, meuId: null, inputs: {}, conectado: false, tSt: 0, nSt: 0, ultIn: '', tIn: 0, pend: new Map(), sala: 0, saindo: false, reconTent: 0, snaps: [] };
 function envia(m) { try { if (NET.conn && NET.conn.open) NET.conn.send(m); } catch (e) { } }
 function enviaTodos(m, menos) { for (const [id, c] of NET.conns) if (id !== menos && c.open) try { c.send(m); } catch (e) { } }
 function marcaEu() { for (const v of SALA.vagas) v.eu = !!v.id && v.id === NET.meuId; NET.esp = NET.on && !NET.host && !SALA.vagas.some(v => v.eu); }
-function netSai() { NET.saindo = true; try { if (NET.peer) NET.peer.destroy(); } catch (e) { } NET.on = NET.host = NET.conectado = NET.esp = false; NET.peer = NET.conn = null; NET.conns = new Map(); NET.inputs = {}; NET.snaps = []; }
+setInterval(() => { if (NET.on && !NET.host && NET.conectado) envia({ t: 'ping', k: performance.now() }); }, 2000);
+async function medePonte() { try { const pc = NET.conn && NET.conn.peerConnection; if (!pc) return; const st = await pc.getStats(); let par = null, loc = {}; st.forEach(x => { if (x.type === 'transport' && x.selectedCandidatePairId) par = st.get(x.selectedCandidatePairId); }); if (!par) st.forEach(x => { if (x.type === 'candidate-pair' && x.nominated && x.state === 'succeeded') par = x; }); if (par) { const l = st.get(par.localCandidateId), rm = st.get(par.remoteCandidateId); NET.ponte = (l && l.candidateType === 'relay') || (rm && rm.candidateType === 'relay'); mostraPing(); } } catch (e) { } }
+function mostraPing() { const el = document.getElementById('pingNet'); if (!el) return; const p = NET.ping; el.style.display = NET.on && !NET.host ? 'block' : 'none'; el.textContent = '📶 ' + p + 'ms' + (NET.ponte ? ' · via ponte' : ''); el.style.color = p < 60 ? '#3fc27a' : p < 130 ? '#ffd23f' : '#ef6a55'; el.title = NET.ponte ? 'a conexão tá passando por um servidor de ponte (mais lento)' : 'conexão direta com o dono da sala'; }
+function netSai() { NET.saindo = true; NET.crap = null; NET.rap = new Map(); try { if (NET.peer) NET.peer.destroy(); } catch (e) { } NET.on = NET.host = NET.conectado = NET.esp = false; NET.peer = NET.conn = null; NET.conns = new Map(); NET.inputs = {}; NET.snaps = []; }
 function mandaSala() { if (!NET.host || !SALA) return; enviaTodos({ t: 'sala', sala: SALA, cfg }); }
 const lobbyAberto = () => !document.getElementById('lobby').classList.contains('esc');
 function atualizaSala() { if (lobbyAberto()) abreLobby(); else mandaSala(); }
@@ -1614,7 +1617,7 @@ function criaSalaOnline() {
     h.on('open', id => { ok = true; netSai(); NET.saindo = false; NET.peer = h; NET.on = NET.host = NET.conectado = true; NET.meuId = id; NET.sala = n;
       SALA = { n, nome: 'Sala ' + n + ' · ' + meu, vagas: [{ time: 'r', nome: meu, id, eu: true, dono: true, pronto: false, look: meuLook(), pts: SAVE.pts }], esp: [], ban: [], emJogo: false };
       document.getElementById('chatLog').innerHTML = ''; chatMsg('🌐', 'sala ' + n + ' criada. a galera entra em "ENTRAR NUMA SALA"', '#8fd1a2'); abreLobby();
-      h.on('connection', c => { c.on('data', d => hostRecebe(c, d)); c.on('close', () => hostSaiu(c.peer, c)); c.on('error', () => hostSaiu(c.peer, c)); });
+      h.on('connection', c => { if (c.metadata && c.metadata.rapido) { NET.rap.set(c.peer, c); c.on('data', d => { if (d && d.t === 'in') NET.inputs[c.peer] = d; }); c.on('close', () => { if (NET.rap.get(c.peer) === c) NET.rap.delete(c.peer); }); return; } c.on('data', d => hostRecebe(c, d)); c.on('close', () => hostSaiu(c.peer, c)); c.on('error', () => hostSaiu(c.peer, c)); });
       h.on('disconnected', () => setTimeout(() => { try { if (!h.destroyed && h.disconnected) h.reconnect(); } catch (e) { } }, 1000)); });
     h.on('error', e => { if (!ok && e && e.type === 'unavailable-id') { try { h.destroy(); } catch (x) { } tenta(n + 1); } else if (!ok) { aviso('não deu pra criar a sala', (e && e.type) || 'erro', '#ef6a55', 2); criarSalaLocal(); } });
   }; tenta(1);
@@ -1667,7 +1670,7 @@ function hostTick() { const ag = performance.now(); if (ag - NET.tSt < 16) retur
   const m = { t: 'st', j: E.jogs.map(j => [r1(j.x), r1(j.y), r1(j.vx), r1(j.vy), j.r, Math.round((j.carga || 0) * 100), j.chutando ? 1 : 0, j.flash || 0, j.abracoT > 0 ? 1 : 0, j.diva ? 1 : 0]),
     b: [r1(E.bola.x), r1(E.bola.y), r1(E.bola.vx), r1(E.bola.vy), E.bola.diva || 0], g: [E.gols.r, E.gols.b], tm: r1(E.tempo), es: E.estado, pr: E.prorroga ? 1 : 0, pw: E.pwr.map(p => [p.t, p.x | 0, p.y | 0]) };
   if (NET.nSt % 10 === 0) m.s = E.jogs.map(j => [j.gols || 0, j.ast || 0, j.def || 0]);
-  enviaTodos(m); }
+  m.q = NET.nSt; for (const [id, c] of NET.conns) { const rp = NET.rap.get(id), via = rp && rp.open ? rp : c; if (via.open) try { via.send(m); } catch (e) { } } }
 // --- quem entra ---
 function peerCli() { return new Promise((ok, erro) => { if (typeof Peer === 'undefined') return erro('o online não carregou, recarrega a página');
   if (NET.peer && !NET.peer.destroyed && NET.peer.open && !NET.host && !NET.peer.disconnected) return ok(NET.peer);
@@ -1687,7 +1690,8 @@ async function abreSalas() { abreTela('salas'); if (listando) return; listando =
 function entraSala(n, esp, recon) { const vai = async () => { let p; try { p = await peerCli(); } catch (e) { aviso('erro', String(e), '#ef6a55', 2); return falhou(); }
   if (!recon) aviso(esp ? 'entrando pra assistir...' : 'entrando...', '', '#fff', 1.2);
   const c = p.connect(ON_PREF + n, { reliable: true, serialization: 'json' }); NET.conn = c; NET.on = true; NET.host = false; NET.sala = n; NET.saindo = false; let abriu = false;
-  c.on('open', () => { abriu = true; NET.conectado = true; NET.reconTent = 0; if (!recon) document.getElementById('chatLog').innerHTML = ''; c.send({ t: 'oi', nome: NOME(), look: meuLook(), pts: SAVE.pts, esp: !!esp }); });
+  c.on('open', () => { abriu = true; NET.conectado = true; NET.reconTent = 0; if (!recon) document.getElementById('chatLog').innerHTML = ''; c.send({ t: 'oi', nome: NOME(), look: meuLook(), pts: SAVE.pts, esp: !!esp });
+    try { const cr = p.connect(ON_PREF + n, { reliable: false, serialization: 'json', metadata: { rapido: 1 } }); NET.crap = cr; cr.on('data', cliRecebe); cr.on('open', () => setTimeout(medePonte, 3000)); } catch (e) { } });
   c.on('data', cliRecebe); c.on('close', () => { if (NET.conn === c) cliCaiu(); }); c.on('error', () => { if (NET.conn === c) cliCaiu(); });
   setTimeout(() => { if (!abriu && NET.conn === c) { try { c.close(); } catch (e) { } NET.conn = null; if (recon) return cliCaiu(); aviso('não deu pra entrar', 'tenta de novo', '#ef6a55', 2); falhou(); } }, 7000); };
   const falhou = () => { if (!recon) { netSai(); abreSalas(); } }; vai(); }
@@ -1700,11 +1704,12 @@ function cliRecebe(d) { if (!d || typeof d !== 'object') return;
   switch (d.t) {
     case 'nao': NET.saindo = true; aviso('saiu da sala', d.msg || '', '#ef6a55', 2.5); netSai(); if (E && !E.fim) E = null; abreTela('menu'); break;
     case 'sala': SALA = d.sala; Object.assign(cfg, d.cfg); marcaEu(); if (!E || E.fim) { const vis = id => !document.getElementById(id).classList.contains('esc'); if (vis('lobby') || vis('salas')) abreLobby(); } break;
-    case 'inicio': SALA = d.sala; Object.assign(cfg, d.cfg); marcaEu(); NET.snaps = []; NET.pred = null; novaPartida(d.volta); break;
+    case 'inicio': SALA = d.sala; Object.assign(cfg, d.cfg); marcaEu(); NET.qUlt = 0; NET.snaps = []; NET.pred = null; novaPartida(d.volta); break;
     case 'st': chegaEstado(d); break;
     case 'gol': if (!E) break; E.gols = d.g; { const it = d.come ? ITEM[d.come] : null; aviso(E.boi ? 'GOOOL VIADÍSSIMO! 🏳️‍🌈' : 'GOOOL!', (d.nome ? d.nome + ' fez' : '') + (it && it.txt ? ' · ' + it.txt : ''), d.time === 'r' ? '#ff4d5e' : '#4d8dff', 2); somGol();
       if (it && it.fx) celebra(it.fx, d.bx, d.by, E.part, CAMPO.w / 2, CAMPO.h / 2, 1); else if (E.boi) celebra('confete', d.bx, d.by, E.part, CAMPO.w / 2, CAMPO.h / 2, 1); } atualizaPlacar(); break;
     case 'apito': somApito(); NET.pred = null; break;
+    case 'pong': NET.ping = Math.round(performance.now() - d.k); mostraPing(); break;
     case 'hf': if (E) efeitoHF(d.a, d.b); break;
     case 'fim': if (!E || E.fim) break; E.gols = d.g;
       if (NET.esp) { E.fim = true; estadio(false); somApito(3); aviso('FIM DE JOGO', d.g.r + ' x ' + d.g.b, '#fff', 2.5); setTimeout(() => { E = null; abreLobby(); trilha(true); }, 2600); break; }
@@ -1714,7 +1719,7 @@ function cliRecebe(d) { if (!d || typeof d !== 'object') return;
       if (d.v.time !== meuTime()) break; E.voto = { sim: new Set(d.v.sim), nao: new Set(d.v.nao), total: d.v.total, fim: performance.now() + d.v.resta, quem: d.v.quem, time: d.v.time, on: true }; E.voto.euVotei = E.voto.sim.has(NOME()) || E.voto.nao.has(NOME()); mostraVoto(); break;
   } }
 // estado do dono chega 30x/s; desenha ~80ms atrás interpolando entre dois estados (fica liso mesmo com a rede tremendo)
-function chegaEstado(d) { if (!E || E.fim) return; d._t = performance.now(); NET.snaps.push(d); if (NET.snaps.length > 12) NET.snaps.shift();
+function chegaEstado(d) { if (!E || E.fim) return; if (d.q) { if (d.q <= NET.qUlt && NET.qUlt - d.q < 600) return; NET.qUlt = d.q; } d._t = performance.now(); NET.snaps.push(d); if (NET.snaps.length > 12) NET.snaps.shift();
   const B = E.bola, dv = Math.hypot(d.b[2] - (B._vx || 0), d.b[3] - (B._vy || 0)); if (dv > 2.6) somChute(); B._vx = d.b[2]; B._vy = d.b[3];
   E.gols = { r: d.g[0], b: d.g[1] }; E.tempo = d.tm; E.estado = d.es; E.prorroga = !!d.pr; E.pwr = d.pw.map(p => ({ t: p[0], x: p[1], y: p[2] }));
   if (d.s) { d.s.forEach((a, i) => { const j = E.jogs[i]; if (j) { j.gols = a[0]; j.ast = a[1]; j.def = a[2]; } }); atualizaStats(); }
@@ -1738,7 +1743,7 @@ function mandaInput() { interpola(); for (const pt of E.part) passoPart(pt); E.p
   const j = E.jogs.find(x => x.ctrl === 1); if (!j) return;
   const c = (E.menu || (document.activeElement && document.activeElement.id === 'chatTxt')) ? { x: 0, y: 0, chute: false } : (() => { let x = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0), y = (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0); if (ehToque && (TQ.x || TQ.y)) { x = TQ.x; y = TQ.y; } return { x, y, chute: !!(K.KeyX || K.Space || TQ.chute) }; })();
   NET.ctl = c;
-  const k = c.x + ',' + c.y + ',' + (c.chute ? 1 : 0), ag = performance.now(); if (k !== NET.ultIn || ag - NET.tIn > 100) { NET.ultIn = k; NET.tIn = ag; envia({ t: 'in', x: r1(c.x), y: r1(c.y), c: c.chute ? 1 : 0 }); } }
+  const k = c.x + ',' + c.y + ',' + (c.chute ? 1 : 0), ag = performance.now(); if (k !== NET.ultIn || ag - NET.tIn > 100) { NET.ultIn = k; NET.tIn = ag; const mi = { t: 'in', x: r1(c.x), y: r1(c.y), c: c.chute ? 1 : 0 }; if (NET.crap && NET.crap.open) try { NET.crap.send(mi); } catch (e) { envia(mi); } else envia(mi); } }
 // --- high five: encosta num parceiro e aperta H ---
 function pedeHF() { if (!E || E.fim) return; const j = E.jogs.find(x => x.ctrl === 1); if (!j) return; if (performance.now() - (j._hf || 0) < 1200) return; j._hf = performance.now();
   if (NET.on && !NET.host) envia({ t: 'hf' }); else highFive(j); }
