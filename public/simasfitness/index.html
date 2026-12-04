@@ -569,7 +569,7 @@ body{background:radial-gradient(1200px 600px at 50% -200px,#2a1430 0%,transparen
               <div class="me-info" id="meInfo"></div>
             </div>
           </div>
-          <button class="btn ghost small" id="editProfile" type="button">Trocar foto</button>
+          <button class="btn ghost small" id="editProfile" type="button">Trocar foto</button> <button class="btn ghost small" id="sairConta" type="button">Sair da conta</button>
         </div>
         <div class="stats">
           <div class="stat"><div class="label">Pontos</div><div class="n" id="sPts">0</div></div>
@@ -1514,6 +1514,7 @@ body{background:radial-gradient(1200px 600px at 50% -200px,#2a1430 0%,transparen
   const loginSlug = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
   const loginEmail = n => loginSlug(n)+"@simasfitness2.app";
   const pinPass = pin => "sf2-pin-"+pin;
+  $("sairConta").onclick=async()=>{ if(!confirm("Sair da conta? Pra voltar é só entrar de novo com nome e PIN.")) return; try{ await firebase.auth().signOut(); }catch(e){} location.reload(); };
   $("toLogin").onclick=()=>{ loginMode=true; $("loginErr").textContent=""; render(); };
   $("closedLogin").onclick=()=>{ loginMode=true; render(); };
   // Exceção de inscrição atrasada: organizador libera nomes em config/challenge.lateSignups
