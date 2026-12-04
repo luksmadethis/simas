@@ -1031,10 +1031,16 @@ function desenhaVar(g) { const v = E.var; if (!v) return; const h = CAMPO.h / 2;
   g.lineWidth = 3; g.strokeStyle = '#38bdf8'; g.beginPath(); g.moveTo(v.lx, -h); g.lineTo(v.lx, h); g.stroke(); g.strokeStyle = v.imp ? '#ef4444' : '#22c55e'; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(v.ax, -h); g.lineTo(v.ax, h); g.stroke(); g.setLineDash([]);
   g.font = '900 14px system-ui'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText('📺 VAR', 0, -h - 14); g.restore(); }
 function juizEInvasor() { if (!E || cfg.jogo !== 'fifa') return; const B = E.bola;
-  const j = E.juiz || (E.juiz = { x: 0, y: -CAMPO.h / 2 + 40, vx: 0, vy: 0 }); const w = CAMPO.w / 2, h = CAMPO.h / 2; let ax = B.x * .7 - Math.sign(B.x || 1) * 50, ay = B.y > 0 ? Math.max(-h + 40, B.y - 150) : Math.min(h - 40, B.y + 150);
-  for (const o of E.jogs) { if (o.banco) continue; const dx = j.x - o.x, dy = j.y - o.y, d = Math.hypot(dx, dy); if (d < 70) { ax += dx / (d || 1) * (70 - d) * 2; ay += dy / (d || 1) * (70 - d) * 2; } }
-  ax = Math.max(-w + 30, Math.min(w - 30, ax)); ay = Math.max(-h + 25, Math.min(h - 25, ay));
-  j.vx = (j.vx + (ax - j.x) * .006) * .88; j.vy = (j.vy + (ay - j.y) * .006) * .88; j.x += j.vx; j.y += j.vy;
+  const j = E.juiz || (E.juiz = { x: 0, y: -CAMPO.h / 2 + 40, vx: 0, vy: 0 }); const w = CAMPO.w / 2, h = CAMPO.h / 2;
+  // alvo: diagonal da jogada (um pouco atrás da bola, do lado oposto no vertical), suavizado pra não ficar caçando a bola
+  let ax = B.x * .65, ay = B.y > 0 ? B.y - 140 : B.y + 140; ax = Math.max(-w + 60, Math.min(w - 60, ax)); ay = Math.max(-h + 40, Math.min(h - 40, ay));
+  const al = E.juizAlvo || (E.juizAlvo = { x: ax, y: ay }); al.x += (ax - al.x) * .025; al.y += (ay - al.y) * .025;
+  let dx = al.x - j.x, dy = al.y - j.y; const d = Math.hypot(dx, dy);
+  // chega devagar: longe anda até 2.6, perto vai freando, bem perto fica parado
+  const vmax = d < 25 ? 0 : Math.min(2.6, (d - 25) * .03); let tx = d ? dx / d * vmax : 0, ty = d ? dy / d * vmax : 0;
+  for (const o of E.jogs) { if (o.banco) continue; const ex = j.x - o.x, ey = j.y - o.y, e = Math.hypot(ex, ey); if (e < 55 && e > 0) { tx += ex / e * (55 - e) * .05; ty += ey / e * (55 - e) * .05; } }
+  const eb = Math.hypot(j.x - B.x, j.y - B.y); if (eb < 60 && eb > 0) { tx += (j.x - B.x) / eb * (60 - eb) * .06; ty += (j.y - B.y) / eb * (60 - eb) * .06; }
+  j.vx += (tx - j.vx) * .08; j.vy += (ty - j.vy) * .08; j.x += j.vx; j.y += j.vy; j.x = Math.max(-w + 20, Math.min(w - 20, j.x)); j.y = Math.max(-h + 18, Math.min(h - 18, j.y));
   if (NET.on && !NET.host) return;
   const iv = E.invasor; if (!iv || E.fim) return;
   if (!iv.on && E.tempo >= iv.em && E.estado === 'jogo') { iv.on = true; iv.x = (Math.random() < .5 ? -1 : 1) * (CAMPO.w / 2 + 60); iv.y = -CAMPO.h / 2 - 40; avisoTodos('🏃 INVASÃO!', 'tem um maluco no campo', '#ffd23f', 1.6, 3); }
