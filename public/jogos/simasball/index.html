@@ -332,6 +332,20 @@ body.emLobby #chatLog div{opacity:1!important}
 .lojaSetas{display:flex;gap:8px;margin-left:auto}.lojaSetas button{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font:900 18px system-ui;cursor:pointer}
 .lojaHead{display:flex;align-items:center;gap:10px}
 @media (max-width:899px){#loja .lojaBox{grid-template-columns:1fr;height:auto}#loja .cats{grid-row:auto;flex-direction:row!important;overflow-x:auto}#loja .lojaPainel{grid-column:1;grid-row:auto}#loja .cats button{width:auto;white-space:nowrap}#loja .itens{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;overflow:visible}}
+
+#loja .lojaBox{grid-template-columns:210px minmax(0,1fr) 270px!important}
+.lojaLado{grid-column:3;grid-row:3;margin-top:14px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.provador,.carrinho{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:14px}
+.provador{text-align:center}.provador canvas{width:min(150px,18vh);height:min(150px,18vh);display:block;margin:6px auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.chips span{background:rgba(255,210,63,.15);color:#ffd23f;border-radius:999px;padding:3px 9px;font:800 11px system-ui}
+.mini2{margin-top:8px;background:none;border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;padding:5px 10px;font:800 12px system-ui;cursor:pointer}
+.carrinho{flex:1;display:flex;flex-direction:column;min-height:0}.carLista{flex:1;overflow:auto;margin:8px 0}
+.carLista>div{display:flex;justify-content:space-between;align-items:center;gap:6px;font:700 13px system-ui;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.carLista button{background:none;border:0;color:#ef6a55;cursor:pointer;font-weight:900}
+.carTot{display:flex;justify-content:space-between;font:900 16px system-ui;margin-bottom:8px}
+#loja .it{cursor:pointer}#loja .it.prova{border-color:#ffd23f!important;box-shadow:0 0 0 2px #ffd23f55}
+#loja .it button.nocar{background:#3fc27a!important;color:#062!important}
+@media (max-width:899px){.lojaLado{grid-column:1;grid-row:auto}}
 </style>
 </head>
 <body>
@@ -1715,15 +1729,21 @@ let telaVolta = 'menu';
 function abreTela(id) { if (id === 'menu' || id === 'lobby') telaVolta = id; document.getElementById('login').classList.toggle('esc', id !== 'login'); if (id === 'menu') setTimeout(() => typeof avatarMenu === 'function' && avatarMenu(), 0); document.body.classList.toggle('emLobby', id === 'lobby'); for (const t of ['menu', 'lobby', 'loja', 'rank', 'resultado', 'pre', 'salas']) document.getElementById(t).classList.toggle('esc', t !== id); }
 function fechaTelas() { for (const t of ['menu', 'lobby', 'loja', 'rank', 'resultado', 'pre', 'salas']) document.getElementById(t).classList.add('esc'); }
 let lojaCat = 'borda';
+let PROVA = {}, CARRINHO = [];
+function ladoLoja() { const pr = Object.entries(PROVA).filter(([, v]) => v).map(([c, id]) => ITENS.find(i => i.id === id)).filter(Boolean), its = CARRINHO.map(id => ITENS.find(i => i.id === id)).filter(Boolean), tot = its.reduce((a, i) => a + i.preco, 0), falta = tot - SAVE.coins;
+  return `<div class="lojaLado"><div class="provador"><b>🪞 provador</b><canvas id="provaAv" width="320" height="320"></canvas><div class="chips">${pr.length ? pr.map(i => `<span>${esc(i.nome)}</span>`).join('') : '<span class="dica" style="margin:0">clica num item pra experimentar</span>'}</div>${pr.length ? '<button id="limpaProva" class="mini2">tirar tudo</button>' : ''}</div>
+    <div class="carrinho"><b>🛒 carrinho ${its.length ? '(' + its.length + ')' : ''}</b><div class="carLista">${its.length ? its.map(i => `<div><span>${esc(i.nome)}</span><span><i class="mo"></i> ${i.preco} <button data-tira="${i.id}">✕</button></span></div>`).join('') : '<p class="dica" style="margin:6px 0">vazio. bota coisa aí</p>'}</div>
+    ${its.length ? `<div class="carTot"><span>total</span><b><i class="mo"></i> ${tot}</b></div><button class="vai" id="fechaCompra" ${falta > 0 ? 'disabled' : ''}>${falta > 0 ? 'faltam ' + falta + ' coins' : '✅ COMPRAR TUDO'}</button>` : ''}</div></div>`; }
 function abreLoja() {
   const el = document.getElementById('lojaItens');
   el.innerHTML = `<div class="cats">${Object.entries(CATS).filter(([c]) => ITENS.some(i => i.cat === c && (!i.exclusivo || SAVE.inv.includes(i.id)))).map(([c, nome]) => `<button data-c="${c}" class="${c === lojaCat ? 'on' : ''}">${nome}</button>`).join('')}</div>` + Object.entries(CATS).filter(([c]) => c === lojaCat).map(([c, nome]) => `<div class="lojaPainel"><div class="lojaHead"><h3>${nome}</h3><span class="dica" style="margin:0">rola pro lado ➜</span><div class="lojaSetas"><button data-s="-1">‹</button><button data-s="1">›</button></div></div><div class="itens">${ITENS.filter(i => i.cat === c && (!i.exclusivo || SAVE.inv.includes(i.id))).map(i => {
     const tem = SAVE.inv.includes(i.id), usa = SAVE.eq[c] === i.id;
-    return `<div class="it"><canvas data-p="${i.id}" width="128" height="128"></canvas><b>${i.nome}</b><small${i.exclusivo ? ' style="color:#ffd23f"' : ''}>${i.desc}</small><button data-id="${i.id}" class="${usa ? 'usando' : tem ? 'eq' : ''}" ${!tem && SAVE.coins < i.preco ? 'disabled' : ''}>${usa ? '✔ usando' : tem ? 'usar' : '<i class="mo"></i> ' + i.preco}</button></div>`;
-  }).join('')}</div></div>`).join('');
+    const car = CARRINHO.includes(i.id), pv = PROVA[c] === i.id;
+    return `<div class="it${pv ? ' prova' : ''}" data-pv="${i.id}" title="clica pra experimentar"><canvas data-p="${i.id}" width="128" height="128"></canvas><b>${i.nome}</b><small${i.exclusivo ? ' style="color:#ffd23f"' : ''}>${i.desc}</small>${tem ? `<button data-id="${i.id}" class="${usa ? 'usando' : 'eq'}">${usa ? '✔ usando' : 'usar'}</button>` : `<button data-car="${i.id}" class="${car ? 'nocar' : ''}">${car ? '✓ no carrinho' : '🛒 <i class="mo"></i> ' + i.preco}</button>`}</div>`;
+  }).join('')}</div></div>`).join('') + ladoLoja();
   el.querySelectorAll('.cats button').forEach(b => b.onclick = () => { lojaCat = b.dataset.c; abreLoja(); });
   { const its = el.querySelector('.itens'); if (its) { its.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { its.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false }); el.querySelectorAll('.lojaSetas button').forEach(b => b.onclick = () => its.scrollBy({ left: +b.dataset.s * its.clientWidth * .8 })); } }
-  el.querySelectorAll('canvas').forEach(c => { const it = ITENS.find(i => i.id === c.dataset.p), x = c.getContext('2d'); x.scale(2, 2);
+  el.querySelectorAll('canvas[data-p]').forEach(c => { const it = ITENS.find(i => i.id === c.dataset.p), x = c.getContext('2d'); x.scale(2, 2);
     const anima = fn => { const cv3 = c, t0 = performance.now(); const an = () => { if (!cv3.isConnected) return; x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 64, 64); fn((performance.now() - t0) / 1000); requestAnimationFrame(an); }; an(); };
     if (it.cat === 'bola') anima(t => desenhaBola(x, 32, 34, 17, it.id, t));
     else if (it.cat === 'uni') anima(t => discoJogador(x, { x: 32, y: 32, r: 24, time: 'r', look: { uni: it.id } }, false, t));
@@ -1738,6 +1758,11 @@ function abreLoja() {
         for (let q = parts.length - 1; q >= 0; q--) if (parts[q].v <= 0) parts.splice(q, 1); requestAnimationFrame(an); }; an(); }
     else if (false) { for (let k = 0; k < 8; k++) { x.globalAlpha = k / 8 * .7; x.fillStyle = it.ef === 'arco' ? ARCO[k % 6] : it.ef === 'fogo' ? (k % 2 ? '#ff8c00' : '#ff3b1f') : '#ff6ec7'; x.beginPath(); x.arc(8 + k * 6, 40 - k * 2, 3 + k, 0, 7); x.fill(); } x.globalAlpha = 1; desenhaBola(x, 54, 24, 9); }
     else { } });
+  el.querySelectorAll('.it[data-pv]').forEach(d => d.onclick = e => { if (e.target.closest('button')) return; const it = ITENS.find(i => i.id === d.dataset.pv); PROVA[it.cat] = PROVA[it.cat] === it.id ? undefined : it.id; abreLoja(); });
+  el.querySelectorAll('button[data-car]').forEach(bt => bt.onclick = () => { const id = bt.dataset.car, k = CARRINHO.indexOf(id); if (k >= 0) CARRINHO.splice(k, 1); else { CARRINHO.push(id); const it = ITENS.find(i => i.id === id); PROVA[it.cat] = id; } som(700, 0.08, 'triangle', 0.06); abreLoja(); });
+  el.querySelectorAll('[data-tira]').forEach(bt => bt.onclick = () => { CARRINHO.splice(CARRINHO.indexOf(bt.dataset.tira), 1); abreLoja(); });
+  { const lp = el.querySelector('#limpaProva'); if (lp) lp.onclick = () => { PROVA = {}; abreLoja(); }; const fc = el.querySelector('#fechaCompra'); if (fc) fc.onclick = () => { const its = CARRINHO.map(id => ITENS.find(i => i.id === id)).filter(i => i && !SAVE.inv.includes(i.id)), tot = its.reduce((a, i) => a + i.preco, 0); if (!its.length || SAVE.coins < tot) return; SAVE.coins -= tot; for (const i of its) { SAVE.inv.push(i.id); if (PROVA[i.cat] === i.id) SAVE.eq[i.cat] = i.id; } CARRINHO = []; PROVA = {}; som(1046, 0.25, 'triangle', 0.12); setTimeout(() => som(1318, 0.25, 'triangle', 0.1), 120); salvar(); abreLoja(); aviso('COMPRADO! 🛍️', its.length + ' item(s) · já tá equipado o que tu tava provando', '#3fc27a', 1.6); }; }
+  { const pc = el.querySelector('#provaAv'); if (pc) avatar(pc, { time: 'r', eu: true, look: Object.assign(meuLook(), Object.fromEntries(Object.entries(PROVA).filter(([, v]) => v))), nome: NOME() }); }
   el.querySelectorAll('button[data-id]').forEach(bt => bt.onclick = () => {
     const it = ITENS.find(i => i.id === bt.dataset.id);
     if (!SAVE.inv.includes(it.id)) { if (SAVE.coins < it.preco) return; SAVE.coins -= it.preco; SAVE.inv.push(it.id); som(1046, 0.2, 'triangle', 0.1); }
