@@ -850,11 +850,11 @@ function miniCampo(cv, jogo, mapa) { const x = cv.getContext('2d'), W2 = cv.widt
 const ELO_FX = ['💩', '🔩', '🥉', '🥈', '🪙', '💎', '👑'];
 function eloFx(i) { const e = ELO_FX[i] || ''; let h = ''; for (let k = 0; k < 3; k++) h += `<i style="--x:${15 + k * 30}%;--d:${7 + k * 1.7}s;--w:${-k * 2.6}s;--s:${14 + (k % 2) * 6}px">${e}</i>`; return `<span class="elofx">${h}</span>`; }
 function abreLobby() {
-  const cli = NET.on && !NET.host, fifa = cfg.jogo === 'fifa'; if (fifa) cfg.modo = 2; document.getElementById('lobby').classList.toggle('fifa', true); document.getElementById('modo').parentElement.style.display = 'none';
+  const lider = NET.srv && !NET.host && SALA.vagas.some(v => v.eu && v.dono), cli = NET.on && !NET.host && !lider, fifa = cfg.jogo === 'fifa'; if (fifa) cfg.modo = 2; document.getElementById('lobby').classList.toggle('fifa', true); document.getElementById('modo').parentElement.style.display = 'none';
    document.getElementById('tipoP').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('fifaInfo').style.display = fifa ? '' : 'none'; document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
   document.getElementById('nivel').parentElement.style.display = SALA.vagas.some(v => v.bot) ? '' : 'none';
   const eu = SALA.vagas.find(v => v.eu); if (eu) { eu.look = meuLook(); eu.pts = SAVE.pts; eu.nome = NOME(); }
-  const dono = !NET.on || NET.host;
+  const dono = !NET.on || NET.host || lider;
   document.getElementById('salaNome').textContent = '🏟️ ' + SALA.nome;
   document.getElementById('salaInfo').textContent = MODOS[cfg.jogo].ic + ' ' + MODOS[cfg.jogo].nome + (MODOS[cfg.jogo].mapas ? ' · ' + MAPAS[cfg.mapa].nome : '') + ' · ' + (cfg.jogo === 'fifa' ? '2x2 + reservas' : SALA.vagas.filter(v => v.time === 'r').length + 'x' + SALA.vagas.filter(v => v.time === 'b').length);
   const J = document.getElementById("modoJogo"); J.innerHTML = Object.entries(MODOS).map(([k, m]) => `<button data-v="${k}" class="mini ${k === cfg.jogo ? 'on' : ''}"><canvas width="152" height="92"></canvas><b>${m.nome.replace('Modo ', '')}</b><small>${CURTO[k] || ''}</small></button>`).join('');
@@ -864,29 +864,29 @@ function abreLobby() {
   { const hum = t => SALA.vagas.filter(v => v.time === t).length; document.getElementById('nR').textContent = hum('r') + '/' + cap(); document.getElementById('nB').textContent = hum('b') + '/' + cap(); }
   document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
   if (0) document.getElementById('mapaDica').textContent = MODOS[cfg.jogo].dica + (MODOS[cfg.jogo].mapas && MAPAS[cfg.mapa].dica && cfg.mapa !== 'classico' ? ' · mapa: ' + MAPAS[cfg.mapa].dica : '');
-  J.querySelectorAll('button').forEach(b => b.onclick = () => { if (cli) return; cfg.jogo = b.dataset.v; abreLobby(); });
-  M.querySelectorAll('button').forEach(b => b.onclick = () => { if (cli) return; cfg.mapa = b.dataset.v; abreLobby(); });
-  const tp = cfg.tipo === 'tempo'; document.getElementById('tipoP').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === cfg.tipo); b.onclick = () => { if (cli) return; cfg.tipo = b.dataset.t; abreLobby(); }; });
+  J.querySelectorAll('button').forEach(b => b.onclick = () => { if (cli) return; cfg.jogo = b.dataset.v; mudouCfg(); });
+  M.querySelectorAll('button').forEach(b => b.onclick = () => { if (cli) return; cfg.mapa = b.dataset.v; mudouCfg(); });
+  const tp = cfg.tipo === 'tempo'; document.getElementById('tipoP').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === cfg.tipo); b.onclick = () => { if (cli) return; cfg.tipo = b.dataset.t; mudouCfg(); }; });
   document.getElementById('lim').innerHTML = (tp ? [[3, '3 min'], [5, '5 min'], [0, 'sem limite']] : [[3, '3 gols'], [5, '5 gols'], [0, 'sem limite']]).map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('');
-  for (const id of ['modo', 'nivel', 'lim']) { const el = document.getElementById(id); el.querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.v === cfg[id]); b.onclick = () => { if (cli) return; cfg[id] = +b.dataset.v; if (id === 'modo') completaBots(); abreLobby(); }; }); }
+  for (const id of ['modo', 'nivel', 'lim']) { const el = document.getElementById(id); el.querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.v === cfg[id]); b.onclick = () => { if (cli) return; cfg[id] = +b.dataset.v; if (id === 'modo' && !lider) completaBots(); mudouCfg(); }; }); }
   for (const t of ['r', 'b']) {
     if (!cli) arrumaPos(); const el = document.getElementById(t === 'r' ? 'vR' : 'vB'), vs = SALA.vagas.filter(v => v.time === t);
     const vaga1 = (v, iv) => `<div class="vaga ${v.eu ? 'eu' : ''} tr${TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop())}" style="--tc:${tier(v.pts || 0).cor}" data-i="${SALA.vagas.indexOf(v)}">${eloFx(TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop()))}${fifa && v.pos >= 2 ? '<span class="res">🪑 RESERVA</span>' : ''}<span class="tg">${tier(v.pts || 0).ic} ${tier(v.pts || 0).nome}</span>${dono && !v.eu ? `<button class="x" title="${v.bot ? 'tirar bot' : 'expulsar da sala'}">${v.bot ? '×' : '🚫'}</button>` : ''}<canvas width="168" height="168"></canvas><b class="nm">${esc(v.nome)}${v.dono ? ' 👑' : ''}</b><span class="st ${v.pronto ? 'ok' : ''}">${v.bot ? '🤖 bot' : v.pronto ? '✓ PRONTO' : 'esperando'}</span></div>`;
     const euAqui = eu && eu.time === t; let html = '';
     for (let k = 0; k < cap(); k++) { const v = vs.find(x => x.pos === k); html += v ? vaga1(v, k) : `<div class="vaga vazia" data-t="${t}" data-p="${k}"><small>${fifa && k >= 2 ? '🪑 reserva livre' : 'vaga livre'}</small><button class="vb troca">${euAqui ? '↕ ir pra cá' : eu ? '↔ trocar pra cá' : '🪑 sentar aqui'}</button>${dono ? '<button class="vb bot">🤖 pôr bot</button>' : ''}</div>`; }
     el.innerHTML = html;
-    el.querySelectorAll('.vaga[data-i]').forEach(c => { const v = SALA.vagas[+c.dataset.i]; const cv2 = c.querySelector('canvas'); avatar(cv2, v); const nm = c.querySelector('.nm'); if (v.look && v.look.nome) { const it = ITENS.find(i => i.id === v.look.nome); if (it) { nm.style.color = it.css || ''; if (it.anim) nm.classList.add('nm-' + it.anim); } } const x = c.querySelector('.x'); if (x) x.onclick = () => { if (v.bot) { SALA.vagas.splice(+c.dataset.i, 1); abreLobby(); } else if (confirm2('expulsar ' + v.nome + '?')) expulsa(v.id); }; });
+    el.querySelectorAll('.vaga[data-i]').forEach(c => { const v = SALA.vagas[+c.dataset.i]; const cv2 = c.querySelector('canvas'); avatar(cv2, v); const nm = c.querySelector('.nm'); if (v.look && v.look.nome) { const it = ITENS.find(i => i.id === v.look.nome); if (it) { nm.style.color = it.css || ''; if (it.anim) nm.classList.add('nm-' + it.anim); } } const x = c.querySelector('.x'); if (x) x.onclick = () => { if (lider) { if (v.bot || confirm2('expulsar ' + v.nome + '?')) envia({ t: 'tira', i: +c.dataset.i }); return; } if (v.bot) { SALA.vagas.splice(+c.dataset.i, 1); abreLobby(); } else if (confirm2('expulsar ' + v.nome + '?')) expulsa(v.id); }; });
     el.querySelectorAll('.vaga.vazia').forEach(c => { const tt = c.dataset.t, bt = c.querySelector('.bot'), tr = c.querySelector('.troca');
-      const pp = +c.dataset.p; if (bt) bt.onclick = () => { botNovo(tt); SALA.vagas[SALA.vagas.length - 1].pos = pp; abreLobby(); };
+      const pp = +c.dataset.p; if (bt) bt.onclick = () => { if (lider) { envia({ t: 'bot', time: tt, pos: pp }); return; } botNovo(tt); SALA.vagas[SALA.vagas.length - 1].pos = pp; abreLobby(); };
       if (tr) tr.onclick = () => { if (cli) { envia({ t: 'troca', time: tt, pos: pp }); return; } const e2 = SALA.vagas.find(v => v.eu); if (e2 && moveVaga(e2, tt, pp)) { if (NET.host) atualizaSala(); else abreLobby(); } }; });
   }
   const euV = SALA.vagas.find(v => v.eu) || { pronto: false, esp: true }, todos = SALA.vagas.every(v => v.pronto), doisLados = ['r', 'b'].every(t => SALA.vagas.some(v => v.time === t));
   const bp = document.getElementById('pronto'); bp.style.display = euV.esp ? 'none' : ''; bp.textContent = euV.pronto ? '❌ CANCELAR PRONTO' : '✅ TÔ PRONTO'; bp.onclick = () => { euV.pronto = !euV.pronto; if (cli) envia({ t: 'pronto', v: euV.pronto }); abreLobby(); };
   const bi = document.getElementById('iniciar'); bi.disabled = !(todos && doisLados); bi.textContent = !doisLados ? 'precisa de alguém nos 2 times' : todos ? '▶ INICIAR PARTIDA' : 'esperando todo mundo dar pronto…'; bi.style.display = euV.dono ? '' : 'none';
-  bi.onclick = () => { if (!bi.disabled) { if (NET.host) SALA.emJogo = true; novaPartida(); } };
+  bi.onclick = () => { if (!bi.disabled) { if (lider) { envia({ t: 'iniciar' }); return; } if (NET.host) SALA.emJogo = true; novaPartida(); } };
   document.getElementById('lobby').classList.toggle('cli', !!cli);
   document.getElementById('espLista').innerHTML = (SALA.esp && SALA.esp.length) ? '👁 assistindo: ' + SALA.esp.map(e => esc(e.nome) + (dono && NET.on ? ` <a href="#" data-k="${e.id}" style="color:#ef6a55">🚫</a>` : '')).join(', ') + (euV.esp ? ' · <b>tu tá só assistindo, senta numa vaga livre pra jogar</b>' : '') : '';
-  document.getElementById('espLista').querySelectorAll('a[data-k]').forEach(a => a.onclick = ev => { ev.preventDefault(); expulsa(a.dataset.k); });
+  document.getElementById('espLista').querySelectorAll('a[data-k]').forEach(a => a.onclick = ev => { ev.preventDefault(); if (lider) envia({ t: 'tiraEsp', id: a.dataset.k }); else expulsa(a.dataset.k); });
   document.getElementById('salaNome').textContent = '🏟️ ' + SALA.nome + (NET.on ? ' · 🌐 online' : '');
   abreTela('lobby');
   if (NET.host) mandaSala();
@@ -2193,20 +2193,28 @@ const ON_PREF = 'simasball-sala-', ON_MAX = 6;
 const ON_XT = { username: '000000002110340597', credential: 'U4qy8QoeIvlClfNWfeKEe5H5SEg=' }, ON_MT = { username: '548494ace23c20cd695390e4', credential: '8J1k5FjHjBiCcjCh' };
 const ON_PEER = { debug: 0, config: { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.relay.metered.ca:80'] }, { urls: ['turn:free.expressturn.com:3478', 'turn:free.expressturn.com:3478?transport=tcp'], ...ON_XT }, { urls: 'turn:global.relay.metered.ca:80', ...ON_MT }, { urls: 'turns:global.relay.metered.ca:443?transport=tcp', ...ON_MT }] } };
 const NET = { rap: new Map(), crap: null, qUlt: 0, ping: 0, ponte: false, on: false, host: false, esp: false, peer: null, conns: new Map(), conn: null, meuId: null, inputs: {}, conectado: false, tSt: 0, nSt: 0, ultIn: '', tIn: 0, pend: new Map(), sala: 0, saindo: false, reconTent: 0, snaps: [] };
+let SRV = null; try { fetch('servidor.json?' + Date.now()).then(r => r.json()).then(j => { if (j && j.url) SRV = String(j.url).replace(/\/$/, ''); }).catch(() => { }); } catch (e) { }
+// conexão com o servidor na nuvem imitando a conexão do PeerJS (send/on/close), assim o resto do código não muda
+function wsConn(url) { const h = {}; let ws; try { ws = new WebSocket(url); } catch (e) { } const c = { open: false, peer: 'srv', send(m) { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); } catch (e) { } }, close() { try { ws && ws.close(); } catch (e) { } }, on(ev, cb) { h[ev] = cb; return c; } };
+  if (ws) { ws.onopen = () => { c.open = true; h.open && h.open(); }; ws.onmessage = e => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } h.data && h.data(d); }; ws.onclose = () => { c.open = false; h.close && h.close(); }; ws.onerror = () => { h.error && h.error(); }; } else setTimeout(() => h.error && h.error(), 0); return c; }
+async function salasSrv() { try { const r = await fetch(SRV + '/salas'); return await r.json(); } catch (e) { return null; } }
+function mudouCfg() { if (NET.srv && !NET.host) envia({ t: 'cfg', cfg: { jogo: cfg.jogo, mapa: cfg.mapa, nivel: cfg.nivel, tipo: cfg.tipo, lim: cfg.lim } }); abreLobby(); }
 function envia(m) { try { if (NET.conn && NET.conn.open) NET.conn.send(m); } catch (e) { } }
 function enviaTodos(m, menos) { for (const [id, c] of NET.conns) if (id !== menos && c.open) try { c.send(m); } catch (e) { } }
 function marcaEu() { for (const v of SALA.vagas) v.eu = !!v.id && v.id === NET.meuId; NET.esp = NET.on && !NET.host && !SALA.vagas.some(v => v.eu); }
 setInterval(() => { if (NET.on && !NET.host && NET.conectado) envia({ t: 'ping', k: performance.now() }); }, 2000);
 async function medePonte() { try { const pc = NET.conn && NET.conn.peerConnection; if (!pc) return; const st = await pc.getStats(); let par = null, loc = {}; st.forEach(x => { if (x.type === 'transport' && x.selectedCandidatePairId) par = st.get(x.selectedCandidatePairId); }); if (!par) st.forEach(x => { if (x.type === 'candidate-pair' && x.nominated && x.state === 'succeeded') par = x; }); if (par) { const l = st.get(par.localCandidateId), rm = st.get(par.remoteCandidateId); NET.ponte = (l && l.candidateType === 'relay') || (rm && rm.candidateType === 'relay'); mostraPing(); } } catch (e) { } }
 function mostraPing() { const el = document.getElementById('pingNet'); if (!el) return; const p = NET.ping; el.style.display = NET.on && !NET.host ? 'block' : 'none'; el.textContent = '📶 ' + p + 'ms' + (NET.ponte ? ' · via ponte' : ''); el.style.color = p < 60 ? '#3fc27a' : p < 130 ? '#ffd23f' : '#ef6a55'; el.title = NET.ponte ? 'a conexão tá passando por um servidor de ponte (mais lento)' : 'conexão direta com o dono da sala'; }
-function netSai() { NET.saindo = true; NET.crap = null; NET.rap = new Map(); try { if (NET.peer) NET.peer.destroy(); } catch (e) { } NET.on = NET.host = NET.conectado = NET.esp = false; NET.peer = NET.conn = null; NET.conns = new Map(); NET.inputs = {}; NET.snaps = []; }
+function netSai() { NET.saindo = true; NET.crap = null; NET.rap = new Map(); try { if (NET.peer) NET.peer.destroy(); } catch (e) { } NET.on = NET.host = NET.conectado = NET.esp = NET.srv = false; try { if (NET.conn && NET.conn.peer === "srv") NET.conn.close(); } catch (e) { } NET.peer = NET.conn = null; NET.conns = new Map(); NET.inputs = {}; NET.snaps = []; }
 function mandaSala() { if (!NET.host || !SALA) return; arrumaPos(); enviaTodos({ t: 'sala', sala: SALA, cfg }); }
 const lobbyAberto = () => !document.getElementById('lobby').classList.contains('esc');
 function atualizaSala() { if (lobbyAberto()) abreLobby(); else mandaSala(); }
 // o dono continua simulando mesmo com a aba em segundo plano (alt-tab): um worker bate o relógio
 let ticker = null; try { ticker = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000/60)'], { type: 'text/javascript' }))); ticker.onmessage = () => { if (NET.host && E && !E.fim) simula(); }; } catch (e) { }
 // --- dono da sala ---
-function criaSalaOnline() {
+function criaSalaOnline() { if (SRV) return (async () => { aviso('criando sala...', '', '#fff', 1.5); const ls = await salasSrv(); if (!ls) { aviso('o servidor não respondeu', 'tenta de novo', '#ef6a55', 2); return; } const livre = ls.find(d => d.vazia || (!d.jog && !d.emJogo)); if (!livre) { aviso('as salas tão cheias', 'tenta daqui a pouco', '#ef6a55', 2); return; } entraSala(livre.n); })();
+  return criaSalaOnlinePeer(); }
+function criaSalaOnlinePeer() {
   const meu = NOME(); aviso('criando sala...', '', '#fff', 1.5);
   const tenta = n => { if (n > ON_MAX) { aviso('as salas tão cheias', 'tenta daqui a pouco', '#ef6a55', 2); return; }
     const h = new Peer(ON_PREF + n, ON_PEER); let ok = false;
@@ -2282,12 +2290,14 @@ function infoSala(p, n) { return new Promise(ok => { const id = ON_PREF + n; let
   NET.pend.set(id, fecha); const c = p.connect(id, { reliable: true, serialization: 'json' }); c.on('open', () => c.send({ t: 'info?' })); c.on('data', d => { if (d && d.t === 'info') fecha(d); }); setTimeout(() => fecha(null), 4500); }); }
 let listando = false;
 async function abreSalas() { abreTela('salas'); if (listando) return; listando = true; const L = document.getElementById('listaSalas'); L.innerHTML = '<p class="dica">procurando salas...</p>';
-  let p; try { p = await peerCli(); } catch (e) { L.innerHTML = `<p class="dica">${esc(e)}</p>`; listando = false; return; }
-  const rs = await Promise.all(Array.from({ length: ON_MAX }, (_, i) => infoSala(p, i + 1))); listando = false;
+  let rs;
+  if (SRV) { const ls = await salasSrv(); rs = Array.from({ length: ON_MAX }, (_, i) => { const d = ls && ls.find(x => x.n === i + 1); return d && !d.vazia ? d : null; }); }
+  else { let p; try { p = await peerCli(); } catch (e) { L.innerHTML = `<p class="dica">${esc(e)}</p>`; listando = false; return; }
+  rs = await Promise.all(Array.from({ length: ON_MAX }, (_, i) => infoSala(p, i + 1))); } listando = false;
   const at = rs.map((d, i) => d && { ...d, n: i + 1 }).filter(Boolean);
   L.innerHTML = at.length ? at.map(d => { const cheia = d.jog >= d.max; return `<div class="salaL"><b>${esc(d.nome)}<br><small>${esc(d.modo || '')} · ${d.tam}x${d.tam} · ${d.jog}/${d.max} jogando${d.esp ? ' · 👁 ' + d.esp : ''}${d.emJogo ? ' · 🔴 em jogo' : ''}</small></b><button data-n="${d.n}" data-esp="1" style="background:#10301c;color:#fff;border:1px solid rgba(255,255,255,.2)">👁 assistir</button><button data-n="${d.n}" ${d.emJogo || cheia ? 'disabled' : ''}>entrar</button></div>`; }).join('') : '<p class="dica">nenhuma sala aberta agora. volta e cria a tua!</p>';
   L.querySelectorAll('button[data-n]').forEach(b => b.onclick = () => { L.querySelectorAll('button').forEach(x => x.disabled = true); b.textContent = '...'; entraSala(+b.dataset.n, !!b.dataset.esp); }); }
-function entraSala(n, esp, recon) { const vai = async () => { let p; try { p = await peerCli(); } catch (e) { aviso('erro', String(e), '#ef6a55', 2); return falhou(); }
+function entraSala(n, esp, recon) { if (SRV) return entraSrv(n, esp, recon); const vai = async () => { let p; try { p = await peerCli(); } catch (e) { aviso('erro', String(e), '#ef6a55', 2); return falhou(); }
   if (!recon) aviso(esp ? 'entrando pra assistir...' : 'entrando...', '', '#fff', 1.2);
   const c = p.connect(ON_PREF + n, { reliable: true, serialization: 'json' }); NET.conn = c; NET.on = true; NET.host = false; NET.sala = n; NET.saindo = false; let abriu = false;
   c.on('open', () => { abriu = true; NET.conectado = true; NET.reconTent = 0; if (!recon) document.getElementById('chatLog').innerHTML = ''; c.send({ t: 'oi', nome: NOME(), look: meuLook(), pts: SAVE.pts, esp: !!esp });
@@ -2295,6 +2305,12 @@ function entraSala(n, esp, recon) { const vai = async () => { let p; try { p = a
   c.on('data', cliRecebe); c.on('close', () => { if (NET.conn === c) cliCaiu(); }); c.on('error', () => { if (NET.conn === c) cliCaiu(); });
   setTimeout(() => { if (!abriu && NET.conn === c) { try { c.close(); } catch (e) { } NET.conn = null; if (recon) return cliCaiu(); aviso('não deu pra entrar', 'tenta de novo', '#ef6a55', 2); falhou(); } }, 7000); };
   const falhou = () => { if (!recon) { netSai(); abreSalas(); } }; vai(); }
+function entraSrv(n, esp, recon) { if (!recon) aviso(esp ? 'entrando pra assistir...' : 'entrando...', '', '#fff', 1.2);
+  const keep = { r: NET.reconTent }; if (!recon) { netSai(); NET.reconTent = 0; } else NET.reconTent = keep.r; NET.saindo = false;
+  const c = wsConn(SRV.replace(/^http/, 'ws') + '/sala/' + n); NET.conn = c; NET.on = true; NET.host = false; NET.srv = true; NET.sala = n; NET.crap = null; let abriu = false;
+  c.on('open', () => { abriu = true; NET.conectado = true; NET.reconTent = 0; if (!recon) document.getElementById('chatLog').innerHTML = ''; c.send({ t: 'oi', nome: NOME(), look: meuLook(), pts: SAVE.pts, esp: !!esp }); });
+  c.on('data', cliRecebe); c.on('close', () => { if (NET.conn === c) cliCaiu(); }); c.on('error', () => { if (NET.conn === c && !abriu) cliCaiu(); });
+  setTimeout(() => { if (!abriu && NET.conn === c) { try { c.close(); } catch (e) { } NET.conn = null; if (recon) return cliCaiu(); aviso('não deu pra entrar', 'tenta de novo', '#ef6a55', 2); netSai(); abreSalas(); } }, 9000); }
 // caiu: tenta voltar sozinho algumas vezes antes de desistir
 function cliCaiu() { if (!NET.on || NET.host || NET.saindo) return; NET.conectado = false; NET.conn = null;
   if (NET.reconTent < 6) { NET.reconTent++; aviso('🔌 RECONECTANDO...', 'tentativa ' + NET.reconTent + ' de 6', '#ffd23f', 1.6); setTimeout(() => { if (NET.on && !NET.conectado && !NET.saindo) { const sl = NET.sala, es = NET.esp; try { NET.peer && NET.peer.destroy(); } catch (e) { } NET.peer = null; entraSala(sl, es, true); } }, 1500); return; }
@@ -2302,6 +2318,7 @@ function cliCaiu() { if (!NET.on || NET.host || NET.saindo) return; NET.conectad
   netSai(); }
 function cliRecebe(d) { if (!d || typeof d !== 'object') return;
   switch (d.t) {
+    case 'eu': NET.meuId = d.id; break;
     case 'nao': NET.saindo = true; aviso('saiu da sala', d.msg || '', '#ef6a55', 2.5); netSai(); if (E && !E.fim) E = null; abreTela('menu'); break;
     case 'sala': SALA = d.sala; Object.assign(cfg, d.cfg); marcaEu(); if (!E || E.fim) { const vis = id => !document.getElementById(id).classList.contains('esc'); if (vis('lobby') || vis('salas')) abreLobby(); } break;
     case 'inicio': SALA = d.sala; Object.assign(cfg, d.cfg); marcaEu(); NET.qUlt = 0; NET.snaps = []; NET.pred = null; novaPartida(d.volta); break;
@@ -2350,7 +2367,7 @@ function mandaInput() { interpola(); juizEInvasor(); for (const pt of E.part) pa
   const j = E.jogs.find(x => x.ctrl === 1); if (!j) return;
   const c = (E.menu || (document.activeElement && document.activeElement.id === 'chatTxt')) ? { x: 0, y: 0, chute: false } : (() => { let x = (K.ArrowRight || K.KeyD ? 1 : 0) - (K.ArrowLeft || K.KeyA ? 1 : 0), y = (K.ArrowDown || K.KeyS ? 1 : 0) - (K.ArrowUp || K.KeyW ? 1 : 0); if (ehToque && (TQ.x || TQ.y)) { x = TQ.x; y = TQ.y; } return { x, y, chute: !!(K.KeyX || K.Space || TQ.chute), domina: !!(K.ShiftLeft || K.ShiftRight || TQ.dom) }; })();
   NET.ctl = c;
-  const k = c.x + ',' + c.y + ',' + (c.chute ? 1 : 0) + (c.domina ? 'd' : ''), ag = performance.now(); if (k !== NET.ultIn || ag - NET.tIn > 100) { NET.ultIn = k; NET.tIn = ag; const mi = { t: 'in', x: r1(c.x), y: r1(c.y), c: c.chute ? 1 : 0, d: c.domina ? 1 : 0 }; if (NET.crap && NET.crap.open) try { NET.crap.send(mi); } catch (e) { envia(mi); } else envia(mi); } }
+  const k = c.x + ',' + c.y + ',' + (c.chute ? 1 : 0) + (c.domina ? 'd' : ''), ag = performance.now(); if (k !== NET.ultIn || ag - NET.tIn > (NET.srv ? 250 : 100)) { NET.ultIn = k; NET.tIn = ag; const mi = { t: 'in', x: r1(c.x), y: r1(c.y), c: c.chute ? 1 : 0, d: c.domina ? 1 : 0 }; if (NET.crap && NET.crap.open) try { NET.crap.send(mi); } catch (e) { envia(mi); } else envia(mi); } }
 // --- high five: encosta num parceiro e aperta H ---
 function pedeHF() { if (!E || E.fim) return; const j = E.jogs.find(x => x.ctrl === 1); if (!j) return; if (performance.now() - (j._hf || 0) < 1200) return; j._hf = performance.now();
   if (NET.on && !NET.host) envia({ t: 'hf' }); else highFive(j); }
