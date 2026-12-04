@@ -878,10 +878,10 @@ function abreLobby() {
     el.querySelectorAll('.vaga[data-i]').forEach(c => { const v = SALA.vagas[+c.dataset.i]; const cv2 = c.querySelector('canvas'); avatar(cv2, v); const nm = c.querySelector('.nm'); if (v.look && v.look.nome) { const it = ITENS.find(i => i.id === v.look.nome); if (it) { nm.style.color = it.css || ''; if (it.anim) nm.classList.add('nm-' + it.anim); } } const x = c.querySelector('.x'); if (x) x.onclick = () => { if (lider) { if (v.bot || confirm2('expulsar ' + v.nome + '?')) envia({ t: 'tira', i: +c.dataset.i }); return; } if (v.bot) { SALA.vagas.splice(+c.dataset.i, 1); abreLobby(); } else if (confirm2('expulsar ' + v.nome + '?')) expulsa(v.id); }; });
     el.querySelectorAll('.vaga.vazia').forEach(c => { const tt = c.dataset.t, bt = c.querySelector('.bot'), tr = c.querySelector('.troca');
       const pp = +c.dataset.p; if (bt) bt.onclick = () => { if (lider) { envia({ t: 'bot', time: tt, pos: pp }); return; } botNovo(tt); SALA.vagas[SALA.vagas.length - 1].pos = pp; abreLobby(); };
-      if (tr) tr.onclick = () => { if (cli) { envia({ t: 'troca', time: tt, pos: pp }); return; } const e2 = SALA.vagas.find(v => v.eu); if (e2 && moveVaga(e2, tt, pp)) { if (NET.host) atualizaSala(); else abreLobby(); } }; });
+      if (tr) tr.onclick = () => { if (cli || lider) { envia({ t: 'troca', time: tt, pos: pp }); return; } const e2 = SALA.vagas.find(v => v.eu); if (e2 && moveVaga(e2, tt, pp)) { if (NET.host) atualizaSala(); else abreLobby(); } }; });
   }
   const euV = SALA.vagas.find(v => v.eu) || { pronto: false, esp: true }, todos = SALA.vagas.every(v => v.pronto), doisLados = ['r', 'b'].every(t => SALA.vagas.some(v => v.time === t));
-  const bp = document.getElementById('pronto'); bp.style.display = euV.esp ? 'none' : ''; bp.textContent = euV.pronto ? '❌ CANCELAR PRONTO' : '✅ TÔ PRONTO'; bp.onclick = () => { euV.pronto = !euV.pronto; if (cli) envia({ t: 'pronto', v: euV.pronto }); abreLobby(); };
+  const bp = document.getElementById('pronto'); bp.style.display = euV.esp ? 'none' : ''; bp.textContent = euV.pronto ? '❌ CANCELAR PRONTO' : '✅ TÔ PRONTO'; bp.onclick = () => { euV.pronto = !euV.pronto; if (NET.on && !NET.host) envia({ t: 'pronto', v: euV.pronto }); abreLobby(); };
   const bi = document.getElementById('iniciar'); bi.disabled = !(todos && doisLados); bi.textContent = !doisLados ? 'precisa de alguém nos 2 times' : todos ? '▶ INICIAR PARTIDA' : 'esperando todo mundo dar pronto…'; bi.style.display = euV.dono ? '' : 'none';
   bi.onclick = () => { if (!bi.disabled) { if (lider) { envia({ t: 'iniciar' }); return; } if (NET.host) SALA.emJogo = true; novaPartida(); } };
   document.getElementById('lobby').classList.toggle('cli', !!cli);
@@ -2308,7 +2308,7 @@ function entraSala(n, esp, recon) { if (SRV) return entraSrv(n, esp, recon); con
 function entraSrv(n, esp, recon) { if (!recon) aviso(esp ? 'entrando pra assistir...' : 'entrando...', '', '#fff', 1.2);
   const keep = { r: NET.reconTent }; if (!recon) { netSai(); NET.reconTent = 0; } else NET.reconTent = keep.r; NET.saindo = false;
   const c = wsConn(SRV.replace(/^http/, 'ws') + '/sala/' + n); NET.conn = c; NET.on = true; NET.host = false; NET.srv = true; NET.sala = n; NET.crap = null; let abriu = false;
-  c.on('open', () => { abriu = true; NET.conectado = true; NET.reconTent = 0; if (!recon) document.getElementById('chatLog').innerHTML = ''; c.send({ t: 'oi', nome: NOME(), look: meuLook(), pts: SAVE.pts, esp: !!esp }); });
+  c.on('open', () => { abriu = true; NET.conectado = true; NET.reconTent = 0; if (!recon) { document.getElementById('chatLog').innerHTML = ''; if (!E) abreTela('salas'); } c.send({ t: 'oi', nome: NOME(), look: meuLook(), pts: SAVE.pts, esp: !!esp }); });
   c.on('data', cliRecebe); c.on('close', () => { if (NET.conn === c) cliCaiu(); }); c.on('error', () => { if (NET.conn === c && !abriu) cliCaiu(); });
   setTimeout(() => { if (!abriu && NET.conn === c) { try { c.close(); } catch (e) { } NET.conn = null; if (recon) return cliCaiu(); aviso('não deu pra entrar', 'tenta de novo', '#ef6a55', 2); netSai(); abreSalas(); } }, 9000); }
 // caiu: tenta voltar sozinho algumas vezes antes de desistir
