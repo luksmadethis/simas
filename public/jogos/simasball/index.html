@@ -446,6 +446,11 @@ table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
 #lobby .vaga.tr6::before{background:conic-gradient(from var(--ang),rgba(228,3,3,.22),rgba(255,140,0,.22),rgba(255,237,0,.18),rgba(0,193,58,.2),rgba(42,107,255,.22),rgba(155,43,194,.25),rgba(228,3,3,.22))!important;animation:vgGira 4s linear infinite!important}
 .elofx i{top:-30px;bottom:auto!important;animation-name:eloDesce!important}
 @keyframes eloDesce{0%{transform:translateY(0) rotate(0);opacity:0}15%{opacity:.35}85%{opacity:.35}100%{transform:translateY(320px) rotate(25deg);opacity:0}}
+
+/* brilho diagonal em todos os elos, na cor do elo */
+#lobby .vaga.tr3::before,#lobby .vaga.tr4::before{background:none!important;animation:none!important}
+.elofx::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,color-mix(in srgb,var(--tc) 35%,transparent) 48%,rgba(255,255,255,.06) 54%,transparent 64%) 0 0/300% 100%;animation:vBr 4s ease-in-out infinite}
+.vaga.tr0 .elofx::after{opacity:.4}.vaga.tr6 .elofx::after{animation-duration:2.8s;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.25) 48%,rgba(255,110,199,.15) 54%,transparent 64%) 0 0/300% 100%}
 </style>
 </head>
 <body>
