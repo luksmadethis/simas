@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<meta name="build" content="1796415225">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SimasBall · Open Beta v2.0</title>
@@ -2432,6 +2433,12 @@ document.getElementById('chatTxt').onkeydown = ev => { if (ev.key !== 'Enter') r
 setInterval(() => { const ch = document.getElementById('chat'), emJogo = E && !E.fim, lob = !document.getElementById('lobby').classList.contains('esc');
   ch.classList.toggle('esc', !(emJogo || lob)); ch.classList.toggle('jogo', !!emJogo);  document.getElementById('hud').classList.toggle('esc', !emJogo); document.getElementById('stats').classList.toggle('esc', !emJogo);
   const foco = document.activeElement && document.activeElement.id === 'chatTxt'; for (const d of document.getElementById('chatLog').children) d.style.opacity = !emJogo || foco || performance.now() - d._t < 10000 ? 1 : 0; }, 250);
+
+// atualização sozinha: se publicaram versão nova, recarrega quando ninguém tá em partida nem em sala
+(function(){ const meu = (document.querySelector('meta[name=build]') || {}).content; let nova = false;
+  function livre(){ return !(typeof E !== 'undefined' && E && !E.fim) && !(typeof NET !== 'undefined' && NET.on); }
+  async function checa(){ try { const t = await (await fetch(location.pathname + '?b=' + Date.now(), { cache: 'no-store' })).text(); const m = t.match(/<meta name="build" content="(\d+)"/); if (m && meu && m[1] !== meu) nova = true; } catch (e) { } if (nova && livre()) location.reload(); }
+  setInterval(checa, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checa(); }); })();
 </script>
 </body>
 </html>
