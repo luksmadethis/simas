@@ -486,6 +486,16 @@ table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
 .teLivreL{display:flex!important;align-items:center;justify-content:space-between;gap:10px;text-transform:none!important;letter-spacing:0!important;font:700 12px system-ui!important;color:#ddd!important;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:4px;padding:8px 10px}
 #teLivre{width:54px;height:34px;border:2px solid #fff;border-radius:4px;background:none;padding:0;cursor:pointer}
 .fifaTxt{margin:0;font:700 13px system-ui;color:#cfd8d2;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:10px 12px}
+
+#tuto{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7)}#tuto.on{display:flex}
+.tuBox{width:min(560px,94vw);min-height:min(520px,90vh);background:#14121b;border:1px solid #2a2733;border-radius:4px;box-shadow:6px 6px 0 rgba(0,0,0,.5);padding:22px 26px;display:flex;flex-direction:column}
+.tuTopo{display:flex;justify-content:space-between;align-items:center;font:800 12px system-ui;color:#9aa;letter-spacing:.1em}
+.tuPula{background:none;border:1px solid #333;color:#aaa;border-radius:4px;padding:5px 10px;font:800 12px system-ui;cursor:pointer}
+#tuCorpo{flex:1;text-align:center;padding:10px 0}.tuIc{font-size:64px;margin:6px 0}#tuCorpo h2{font:900 26px system-ui;margin:0 0 14px;text-transform:uppercase;letter-spacing:.03em}
+#tuCorpo p{font:600 15px/1.55 system-ui;color:#d6dbe0;margin:0;text-align:left}
+kbd{display:inline-block;min-width:26px;padding:3px 7px;margin:0 2px;border:1px solid #555;border-bottom-width:3px;border-radius:4px;background:#22202b;font:900 13px system-ui;color:#fff;text-align:center}
+.tuDots{display:flex;justify-content:center;gap:7px;margin:12px 0}.tuDots i{width:9px;height:9px;border-radius:2px;background:#333;cursor:pointer}.tuDots i.on{background:#ffd23f}
+.tuBts{display:flex;gap:10px}.tuBts button{flex:1;height:48px;border-radius:4px;border:1px solid #333;background:#1d1a26;color:#fff;font:900 15px system-ui;cursor:pointer;margin:0!important;padding:0!important}
 </style>
 </head>
 <body>
@@ -612,11 +622,13 @@ table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
     <button class="vai mt grande" id="criar"><span class="mi">➕</span><span><b>CRIAR SALA</b><small>vira dono, chama a galera e escolhe modo e mapa</small></span></button>
     <div class="lado"><button id="bEntrar" class="mt"><span class="mi">🌐</span><span><b>ENTRAR NUMA SALA</b><small>vê as salas abertas e cola no jogo</small></span></button></div>
     <div class="lado"><button id="bLoja" class="mt"><span class="mi">🛒</span><span><b>LOJA</b><small>bola, roupa, chapéu, rastro…</small></span></button><button id="bRank" class="mt"><span class="mi">🏆</span><span><b>RANKING</b><small>teu elo e o top da galera</small></span></button></div>
+    <button id="bTuto" class="mt" onclick="abreTuto()" style="grid-column:1/-1"><span class="mi">📖</span><span><b>TUTORIAL</b><small>controles, modos e como funciona o FIFA</small></span></button>
     <div class="lado"><button id="bAjustes">⚙️ ajustes</button><button id="bSairConta">🚪 sair da conta</button></div>
     <p class="dica"><b>setas</b>/<b>WASD</b> anda · <b>X</b>/<b>espaço</b> chuta (segura pra carregar a força) · <b>Shift</b> domina · <b>H</b> high five · <b>Esc</b> pausa</p>
   </div></div>
 </div>
 
+<div id="tuto"><div class="tuBox"><div class="tuTopo"><b id="tuNum"></b><button class="tuPula" onclick="fechaTuto()">pular ✕</button></div><div id="tuCorpo"></div><div class="tuDots" id="tuDots"></div><div class="tuBts"><button id="tuVolta" onclick="passoTuto(-1)">‹ voltar</button><button class="vai" id="tuVai" onclick="passoTuto(1)">próximo ›</button></div></div></div>
 <div id="timeEdit"><div class="teBox"><b>🎽 personaliza teu time</b><p class="dica">tu é o líder: o nome e a cor aparecem no placar, nos bonecos e nos avisos pra todo mundo</p><div class="tePrev" id="tePrev">VERMELHO</div><label>nome do time</label><input id="teNome" maxlength="18" placeholder="ex: TROPA DO GALADO"><label>cor</label><div id="teCores"></div><label class="teLivreL">🎨 ou escolhe qualquer cor (tom e brilho do jeito que quiser) <input type="color" id="teLivre"></label><p class="dica" id="teAviso" style="display:none;color:#ef6a55">essa cor é muito parecida com a do outro time, escolhe outra</p><div class="teBts"><button onclick="document.getElementById('timeEdit').classList.remove('on')">cancelar</button><button class="vai" onclick="salvaTime()">salvar</button></div></div></div>
 <div class="tela esc" id="lobby"><div class="caixa lobbyBox">
   <div class="lobTopo"><div><b id="salaNome">sala</b><span class="chip" id="salaInfo"></span></div>
@@ -746,10 +758,10 @@ const somChute = () => { try { AC = AC || new AudioContext(); const t = AC.curre
 const somBate = () => som(90, 0.05, 'triangle', 0.08);
 // trave: "TÓIN" metálico (parciais desafinadas que somem devagar)
 let audTrave = null;
-let bufTrave = null; try { fetch('trave.mp3?v=3').then(r => r.arrayBuffer()).then(b => { bufTrave = b; }).catch(() => { }); } catch (e) { }
+let bufTrave = null; try { fetch('trave.mp3?v=5').then(r => r.arrayBuffer()).then(b => { bufTrave = b; }).catch(() => { }); } catch (e) { }
 function somTrave() { try { const out = SAIDA(); if (bufTrave instanceof ArrayBuffer) { const raw = bufTrave; bufTrave = 'dec'; AC.decodeAudioData(raw.slice(0), d => { bufTrave = d; }, () => { bufTrave = null; }); }
     if (bufTrave && bufTrave.getChannelData) { const src = AC.createBufferSource(), gn = AC.createGain(); src.buffer = bufTrave; gn.gain.value = 3.5; src.connect(gn); gn.connect(out); src.start(); return; } } catch (e) { }
-  try { audTrave = audTrave || new Audio('trave.mp3?v=3'); const a = audTrave.cloneNode(); a.volume = Math.min(1, 1 * CONF.efeitos); a.play().catch(() => somTraveSint()); } catch (e) { somTraveSint(); } }
+  try { audTrave = audTrave || new Audio('trave.mp3?v=5'); const a = audTrave.cloneNode(); a.volume = Math.min(1, 1 * CONF.efeitos); a.play().catch(() => somTraveSint()); } catch (e) { somTraveSint(); } }
 function somTraveSint() { try { AC = AC || new AudioContext(); const t = AC.currentTime; for (const [f, v, d] of [[523, .16, 1.1], [1307, .09, .8], [2093, .06, .5], [3271, .04, .35]]) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * 1.02, t); o.frequency.exponentialRampToValueAtTime(f, t + .05); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(SAIDA()); o.start(t); o.stop(t + d); }
   const n = ruido(.03), f = AC.createBiquadFilter(), g2 = AC.createGain(); f.type = 'highpass'; f.frequency.value = 2500; g2.gain.setValueAtTime(.2, t); g2.gain.exponentialRampToValueAtTime(.0001, t + .03); n.connect(f); f.connect(g2); g2.connect(SAIDA()); n.start(t); } catch (e) { } }
 // sons no estilo do HaxBall (sintetizados aqui, não são os arquivos de lá)
@@ -1876,12 +1888,12 @@ async function entrar(criar) {
     try { const cr = criar ? await FB.au.createUserWithEmailAndPassword(emailDe(k), senhaDe(pin)) : await FB.au.signInWithEmailAndPassword(emailDe(k), senhaDe(pin));
       if (criar) await cr.user.updateProfile({ displayName: nick });
       msg.style.color = ''; msg.textContent = ''; document.getElementById('lgPin').value = document.getElementById('lgPin2').value = '';
-      return carregaConta({ chave: k, nome: cr.user.displayName || nick, uid: cr.user.uid }); }
+      carregaConta({ chave: k, nome: cr.user.displayName || nick, uid: cr.user.uid }); if (criar) setTimeout(() => abreTuto(true), 500); return; }
     catch (e) { msg.style.color = ''; const c = e.code || ''; msg.textContent = c.includes('email-already') ? 'esse nick já tem dono, escolhe outro' : c.includes('too-many') ? 'muitas tentativas, espera um pouco' : c.includes('network') ? 'sem internet' : criar ? 'não deu pra criar a conta, tenta de novo' : 'nick ou PIN errado'; return; } }
   const cs = contas(), h = await hashPin(nick, pin);
   if (criar) { if (cs[k]) return msg.textContent = 'esse nick já tem dono, escolhe outro'; cs[k] = { nome: nick, pin: h }; if (!Object.keys(cs).some(x => x !== k)) { const velho = localStorage.getItem('simasball-save'); if (velho) localStorage.setItem('simasball-save-' + k, velho); } localStorage.setItem('simasball-contas', JSON.stringify(cs)); }
   else { if (!cs[k]) return msg.textContent = 'não achei esse nick. cria uma conta nova'; if (cs[k].pin !== h) return msg.textContent = 'PIN errado'; }
-  msg.textContent = ''; document.getElementById('lgPin').value = document.getElementById('lgPin2').value = ''; carregaConta({ chave: k, nome: cs[k].nome });
+  msg.textContent = ''; document.getElementById('lgPin').value = document.getElementById('lgPin2').value = ''; carregaConta({ chave: k, nome: cs[k].nome }); if (criar) setTimeout(() => abreTuto(true), 500);
 }
 function salvar() { if (CONTA) { SAVE.t = Date.now(); try { localStorage.setItem('simasball-save-' + CONTA.chave, JSON.stringify(SAVE)); } catch (e) { } empurraNuvem(); } atualizaTopo(); }
 function atualizaTopo() { const t = tier(SAVE.pts); document.getElementById('coins').innerHTML = '<i class="mo"></i> ' + SAVE.coins; document.getElementById('coins2').innerHTML = '<i class="mo"></i> ' + SAVE.coins; document.getElementById('rkTopo').innerHTML = `${t.ic} ${t.nome} · ${SAVE.pts} pts`; }
@@ -2072,6 +2084,25 @@ document.getElementById('fechaRank').onclick = () => abreTela(telaVolta);
 document.getElementById('nome').oninput = () => avatarMenu();
 function avatarMenu() { avatar(document.getElementById('euAvatar'), { time: 'r', eu: true, look: meuLook(), nome: NOME() }); }
 atualizaTopo(); avatarMenu();
+
+// TUTORIAL: passo a passo pra galera nova (abre sozinho quando cria a conta)
+const KB = t => `<kbd>${t}</kbd>`;
+const TUTO = [
+  { ic: '⚽', t: 'bem-vindo ao SimasBall', h: `é o HaxBall da galera: cada um é uma bolinha e o objetivo é botar a bola no gol do outro time.<br><br>bora aprender rapidinho os controles. leva 1 minuto.` },
+  { ic: '🕹️', t: 'andar', h: `${KB('W')}${KB('A')}${KB('S')}${KB('D')} ou as ${KB('↑')}${KB('←')}${KB('↓')}${KB('→')} setas.<br><br>📱 no celular: arrasta o dedo no lado esquerdo da tela que aparece o controle.` },
+  { ic: '🦶', t: 'chutar', h: `${KB('X')} ou ${KB('espaço')}.<br><br><b>segura pra carregar</b> e <b>solta pra chutar</b>: quanto mais tempo segurando, mais forte. o anel em volta do boneco mostra a força (fica piscando quando tá no máximo).<br><br>📱 no celular: botão de chute no canto direito.` },
+  { ic: '🧲', t: 'dominar a bola', h: `segura ${KB('Shift')} encostado na bola: ela gruda no teu pé e tu conduz.<br><br>soltou o Shift, ela volta a ser bola normal.<br><br>📱 no celular: botão 🧲.` },
+  { ic: '✋', t: 'outros comandos', h: `${KB('H')} high five num parceiro perto de ti<br>${KB('Enter')} ou ${KB('T')} abre o chat<br>${KB('Esc')} pausa só pra ti (o jogo continua rolando)<br>🏳️ render: o time vota e, se mais da metade topar, desiste da partida` },
+  { ic: '🎮', t: 'os modos', h: `<b>Clássico</b>: futebol raiz do HaxBall.<br><b>Mapa Grandão</b>: campo grande, bom pra 3x3 e 4x4.<br><b>FIFA</b>: juiz, falta, cartão, impedimento, VAR e reservas.<br><b>Boiolagem</b>: power-ups, purpurina e esbarrar forte no rival vira abraço 💕.<br><br>o mapa muda o campo (areia no Rio, vaca na Rancharia...).` },
+  { ic: '🧑‍⚖️', t: 'modo FIFA', h: `2 tempos de 3 minutos, no intervalo os times trocam de lado.<br><br><b>substituição</b>: o reserva fica na ÁREA DE TROCA (lateral de cima). o titular encosta na linha perto dele e troca na hora, sem parar o jogo.<br><br><b>escanteio e tiro de meta</b>: tem 7s pra cobrar, se não a bola vira do outro time.<br><br>sem lateral: a bola bate na linha e volta.` },
+  { ic: '🏟️', t: 'salas, loja e ranking', h: `<b>CRIAR SALA</b>: tu vira o dono e escolhe modo e mapa. <b>ENTRAR NUMA SALA</b>: entra na da galera.<br>clica na vaga que quiser e aperta <b>TÔ PRONTO</b>.<br><br>jogando tu ganha SimasCoin pra gastar na <b>loja</b> (dá pra provar antes de comprar).<br>vitória sobe teu <b>elo</b>: de Pereba até Lenda do Simas.<br><br>é isso, bora jogar! 🔥` }];
+let tuI = 0;
+function abreTuto(novo) { tuI = 0; document.getElementById('tuto').classList.add('on'); document.getElementById('tuto').dataset.novo = novo ? '1' : ''; rTuto(); }
+function fechaTuto() { document.getElementById('tuto').classList.remove('on'); try { localStorage.setItem('simasball-tuto', '1'); } catch (e) { } }
+function passoTuto(d) { tuI += d; if (tuI >= TUTO.length) return fechaTuto(); tuI = Math.max(0, tuI); rTuto(); }
+function rTuto() { const p = TUTO[tuI]; document.getElementById('tuNum').textContent = (tuI + 1) + ' de ' + TUTO.length; document.getElementById('tuCorpo').innerHTML = `<div class="tuIc">${p.ic}</div><h2>${p.t}</h2><p>${p.h}</p>`;
+  document.getElementById('tuDots').innerHTML = TUTO.map((_, i) => `<i class="${i === tuI ? 'on' : ''}" onclick="tuI=${i};rTuto()"></i>`).join(''); document.getElementById('tuVolta').style.visibility = tuI ? '' : 'hidden'; document.getElementById('tuVai').textContent = tuI === TUTO.length - 1 ? '⚽ BORA JOGAR' : 'próximo ›'; }
+addEventListener('keydown', e => { if (!document.getElementById('tuto').classList.contains('on')) return; if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); passoTuto(1); } else if (e.key === 'ArrowLeft') passoTuto(-1); else if (e.key === 'Escape') fechaTuto(); e.stopPropagation(); }, true);
 // TRILHA DO MENU: clipes oficiais pelo player do YouTube (não hospeda música), cortados no começo e fim
 const MUSICAS = [{ id: 'hcm55lU9knw', ini: 0, fim: 163 }, { id: 'Rvq7R9dwJ3U', ini: 23, fim: 211 }];   // 1º Teló (oficial do lobby), depois Ludmilla, sempre nessa ordem
 const TRILHA = { i: 0, yt: null, pronto: false, liga: true };
