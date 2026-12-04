@@ -298,6 +298,40 @@ body.emLobby #chatLog div{opacity:1!important}
 .teBts{display:flex;gap:8px;margin-top:6px}.teBts button{flex:1;padding:10px;border-radius:12px;border:1px solid #333;background:#1d1a26;color:#fff;font-weight:800;cursor:pointer}
 .teBt{display:none;background:none;border:0;cursor:pointer;font-size:13px;margin-left:6px}.teBt.on{display:inline-block}.timeHead .tn{font:inherit}
 @media (min-width:1000px){#lobby .mini canvas{max-height:min(9vh,80px);object-fit:contain}#lobby .lobbyBox{max-height:calc(100vh - 32px)}}
+
+/* ===== menu v2 ===== */
+@media (min-width:900px){
+#menu .menuBox{width:min(1100px,96vw)!important;display:grid!important;grid-template-columns:1fr 1.1fr;gap:28px;align-items:center;padding:34px!important}
+#menu .mHero{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-right:1px solid rgba(255,255,255,.07)}
+#menu .mHero #topo{width:100%}
+#menu .escBox svg{max-height:min(34vh,300px)}
+}
+.mAcoes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mAcoes .lado{display:contents}
+.mAcoes > .dica{grid-column:1/-1;margin:6px 0 0}
+.mAcoes #criar,.mAcoes #bEntrar{grid-column:1/-1}
+.mt{display:flex!important;align-items:center;gap:14px;text-align:left!important;padding:16px 18px!important;border-radius:18px!important;min-height:78px}
+.mt .mi{font-size:30px;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:rgba(255,255,255,.08);flex:none}
+.mt b{display:block;font:900 17px system-ui;letter-spacing:.02em}.mt small{display:block;font:600 12px system-ui;opacity:.7;margin-top:2px}
+.mt.grande{min-height:104px}.mt.grande b{font-size:24px}.mt.grande .mi{width:60px;height:60px;font-size:36px;background:rgba(0,0,0,.15)}
+.mt:hover{transform:translateY(-2px)}
+#bAjustes,#bSairConta{padding:11px!important;border-radius:14px!important}
+/* ===== loja v2: tela cheia, categorias do lado, itens rolando pro lado ===== */
+#loja .lojaBox{width:min(1600px,96vw)!important;height:calc(100vh - 32px);max-height:none!important;display:grid!important;grid-template-columns:210px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:20px;overflow:hidden!important;padding:22px!important}
+#loja .lojaBox>#topo,#loja .lojaBox>.dica{grid-column:1/-1}
+#lojaItens{display:contents}
+#loja .cats{grid-column:1;grid-row:3;display:flex!important;flex-direction:column;flex-wrap:nowrap!important;gap:8px;margin:14px 0 0!important;overflow:auto}
+#loja .cats button{border-radius:14px!important;padding:14px 16px!important;font:900 15px system-ui!important;text-align:left;width:100%}
+#loja .lojaPainel{grid-column:2;grid-row:3;min-width:0;display:flex;flex-direction:column;min-height:0;margin-top:14px}
+#loja .lojaPainel h3{margin:0 0 10px;font:900 22px system-ui}
+#loja .itens{flex:1;min-height:0;display:grid!important;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,minmax(230px,1fr));grid-auto-columns:190px;grid-template-columns:none!important;gap:14px!important;overflow-x:auto;overflow-y:hidden;padding-bottom:10px;scroll-behavior:smooth}
+#loja .it{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14px!important}
+#loja .it canvas{width:96px!important;height:96px!important;margin:4px auto 8px}
+#loja .it b{font-size:14px}#loja .it small{min-height:0}
+#loja .itens::-webkit-scrollbar{height:10px}#loja .itens::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:9px}
+.lojaSetas{display:flex;gap:8px;margin-left:auto}.lojaSetas button{width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font:900 18px system-ui;cursor:pointer}
+.lojaHead{display:flex;align-items:center;gap:10px}
+@media (max-width:899px){#loja .lojaBox{grid-template-columns:1fr;height:auto}#loja .cats{grid-row:auto;flex-direction:row!important;overflow-x:auto}#loja .lojaPainel{grid-column:1;grid-row:auto}#loja .cats button{width:auto;white-space:nowrap}#loja .itens{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;overflow:visible}}
 </style>
 </head>
 <body>
@@ -392,8 +426,8 @@ body.emLobby #chatLog div{opacity:1!important}
   <div id="listaSalas" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
   <div class="lado"><button id="salasAtu">🔄 atualizar</button><button id="salasVolta">⬅ voltar</button></div></div></div>
 <div class="tela esc" id="menu">
-  <div class="caixa">
-    <div id="topo"><span class="coin" id="coins"><i class="mo"></i> 0</span><span class="rk" id="rkTopo"></span></div>
+  <div class="caixa menuBox">
+    <div class="mHero"><div id="topo"><span class="coin" id="coins"><i class="mo"></i> 0</span><span class="rk" id="rkTopo"></span></div>
     <div class="escBox medio"><svg class="escudo" viewBox="0 0 220 260" xmlns="http://www.w3.org/2000/svg" aria-label="escudo do SimasBall">
 <defs><linearGradient id="oM" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c2"/><stop offset=".4" stop-color="#ffd23f"/><stop offset=".7" stop-color="#e0a800"/><stop offset="1" stop-color="#8a6200"/></linearGradient>
 <clipPath id="cM"><path d="M110 34 L188 54 L188 132 C188 184 154 218 110 238 C66 218 32 184 32 132 L32 54 Z"/></clipPath>
@@ -419,13 +453,14 @@ body.emLobby #chatLog div{opacity:1!important}
 </svg></div>
     <p class="sub">o futebol de prancheta da galera ⚽</p>
     <canvas id="euAvatar" width="240" height="240" style="width:96px;height:96px;display:block;margin:0 auto 4px"></canvas>
-    <p style="text-align:center;font:900 20px system-ui" id="nomeConta"></p><input id="nome" type="hidden">
-    <button class="vai" id="criar">➕ CRIAR SALA</button>
-    <div class="lado"><button id="bEntrar">🌐 ENTRAR NUMA SALA</button></div>
-    <div class="lado"><button id="bLoja">🛒 LOJA</button><button id="bRank">🏆 RANKING</button></div>
+    <p style="text-align:center;font:900 20px system-ui" id="nomeConta"></p><input id="nome" type="hidden"></div>
+    <div class="mAcoes">
+    <button class="vai mt grande" id="criar"><span class="mi">➕</span><span><b>CRIAR SALA</b><small>vira dono, chama a galera e escolhe modo e mapa</small></span></button>
+    <div class="lado"><button id="bEntrar" class="mt"><span class="mi">🌐</span><span><b>ENTRAR NUMA SALA</b><small>vê as salas abertas e cola no jogo</small></span></button></div>
+    <div class="lado"><button id="bLoja" class="mt"><span class="mi">🛒</span><span><b>LOJA</b><small>bola, roupa, chapéu, rastro…</small></span></button><button id="bRank" class="mt"><span class="mi">🏆</span><span><b>RANKING</b><small>teu elo e o top da galera</small></span></button></div>
     <div class="lado"><button id="bAjustes">⚙️ ajustes</button><button id="bSairConta">🚪 sair da conta</button></div>
     <p class="dica"><b>setas</b>/<b>WASD</b> anda · <b>X</b>/<b>espaço</b> chuta (segura pra carregar a força) · <b>Shift</b> domina · <b>H</b> high five · <b>Esc</b> pausa</p>
-  </div>
+  </div></div>
 </div>
 
 <div id="timeEdit"><div class="teBox"><b>🎽 teu time</b><label>nome</label><input id="teNome" maxlength="18"><label>cor</label><div id="teCores"></div><div class="teBts"><button onclick="document.getElementById('timeEdit').classList.remove('on')">cancelar</button><button class="vai" onclick="salvaTime()">salvar</button></div></div></div>
@@ -451,7 +486,7 @@ body.emLobby #chatLog div{opacity:1!important}
   <div class="lobBtns"><button class="vai" id="pronto">✅ TÔ PRONTO</button><button class="vai verde" id="iniciar">▶ INICIAR PARTIDA</button></div>
 </div></div>
 
-<div class="tela esc" id="loja"><div class="caixa" style="width:min(760px,100%)">
+<div class="tela esc" id="loja"><div class="caixa lojaBox">
   <div id="topo"><b style="font:900 22px system-ui">🛒 Loja do SimasBall</b><span style="display:flex;gap:10px;align-items:center"><span class="coin" id="coins2"><i class="mo"></i> 0</span><button id="fechaLoja" class="xFecha" title="voltar">✕</button></span></div>
   <p class="dica" style="text-align:left;margin:4px 0 0">ganha SimasCoin jogando: quem vence leva tudo, quem perde leva metade. o que tu compra fica teu pra sempre.</p>
   <div id="lojaItens"></div>
@@ -1682,11 +1717,12 @@ function fechaTelas() { for (const t of ['menu', 'lobby', 'loja', 'rank', 'resul
 let lojaCat = 'borda';
 function abreLoja() {
   const el = document.getElementById('lojaItens');
-  el.innerHTML = `<div class="cats">${Object.entries(CATS).filter(([c]) => ITENS.some(i => i.cat === c && (!i.exclusivo || SAVE.inv.includes(i.id)))).map(([c, nome]) => `<button data-c="${c}" class="${c === lojaCat ? 'on' : ''}">${nome}</button>`).join('')}</div>` + Object.entries(CATS).filter(([c]) => c === lojaCat).map(([c, nome]) => `<h3>${nome}</h3><div class="itens">${ITENS.filter(i => i.cat === c && (!i.exclusivo || SAVE.inv.includes(i.id))).map(i => {
+  el.innerHTML = `<div class="cats">${Object.entries(CATS).filter(([c]) => ITENS.some(i => i.cat === c && (!i.exclusivo || SAVE.inv.includes(i.id)))).map(([c, nome]) => `<button data-c="${c}" class="${c === lojaCat ? 'on' : ''}">${nome}</button>`).join('')}</div>` + Object.entries(CATS).filter(([c]) => c === lojaCat).map(([c, nome]) => `<div class="lojaPainel"><div class="lojaHead"><h3>${nome}</h3><span class="dica" style="margin:0">rola pro lado ➜</span><div class="lojaSetas"><button data-s="-1">‹</button><button data-s="1">›</button></div></div><div class="itens">${ITENS.filter(i => i.cat === c && (!i.exclusivo || SAVE.inv.includes(i.id))).map(i => {
     const tem = SAVE.inv.includes(i.id), usa = SAVE.eq[c] === i.id;
     return `<div class="it"><canvas data-p="${i.id}" width="128" height="128"></canvas><b>${i.nome}</b><small${i.exclusivo ? ' style="color:#ffd23f"' : ''}>${i.desc}</small><button data-id="${i.id}" class="${usa ? 'usando' : tem ? 'eq' : ''}" ${!tem && SAVE.coins < i.preco ? 'disabled' : ''}>${usa ? '✔ usando' : tem ? 'usar' : '<i class="mo"></i> ' + i.preco}</button></div>`;
-  }).join('')}</div>`).join('');
+  }).join('')}</div></div>`).join('');
   el.querySelectorAll('.cats button').forEach(b => b.onclick = () => { lojaCat = b.dataset.c; abreLoja(); });
+  { const its = el.querySelector('.itens'); if (its) { its.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { its.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false }); el.querySelectorAll('.lojaSetas button').forEach(b => b.onclick = () => its.scrollBy({ left: +b.dataset.s * its.clientWidth * .8 })); } }
   el.querySelectorAll('canvas').forEach(c => { const it = ITENS.find(i => i.id === c.dataset.p), x = c.getContext('2d'); x.scale(2, 2);
     const anima = fn => { const cv3 = c, t0 = performance.now(); const an = () => { if (!cv3.isConnected) return; x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 64, 64); fn((performance.now() - t0) / 1000); requestAnimationFrame(an); }; an(); };
     if (it.cat === 'bola') anima(t => desenhaBola(x, 32, 34, 17, it.id, t));
