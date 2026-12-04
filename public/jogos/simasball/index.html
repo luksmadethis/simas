@@ -936,24 +936,12 @@ function trocaJog(ent, sai) { const h = CAMPO.h / 2; ent.banco = false; ent.idx 
 function colocaBanco(j) { const lado = ladoT(j.time), lista = E.jogs.filter(o => o.time === j.time && o.banco), k = lista.indexOf(j); j.x = lado * (CAMPO.w * .18 + 34 * k + 40); j.y = -(CAMPO.h / 2 + CAMPO.borda + 46); j.vx = j.vy = 0; }
 // estádio do FIFA: arquibancada com torcida (desenhada uma vez), banco de reservas, técnicos, bandeirinhas e bandeiras de escanteio
 let _arq = null;
-function desenhaEstadio(g) { const w = CAMPO.w / 2 + CAMPO.borda, h = CAMPO.h / 2 + CAMPO.borda, P = 150, chave = w + '|' + h + '|' + COR.r + COR.b + nomeTime('r') + nomeTime('b');
-  if (!_arq || _arq.k !== chave) { const W2 = (w + P) * 2, H2 = (h + P) * 2, fr = [];
-    for (let f = 0; f < 2; f++) { const c = document.createElement('canvas'); c.width = W2; c.height = H2; const x = c.getContext('2d');
-      x.fillStyle = '#10141c'; x.fillRect(0, 0, W2, H2);
-      // degraus
-      for (let k = 0; k < 10; k++) { const q = k * P / 10; x.strokeStyle = k % 2 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.25)'; x.lineWidth = P / 10; x.strokeRect(q + P / 20, q + P / 20, W2 - q * 2 - P / 10, H2 - q * 2 - P / 10); }
-      // torcedores: metade esquerda = time da esquerda, direita = time da direita
-      let n = 0; for (let yy = 8; yy < H2; yy += 13) for (let xx = 8; xx < W2; xx += 12) { n++; if (xx > P - 6 && xx < W2 - P + 6 && yy > P - 6 && yy < H2 - P + 6) continue; if ((n * 37) % 11 === 0) continue;
-        const t = xx < W2 / 2 ? 'r' : 'b', pula = ((n * 13 + f) % 3 === 0) ? -3 : 0, cor = (n * 7) % 5 === 0 ? '#ffffff' : COR[t];
-        x.fillStyle = cor; x.globalAlpha = .85; x.fillRect(xx - 4, yy - 2 + pula, 8, 7); x.globalAlpha = 1; x.fillStyle = ['#f1c27d', '#c68642', '#8d5524', '#e0ac69'][n % 4]; x.beginPath(); x.arc(xx, yy - 5 + pula, 3, 0, 7); x.fill();
-        if (pula && n % 4 === 0) { x.fillStyle = cor; x.fillRect(xx + 3, yy - 12 + pula, 2, 6); } }
-      // bandeirões com o nome do time
-      x.font = '900 22px system-ui'; x.textAlign = 'center'; x.textBaseline = 'middle';
-      const faixa = (t, cx, cy, rot) => { x.save(); x.translate(cx, cy); x.rotate(rot); const tx = nomeTime(t), tw = x.measureText(tx).width + 40, ond = f ? 3 : -3; x.fillStyle = COR[t]; x.beginPath(); x.moveTo(-tw / 2, -18 + ond); x.quadraticCurveTo(0, -18 - ond, tw / 2, -18 + ond); x.lineTo(tw / 2, 18 + ond); x.quadraticCurveTo(0, 18 - ond, -tw / 2, 18 + ond); x.fill(); x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 3; x.stroke(); x.fillStyle = COR[t] === '#ffffff' || COR[t] === '#ffd23f' || COR[t] === '#a3e635' ? '#111' : '#fff'; x.fillText(tx, 0, ond); x.restore(); };
-      for (const [t, sx] of [['r', .25], ['b', .75]]) { faixa(t, W2 * sx, P * .45, 0); faixa(t, W2 * sx, H2 - P * .45, 0); faixa(t, sx < .5 ? P * .45 : W2 - P * .45, H2 / 2, sx < .5 ? -Math.PI / 2 : Math.PI / 2); }
-      x.fillStyle = '#0b0f15'; x.fillRect(P - 4, P - 4, W2 - P * 2 + 8, H2 - P * 2 + 8); fr.push(c); }
-    _arq = { k: chave, fr }; }
-  g.drawImage(_arq.fr[Math.floor(T * 3) % 2], -w - P, -h - P);
+function desenhaEstadio(g) { const w = CAMPO.w / 2 + CAMPO.borda, h = CAMPO.h / 2 + CAMPO.borda, P = 78;
+  if (!_arq || _arq.k !== w + '|' + h) { const c = document.createElement('canvas'), W2 = (w + P) * 2, H2 = (h + P) * 2; c.width = W2; c.height = H2; const x = c.getContext('2d');
+    x.fillStyle = '#121720'; x.fillRect(0, 0, W2, H2); for (let k = 1; k < 4; k++) { x.strokeStyle = 'rgba(255,255,255,.045)'; x.lineWidth = 1; const q = k * P / 4; x.strokeRect(q, q, W2 - q * 2, H2 - q * 2); }
+    x.fillStyle = '#0b0f15'; x.fillRect(P - 4, P - 4, W2 - P * 2 + 8, H2 - P * 2 + 8);
+    x.font = '900 18px system-ui'; x.fillStyle = 'rgba(255,255,255,.12)'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('S I M A S B A L L   A R E N A', W2 / 2, H2 - P / 2); _arq = { k: w + '|' + h, c }; }
+  g.drawImage(_arq.c, -w - P, -h - P);
   // banco (na arquibancada) + área técnica tracejada na lateral de cima
   const hh = CAMPO.h / 2, bd = CAMPO.borda;
   for (const t of ['r', 'b']) { const [x0, x1] = zonaBanco(t), by = -(hh + bd + 46); g.fillStyle = 'rgba(255,255,255,.05)'; g.beginPath(); g.roundRect(t === 'r' ? -CAMPO.w * .18 - 40 - 34 * 3 - 20 : CAMPO.w * .18 + 20, by - 20, 34 * 3 + 40, 40, 10); g.fill(); g.fillStyle = COR[t]; g.fillRect(t === 'r' ? -CAMPO.w * .18 - 40 - 34 * 3 - 20 : CAMPO.w * .18 + 20, by + 18, 34 * 3 + 40, 3);
