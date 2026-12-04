@@ -466,12 +466,13 @@ body{background:radial-gradient(1200px 600px at 50% -200px,#2a1430 0%,transparen
         </div>
       </section>
       <!-- Estado inicial -->
-      <section class="panel" id="vLoading"><p class="notice">Aquecendo os músculos…</p></section>
+      <section class="panel" id="vLoading"><p class="notice">Aquecendo os músculos…</p><button class="btn ghost small" type="button" id="loadLogin" style="margin-top:12px;display:none">Entrar na minha conta</button></section>
 
       <!-- Sem acesso aos dados -->
       <section class="panel" id="vOffline" hidden>
         <h2>Entre para participar</h2>
         <p class="notice" style="margin-top:12px">Não deu pra conectar. Confere a internet e recarrega a página.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn small" type="button" id="offLogin">Entrar na minha conta</button><button class="btn ghost small" type="button" onclick="location.reload()">Recarregar</button></div>
       </section>
 
       <section class="panel" id="vLogin" hidden>
@@ -1515,6 +1516,8 @@ body{background:radial-gradient(1200px 600px at 50% -200px,#2a1430 0%,transparen
   const loginEmail = n => loginSlug(n)+"@simasfitness2.app";
   const pinPass = pin => "sf2-pin-"+pin;
   $("sairConta").onclick=async()=>{ if(!confirm("Sair da conta? Pra voltar é só entrar de novo com nome e PIN.")) return; try{ await firebase.auth().signOut(); }catch(e){} location.reload(); };
+  $("offLogin").onclick=$("loadLogin").onclick=()=>{ loginMode=true; if(db){ $("loginErr").textContent=""; show("vLogin"); } else alert("o banco nao carregou (bloqueador do navegador?). desliga o escudo do Brave pro site e recarrega"); };
+  setTimeout(()=>{ const b=$("loadLogin"); if(b) b.style.display=""; }, 4000);
   $("toLogin").onclick=()=>{ loginMode=true; $("loginErr").textContent=""; render(); };
   $("closedLogin").onclick=()=>{ loginMode=true; render(); };
   // Exceção de inscrição atrasada: organizador libera nomes em config/challenge.lateSignups
