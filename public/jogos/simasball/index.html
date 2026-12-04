@@ -432,7 +432,7 @@ table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
 @keyframes vL3{to{background-position:0 -90px,35px 160px,0 0}}
 
 #lobby .vaga .x{position:absolute!important;top:6px;right:6px;left:auto;z-index:3!important;width:26px;height:26px;display:grid;place-items:center;padding:0;background:#c81e2e!important;color:#fff!important;border:1px solid #ff6b6b!important;border-radius:4px!important;font:900 15px system-ui;line-height:1;opacity:.9;cursor:pointer;box-shadow:2px 2px 0 rgba(0,0,0,.5)}
-#lobby .vaga .x:hover{opacity:1;background:#e3263a!important}
+#lobby .vaga .x:hover{opacity:1;background-color:#e3263a!important}
 /* coisas do elo passando dentro (desfocadas e suaves) */
 #lobby .vaga[class*="tr"] .elofx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0!important;border-radius:inherit}
 .elofx i{position:absolute;left:var(--x);bottom:-30px;font-style:normal;font-size:var(--s,18px);filter:blur(1.5px);opacity:0;animation:eloSobe var(--d,7s) linear var(--w,0s) infinite}
@@ -483,6 +483,9 @@ table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
 #teCores button.on::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font:900 16px system-ui;color:#fff;text-shadow:0 0 3px #000}
 .teBox .dica{margin:0;font-size:11px;text-align:left}
 .teBts button{height:44px!important;padding:0!important;margin:0!important}
+.teLivreL{display:flex!important;align-items:center;justify-content:space-between;gap:10px;text-transform:none!important;letter-spacing:0!important;font:700 12px system-ui!important;color:#ddd!important;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:4px;padding:8px 10px}
+#teLivre{width:54px;height:34px;border:2px solid #fff;border-radius:4px;background:none;padding:0;cursor:pointer}
+.fifaTxt{margin:0;font:700 13px system-ui;color:#cfd8d2;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:4px;padding:10px 12px}
 </style>
 </head>
 <body>
@@ -614,7 +617,7 @@ table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
   </div></div>
 </div>
 
-<div id="timeEdit"><div class="teBox"><b>🎽 personaliza teu time</b><p class="dica">tu é o líder: o nome e a cor aparecem no placar, nos bonecos e nos avisos pra todo mundo</p><div class="tePrev" id="tePrev">VERMELHO</div><label>nome do time</label><input id="teNome" maxlength="18" placeholder="ex: TROPA DO GALADO"><label>cor (a do outro time fica bloqueada)</label><div id="teCores"></div><div class="teBts"><button onclick="document.getElementById('timeEdit').classList.remove('on')">cancelar</button><button class="vai" onclick="salvaTime()">salvar</button></div></div></div>
+<div id="timeEdit"><div class="teBox"><b>🎽 personaliza teu time</b><p class="dica">tu é o líder: o nome e a cor aparecem no placar, nos bonecos e nos avisos pra todo mundo</p><div class="tePrev" id="tePrev">VERMELHO</div><label>nome do time</label><input id="teNome" maxlength="18" placeholder="ex: TROPA DO GALADO"><label>cor</label><div id="teCores"></div><label class="teLivreL">🎨 ou escolhe qualquer cor (tom e brilho do jeito que quiser) <input type="color" id="teLivre"></label><p class="dica" id="teAviso" style="display:none;color:#ef6a55">essa cor é muito parecida com a do outro time, escolhe outra</p><div class="teBts"><button onclick="document.getElementById('timeEdit').classList.remove('on')">cancelar</button><button class="vai" onclick="salvaTime()">salvar</button></div></div></div>
 <div class="tela esc" id="lobby"><div class="caixa lobbyBox">
   <div class="lobTopo"><div><b id="salaNome">sala</b><span class="chip" id="salaInfo"></span></div>
     <div class="icones"><button id="ajSala" title="ajustes">⚙️</button><button id="lojaSala" title="loja">🛒</button><button id="sairSala" title="sair da sala">⎋ sair</button></div></div>
@@ -630,7 +633,7 @@ table.rk tr.eu td{background:rgba(255,210,63,.12);color:#ffd23f}
     <div class="cfgSec cfgPeq">
       <div><label>tamanho</label><div class="seg" id="modo"><button data-v="1" class="on">1x1</button><button data-v="2">2x2</button><button data-v="3">3x3</button><button data-v="4">4x4</button></div></div>
       <div><label>bots</label><div class="seg" id="nivel"><button data-v="0">pereba</button><button data-v="1" class="on">normal</button><button data-v="2">craque</button></div></div>
-      <div><label>partida</label><div class="seg" id="tipoP"><button data-t="gols">por gols</button><button data-t="tempo">por tempo</button></div><div class="seg" id="lim"></div></div>
+      <div id="fifaInfo"><label>partida</label><p class="fifaTxt">⏱ 2 tempos de 3 minutos · no intervalo os times trocam de lado · empate termina empatado</p></div><div><label>partida</label><div class="seg" id="tipoP"><button data-t="gols">por gols</button><button data-t="tempo">por tempo</button></div><div class="seg" id="lim"></div></div>
     </div>
   </div>
   <p id="mapaDica" style="display:none"></p>
@@ -783,7 +786,7 @@ function novaPartida(volta) { if (cfg.jogo !== 'fifa' && SALA) { const n = t => 
   CAMPO = montaCampo(); const BOI = cfg.jogo === 'boiolagem';
   const jogs = [], idx = { r: 0, b: 0 };
   const nT = { r: 0, b: 0 };
-  for (const v of SALA.vagas) jogs.push({ banco: cfg.jogo === 'fifa' && nT[v.time]++ >= 2, time: v.time, ctrl: v.eu ? 1 : v.id && !v.bot ? 3 : 0, id: v.id || null, nome: v.nome, look: v.look, x: 0, y: 0, vx: 0, vy: 0, r: R_JOG, chutando: false, podeChutar: true, idx: idx[v.time]++ });
+  for (const v of SALA.vagas) jogs.push({ banco: cfg.jogo === 'fifa' && (Number.isInteger(v.pos) ? v.pos >= 2 : nT[v.time]++ >= 2), time: v.time, ctrl: v.eu ? 1 : v.id && !v.bot ? 3 : 0, id: v.id || null, nome: v.nome, look: v.look, x: 0, y: 0, vx: 0, vy: 0, r: R_JOG, chutando: false, podeChutar: true, idx: idx[v.time]++ });
   E = { jogs, bola: { x: 0, y: 0, vx: 0, vy: 0, r: R_BOLA }, gols: { r: 0, b: 0 }, tempo: 0, max: cfg.jogo === 'fifa' ? 360 : cfg.tipo === 'tempo' && cfg.lim ? cfg.lim * 60 : 0, saida: 'r', boi: BOI, pwr: [], pwrT: 4, part: [], rastro: [], estado: 'saida', espera: 0, pausa: false, prorroga: false, fim: false };
   if (cfg.jogo === 'fifa') { const k = { r: 0, b: 0 }; for (const j of E.jogs) if (!j.banco) j.idx = k[j.time]++; }
   posicionar(); atualizaStats();
@@ -811,6 +814,8 @@ function criarSalaLocal() {
 }
 // bots só entram quando alguém põe na mão; aqui só tira bot que sobrou quando o tamanho diminui
 const cap = () => 4;
+function arrumaPos() { if (!SALA) return; for (const t of ['r', 'b']) { const vs = SALA.vagas.filter(v => v.time === t), usado = new Set(); for (const v of vs) { if (Number.isInteger(v.pos) && v.pos >= 0 && v.pos < cap() && !usado.has(v.pos)) usado.add(v.pos); else v.pos = undefined; } for (const v of vs) if (v.pos === undefined) { let k = 0; while (usado.has(k)) k++; v.pos = k; usado.add(k); } } }
+function moveVaga(v, t, pos) { if (!v || (t !== 'r' && t !== 'b') || !(pos >= 0 && pos < cap())) return false; const ocup = SALA.vagas.find(x => x !== v && x.time === t && x.pos === pos); if (ocup) { if (!ocup.bot) return false; ocup.time = v.time; ocup.pos = v.pos; } if (!ocup && v.time !== t && SALA.vagas.filter(x => x.time === t).length >= cap()) return false; v.time = t; v.pos = pos; v.pronto = false; return true; }
 function completaBots() { for (const t of ['r', 'b']) { let n = SALA.vagas.filter(v => v.time === t).length; for (let i = SALA.vagas.length - 1; i >= 0 && n > cap(); i--) { const v = SALA.vagas[i]; if (v.time === t && v.bot) { SALA.vagas.splice(i, 1); n--; } } } }
 function botNovo(t) { const usados = new Set(SALA.vagas.map(v => v.nome.toLowerCase())); const n = NOMES_BOT.find(x => !usados.has(x.toLowerCase())) || 'Bot'; SALA.vagas.push({ time: t, nome: n, bot: true, pronto: true, look: lookBot(), pts: Math.floor(Math.random() * 1600) }); }
 const CURTO = { classico: 'futebol raiz do HaxBall', grandao: 'campo grande, pra 3x3 e 4x4', fifa: 'juiz, VAR, cartão e 2 tempos', boiolagem: 'purpurina, power-up e abraço 💕',
@@ -834,7 +839,7 @@ const ELO_FX = ['💩', '🔩', '🥉', '🥈', '🪙', '💎', '👑'];
 function eloFx(i) { const e = ELO_FX[i] || ''; let h = ''; for (let k = 0; k < 3; k++) h += `<i style="--x:${15 + k * 30}%;--d:${7 + k * 1.7}s;--w:${-k * 2.6}s;--s:${14 + (k % 2) * 6}px">${e}</i>`; return `<span class="elofx">${h}</span>`; }
 function abreLobby() {
   const cli = NET.on && !NET.host, fifa = cfg.jogo === 'fifa'; if (fifa) cfg.modo = 2; document.getElementById('lobby').classList.toggle('fifa', true); document.getElementById('modo').parentElement.style.display = 'none';
-   document.getElementById('tipoP').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
+   document.getElementById('tipoP').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('fifaInfo').style.display = fifa ? '' : 'none'; document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
   document.getElementById('nivel').parentElement.style.display = SALA.vagas.some(v => v.bot) ? '' : 'none';
   const eu = SALA.vagas.find(v => v.eu); if (eu) { eu.look = meuLook(); eu.pts = SAVE.pts; eu.nome = NOME(); }
   const dono = !NET.on || NET.host;
@@ -850,18 +855,18 @@ function abreLobby() {
   J.querySelectorAll('button').forEach(b => b.onclick = () => { if (cli) return; cfg.jogo = b.dataset.v; abreLobby(); });
   M.querySelectorAll('button').forEach(b => b.onclick = () => { if (cli) return; cfg.mapa = b.dataset.v; abreLobby(); });
   const tp = cfg.tipo === 'tempo'; document.getElementById('tipoP').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.t === cfg.tipo); b.onclick = () => { if (cli) return; cfg.tipo = b.dataset.t; abreLobby(); }; });
-  document.getElementById('lim').innerHTML = (tp ? [[3, '3 min'], [5, '5 min'], [0, 'sem limite de tempo']] : [[3, '3 gols'], [5, '5 gols'], [0, 'sem limite']]).map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('');
+  document.getElementById('lim').innerHTML = (tp ? [[3, '3 min'], [5, '5 min'], [0, 'sem limite']] : [[3, '3 gols'], [5, '5 gols'], [0, 'sem limite']]).map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('');
   for (const id of ['modo', 'nivel', 'lim']) { const el = document.getElementById(id); el.querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.v === cfg[id]); b.onclick = () => { if (cli) return; cfg[id] = +b.dataset.v; if (id === 'modo') completaBots(); abreLobby(); }; }); }
   for (const t of ['r', 'b']) {
-    const el = document.getElementById(t === 'r' ? 'vR' : 'vB'), vs = SALA.vagas.filter(v => v.time === t);
-    let html = vs.map((v, iv) => `<div class="vaga ${v.eu ? 'eu' : ''} tr${TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop())}" style="--tc:${tier(v.pts || 0).cor}" data-i="${SALA.vagas.indexOf(v)}">${eloFx(TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop()))}${fifa && iv >= 2 ? '<span class="res">🪑 RESERVA</span>' : ''}<span class="tg">${tier(v.pts || 0).ic} ${tier(v.pts || 0).nome}</span>${dono && !v.eu ? `<button class="x" title="${v.bot ? 'tirar bot' : 'expulsar da sala'}">${v.bot ? '×' : '🚫'}</button>` : ''}<canvas width="168" height="168"></canvas><b class="nm">${esc(v.nome)}${v.dono ? ' 👑' : ''}</b><span class="st ${v.pronto ? 'ok' : ''}">${v.bot ? '🤖 bot' : v.pronto ? '✓ PRONTO' : 'esperando'}</span></div>`).join('');
-    const euAqui = eu && eu.time === t;
-    for (let k = vs.length; k < cap(); k++) html += `<div class="vaga vazia" data-t="${t}"><small>${fifa && k >= 2 ? '🪑 reserva livre' : 'vaga livre'}</small>${!euAqui ? `<button class="vb troca">${eu ? '↔ trocar pra cá' : '🪑 sentar aqui'}</button>` : ''}${dono ? '<button class="vb bot">🤖 pôr bot</button>' : ''}</div>`;
+    if (!cli) arrumaPos(); const el = document.getElementById(t === 'r' ? 'vR' : 'vB'), vs = SALA.vagas.filter(v => v.time === t);
+    const vaga1 = (v, iv) => `<div class="vaga ${v.eu ? 'eu' : ''} tr${TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop())}" style="--tc:${tier(v.pts || 0).cor}" data-i="${SALA.vagas.indexOf(v)}">${eloFx(TIERS.indexOf(TIERS.filter(x => (v.pts || 0) >= x[0]).pop()))}${fifa && v.pos >= 2 ? '<span class="res">🪑 RESERVA</span>' : ''}<span class="tg">${tier(v.pts || 0).ic} ${tier(v.pts || 0).nome}</span>${dono && !v.eu ? `<button class="x" title="${v.bot ? 'tirar bot' : 'expulsar da sala'}">${v.bot ? '×' : '🚫'}</button>` : ''}<canvas width="168" height="168"></canvas><b class="nm">${esc(v.nome)}${v.dono ? ' 👑' : ''}</b><span class="st ${v.pronto ? 'ok' : ''}">${v.bot ? '🤖 bot' : v.pronto ? '✓ PRONTO' : 'esperando'}</span></div>`;
+    const euAqui = eu && eu.time === t; let html = '';
+    for (let k = 0; k < cap(); k++) { const v = vs.find(x => x.pos === k); html += v ? vaga1(v, k) : `<div class="vaga vazia" data-t="${t}" data-p="${k}"><small>${fifa && k >= 2 ? '🪑 reserva livre' : 'vaga livre'}</small><button class="vb troca">${euAqui ? '↕ ir pra cá' : eu ? '↔ trocar pra cá' : '🪑 sentar aqui'}</button>${dono ? '<button class="vb bot">🤖 pôr bot</button>' : ''}</div>`; }
     el.innerHTML = html;
     el.querySelectorAll('.vaga[data-i]').forEach(c => { const v = SALA.vagas[+c.dataset.i]; const cv2 = c.querySelector('canvas'); avatar(cv2, v); const nm = c.querySelector('.nm'); if (v.look && v.look.nome) { const it = ITENS.find(i => i.id === v.look.nome); if (it) { nm.style.color = it.css || ''; if (it.anim) nm.classList.add('nm-' + it.anim); } } const x = c.querySelector('.x'); if (x) x.onclick = () => { if (v.bot) { SALA.vagas.splice(+c.dataset.i, 1); abreLobby(); } else if (confirm2('expulsar ' + v.nome + '?')) expulsa(v.id); }; });
     el.querySelectorAll('.vaga.vazia').forEach(c => { const tt = c.dataset.t, bt = c.querySelector('.bot'), tr = c.querySelector('.troca');
-      if (bt) bt.onclick = () => { botNovo(tt); abreLobby(); };
-      if (tr) tr.onclick = () => { if (cli) { envia({ t: 'troca', time: tt }); return; } const e2 = SALA.vagas.find(v => v.eu); if (e2) { e2.time = tt; e2.pronto = false; abreLobby(); } }; });
+      const pp = +c.dataset.p; if (bt) bt.onclick = () => { botNovo(tt); SALA.vagas[SALA.vagas.length - 1].pos = pp; abreLobby(); };
+      if (tr) tr.onclick = () => { if (cli) { envia({ t: 'troca', time: tt, pos: pp }); return; } const e2 = SALA.vagas.find(v => v.eu); if (e2 && moveVaga(e2, tt, pp)) { if (NET.host) atualizaSala(); else abreLobby(); } }; });
   }
   const euV = SALA.vagas.find(v => v.eu) || { pronto: false, esp: true }, todos = SALA.vagas.every(v => v.pronto), doisLados = ['r', 'b'].every(t => SALA.vagas.some(v => v.time === t));
   const bp = document.getElementById('pronto'); bp.style.display = euV.esp ? 'none' : ''; bp.textContent = euV.pronto ? '❌ CANCELAR PRONTO' : '✅ TÔ PRONTO'; bp.onclick = () => { euV.pronto = !euV.pronto; if (cli) envia({ t: 'pronto', v: euV.pronto }); abreLobby(); };
@@ -1239,11 +1244,13 @@ function timeDoLado(l) { return ladoT('r') === Math.sign(l) ? 'r' : 'b'; }
 const CORES_TIME = ['#e8343f', '#2f6bff', '#ff8c1a', '#ffd23f', '#3fc27a', '#a3e635', '#00e5ff', '#b77dff', '#ff6ec7', '#ffffff', '#8b5a2b', '#111111'];
 function nomeTime(t) { return (cfg.times && cfg.times[t] && cfg.times[t].nome) || (t === 'r' ? 'VERMELHO' : 'AZUL'); }
 function aplicaTimes() { if (!cfg.times) cfg.times = { r: { nome: 'VERMELHO', cor: '#e8343f' }, b: { nome: 'AZUL', cor: '#2f6bff' } }; for (const t of ['r', 'b']) { COR[t] = cfg.times[t].cor || COR[t]; const hd = document.querySelector('.timeCol.' + t + ' .timeHead'); if (hd) { hd.style.color = COR[t]; hd.querySelector('i').style.cssText = 'background:' + COR[t] + ';box-shadow:0 0 10px ' + COR[t]; hd.querySelector('.tn').textContent = nomeTime(t); hd.parentElement.style.background = 'linear-gradient(180deg,' + COR[t] + '2e,rgba(0,0,0,.15))'; } const pl = document.getElementById(t === 'r' ? 'pr' : 'pb'); if (pl) pl.style.color = COR[t]; } }
+function corPerto(a, b) { const h = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); const [x, y] = [h(a), h(b)]; return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) < 70; }
 function liderDe(t) { return SALA && SALA.vagas.find(v => v.time === t && !v.bot); }
-function mudaTime(t, nome, cor) { nome = String(nome || '').toUpperCase().replace(/[<>]/g, '').trim().slice(0, 18); if (!nome) nome = t === 'r' ? 'VERMELHO' : 'AZUL'; if (!CORES_TIME.includes(cor)) cor = cfg.times[t].cor; const outro = t === 'r' ? 'b' : 'r'; if (cor === cfg.times[outro].cor) cor = cfg.times[t].cor; cfg.times[t] = { nome, cor }; aplicaTimes(); }
-function editaTime(t) { const ld = liderDe(t); if (!ld || !ld.eu) return; const box = document.getElementById('timeEdit'); box.dataset.t = t; document.getElementById('teNome').value = nomeTime(t); const cs = document.getElementById('teCores'); cs.innerHTML = ''; const outro = cfg.times[t === 'r' ? 'b' : 'r'].cor; for (const c of CORES_TIME) { const b = document.createElement('button'); b.style.background = c; if (c === cfg.times[t].cor) b.className = 'on'; if (c === outro) { b.disabled = true; b.title = 'cor do outro time'; } b.onclick = () => { cs.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); tePrev(); }; cs.appendChild(b); } box.classList.add('on'); const inp = document.getElementById('teNome'); inp.oninput = tePrev; inp.onkeydown = e => { if (e.key === 'Enter') salvaTime(); if (e.key === 'Escape') box.classList.remove('on'); }; tePrev(); inp.focus(); inp.select(); }
-function tePrev() { const on = document.querySelector('#teCores .on'), cor = on ? rgbHex(on.style.background) : '#888', el = document.getElementById('tePrev'), nm = (document.getElementById('teNome').value || '').toUpperCase().trim() || 'NOME DO TIME'; el.textContent = nm; el.style.color = cor; el.style.borderColor = cor; el.style.background = cor + '22'; }
-function salvaTime() { const box = document.getElementById('timeEdit'), t = box.dataset.t, on = document.querySelector('#teCores .on'), cor = on ? CORES_TIME.find(c => on.style.background && c === rgbHex(on.style.background)) || cfg.times[t].cor : cfg.times[t].cor, nome = document.getElementById('teNome').value; box.classList.remove('on'); if (NET.on && !NET.host) { envia({ t: 'timeCfg', time: t, nome, cor }); return; } mudaTime(t, nome, cor); if (NET.on) mandaSala(); abreLobby(); }
+function mudaTime(t, nome, cor) { nome = String(nome || '').toUpperCase().replace(/[<>]/g, '').trim().slice(0, 18); if (!nome) nome = t === 'r' ? 'VERMELHO' : 'AZUL'; if (!/^#[0-9a-f]{6}$/i.test(cor || '')) cor = cfg.times[t].cor; const outro = t === 'r' ? 'b' : 'r'; if (corPerto(cor, cfg.times[outro].cor)) cor = cfg.times[t].cor; cfg.times[t] = { nome, cor }; aplicaTimes(); }
+function editaTime(t) { const ld = liderDe(t); if (!ld || !ld.eu) return; const box = document.getElementById('timeEdit'); box.dataset.t = t; document.getElementById('teNome').value = nomeTime(t); const cs = document.getElementById('teCores'); cs.innerHTML = ''; const outro = cfg.times[t === 'r' ? 'b' : 'r'].cor; for (const c of CORES_TIME) { const b = document.createElement('button'); b.style.background = c; if (c === cfg.times[t].cor) b.className = 'on'; if (corPerto(c, outro)) { b.disabled = true; b.title = 'é a cor do outro time'; b.textContent = '🔒'; } b.onclick = () => { cs.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); document.getElementById('teLivre').dataset.on = ''; tePrev(); }; cs.appendChild(b); } { const lv = document.getElementById('teLivre'); lv.value = cfg.times[t].cor; lv.oninput = () => { cs.querySelectorAll('button').forEach(x => x.classList.remove('on')); lv.dataset.on = '1'; tePrev(); }; lv.dataset.on = CORES_TIME.includes(cfg.times[t].cor) ? '' : '1'; } box.classList.add('on'); const inp = document.getElementById('teNome'); inp.oninput = tePrev; inp.onkeydown = e => { if (e.key === 'Enter') salvaTime(); if (e.key === 'Escape') box.classList.remove('on'); }; tePrev(); inp.focus(); inp.select(); }
+function corEscolhida() { const lv = document.getElementById('teLivre'), on = document.querySelector('#teCores .on'); return lv.dataset.on ? lv.value : on ? rgbHex(on.style.background) : '#888'; }
+function tePrev() { const cor = corEscolhida(), outro = cfg.times[document.getElementById('timeEdit').dataset.t === 'r' ? 'b' : 'r'].cor, ruim = corPerto(cor, outro); document.getElementById('teAviso').style.display = ruim ? '' : 'none'; const el = document.getElementById('tePrev'); const nm = (document.getElementById('teNome').value || '').toUpperCase().trim() || 'NOME DO TIME'; el.textContent = nm; el.style.color = cor; el.style.borderColor = cor; el.style.background = cor + '22'; }
+function salvaTime() { const box = document.getElementById('timeEdit'), t = box.dataset.t, cor = corEscolhida(), nome = document.getElementById('teNome').value; box.classList.remove('on'); if (NET.on && !NET.host) { envia({ t: 'timeCfg', time: t, nome, cor }); return; } mudaTime(t, nome, cor); if (NET.on) mandaSala(); abreLobby(); }
 function rgbHex(c) { const m = c.match(/\d+/g); return m ? '#' + m.slice(0, 3).map(n => (+n).toString(16).padStart(2, '0')).join('') : c; }
 function cor(nome) { let h = 0; for (const ch of nome) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
 const ARCO = ['#e40303', '#ff8c00', '#ffed00', '#008026', '#004dff', '#750787'];
@@ -2066,14 +2073,17 @@ document.getElementById('nome').oninput = () => avatarMenu();
 function avatarMenu() { avatar(document.getElementById('euAvatar'), { time: 'r', eu: true, look: meuLook(), nome: NOME() }); }
 atualizaTopo(); avatarMenu();
 // TRILHA DO MENU: clipes oficiais pelo player do YouTube (não hospeda música), cortados no começo e fim
-const MUSICAS = [{ id: 'Rvq7R9dwJ3U', ini: 23, fim: 211 }, { id: 'hcm55lU9knw', ini: 0, fim: 163 }];
+const MUSICAS = [{ id: 'hcm55lU9knw', ini: 0, fim: 163 }, { id: 'Rvq7R9dwJ3U', ini: 23, fim: 211 }];   // 1º Teló (oficial do lobby), depois Ludmilla, sempre nessa ordem
 const TRILHA = { i: 0, yt: null, pronto: false, liga: true };
 function volYT() { return Math.round(7 * CONF.musica); }
 function carregaYT() { if (!MUSICAS.length || window.YT) return; const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
   const d = document.createElement('div'); d.id = 'ytTrilha'; d.style.cssText = 'position:fixed;width:1px;height:1px;left:-10px;bottom:0;opacity:0;pointer-events:none'; document.body.appendChild(d);
   window.onYouTubeIframeAPIReady = () => { const m = MUSICAS[0]; TRILHA.yt = new YT.Player('ytTrilha', { width: 1, height: 1, videoId: m.id, playerVars: { start: m.ini || 0, end: m.fim || 0, controls: 0, playsinline: 1 }, events: {
     onReady: e => { TRILHA.pronto = true; e.target.setVolume(volYT()); if (TRILHA.liga) e.target.playVideo(); },
-    onStateChange: e => { if (e.data === 0) { TRILHA.i = (TRILHA.i + 1) % MUSICAS.length; const m = MUSICAS[TRILHA.i]; e.target.loadVideoById({ videoId: m.id, startSeconds: m.ini || 0, endSeconds: m.fim || undefined }); e.target.setVolume(volYT()); } } } }); }; }
+    onError: () => proxMusica(),
+    onStateChange: e => { if (e.data === 0) proxMusica(); } } });
+    setInterval(() => { try { const m = MUSICAS[TRILHA.i], y = TRILHA.yt; if (TRILHA.pronto && y.getPlayerState() === 1 && m.fim && y.getCurrentTime() >= m.fim - .4) proxMusica(); } catch (e) { } }, 500); }; }
+function proxMusica() { const y = TRILHA.yt; if (!y || TRILHA.trocando) return; TRILHA.trocando = true; setTimeout(() => TRILHA.trocando = false, 1500); TRILHA.i = (TRILHA.i + 1) % MUSICAS.length; const m = MUSICAS[TRILHA.i]; try { y.loadVideoById({ videoId: m.id, startSeconds: m.ini || 0, endSeconds: m.fim || undefined }); y.setVolume(volYT()); if (!TRILHA.liga) setTimeout(() => { try { y.pauseVideo(); } catch (e) { } }, 300); } catch (e) { } }
 function tocaTrilha() { carregaYT(); }
 function trilha(liga) { TRILHA.liga = liga; if (!TRILHA.pronto) return; try { TRILHA.yt.setVolume(volYT()); liga ? TRILHA.yt.playVideo() : TRILHA.yt.pauseVideo(); } catch (e) { } }
 // intro: toque entra no menu (e já libera o som do navegador)
@@ -2159,7 +2169,7 @@ setInterval(() => { if (NET.on && !NET.host && NET.conectado) envia({ t: 'ping',
 async function medePonte() { try { const pc = NET.conn && NET.conn.peerConnection; if (!pc) return; const st = await pc.getStats(); let par = null, loc = {}; st.forEach(x => { if (x.type === 'transport' && x.selectedCandidatePairId) par = st.get(x.selectedCandidatePairId); }); if (!par) st.forEach(x => { if (x.type === 'candidate-pair' && x.nominated && x.state === 'succeeded') par = x; }); if (par) { const l = st.get(par.localCandidateId), rm = st.get(par.remoteCandidateId); NET.ponte = (l && l.candidateType === 'relay') || (rm && rm.candidateType === 'relay'); mostraPing(); } } catch (e) { } }
 function mostraPing() { const el = document.getElementById('pingNet'); if (!el) return; const p = NET.ping; el.style.display = NET.on && !NET.host ? 'block' : 'none'; el.textContent = '📶 ' + p + 'ms' + (NET.ponte ? ' · via ponte' : ''); el.style.color = p < 60 ? '#3fc27a' : p < 130 ? '#ffd23f' : '#ef6a55'; el.title = NET.ponte ? 'a conexão tá passando por um servidor de ponte (mais lento)' : 'conexão direta com o dono da sala'; }
 function netSai() { NET.saindo = true; NET.crap = null; NET.rap = new Map(); try { if (NET.peer) NET.peer.destroy(); } catch (e) { } NET.on = NET.host = NET.conectado = NET.esp = false; NET.peer = NET.conn = null; NET.conns = new Map(); NET.inputs = {}; NET.snaps = []; }
-function mandaSala() { if (!NET.host || !SALA) return; enviaTodos({ t: 'sala', sala: SALA, cfg }); }
+function mandaSala() { if (!NET.host || !SALA) return; arrumaPos(); enviaTodos({ t: 'sala', sala: SALA, cfg }); }
 const lobbyAberto = () => !document.getElementById('lobby').classList.contains('esc');
 function atualizaSala() { if (lobbyAberto()) abreLobby(); else mandaSala(); }
 // o dono continua simulando mesmo com a aba em segundo plano (alt-tab): um worker bate o relógio
@@ -2201,8 +2211,8 @@ function hostRecebe(c, d) { if (!d || typeof d !== 'object') return; const v = S
     case 'pronto': if (v) { v.pronto = !!d.v; atualizaSala(); } break;
     case 'timeCfg': if (SALA.emJogo || (d.time !== 'r' && d.time !== 'b') || !v || liderDe(d.time) !== v) break; mudaTime(d.time, d.nome, d.cor); atualizaSala(); break;
     case 'troca': if (SALA.emJogo || (d.time !== 'r' && d.time !== 'b')) break;
-      if (v) { if (v.time === d.time) break; if (SALA.vagas.filter(x => x.time === d.time).length >= cap()) { const bt = botDe(d.time); if (!bt) break; bt.time = v.time; } v.time = d.time; v.pronto = false; atualizaSala(); }
-      else if (es) { const lv = vagaLivre(d.time); if (!lv || lv.t !== d.time) break; if (lv.bot) SALA.vagas.splice(SALA.vagas.indexOf(lv.bot), 1); SALA.esp = SALA.esp.filter(x => x !== es); SALA.vagas.push({ time: d.time, nome: es.nome, id: c.peer, pronto: false, look: d.look || {}, pts: +d.pts || 0 }); atualizaSala(); }
+      if (v) { const pos = Number.isInteger(d.pos) ? d.pos : -1; if (pos >= 0) { if (moveVaga(v, d.time, pos)) atualizaSala(); break; } if (v.time === d.time) break; if (SALA.vagas.filter(x => x.time === d.time).length >= cap()) { const bt = botDe(d.time); if (!bt) break; bt.time = v.time; bt.pos = v.pos; } v.time = d.time; v.pos = undefined; v.pronto = false; atualizaSala(); }
+      else if (es) { const lv = vagaLivre(d.time); if (!lv || lv.t !== d.time) break; if (lv.bot) SALA.vagas.splice(SALA.vagas.indexOf(lv.bot), 1); SALA.esp = SALA.esp.filter(x => x !== es); SALA.vagas.push({ time: d.time, nome: es.nome, id: c.peer, pronto: false, look: d.look || {}, pts: +d.pts || 0, pos: Number.isInteger(d.pos) && !SALA.vagas.some(x => x.time === d.time && x.pos === d.pos) ? d.pos : undefined }); atualizaSala(); }
       break;
     case 'assistir': if (v && !SALA.emJogo) { SALA.vagas.splice(SALA.vagas.indexOf(v), 1); SALA.esp.push({ id: c.peer, nome: v.nome }); atualizaSala(); } break;
     case 'chat': chatMsg(String(d.nome).slice(0, 16), String(d.txt).slice(0, 120), d.cor); enviaTodos(d, c.peer); break;
