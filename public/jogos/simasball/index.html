@@ -758,10 +758,10 @@ const somChute = () => { try { AC = AC || new AudioContext(); const t = AC.curre
 const somBate = () => som(90, 0.05, 'triangle', 0.08);
 // trave: "TÓIN" metálico (parciais desafinadas que somem devagar)
 let audTrave = null;
-let bufTrave = null; try { fetch('trave.mp3?v=6').then(r => r.arrayBuffer()).then(b => { bufTrave = b; }).catch(() => { }); } catch (e) { }
+let bufTrave = null; try { fetch('trave.mp3?v=7').then(r => r.arrayBuffer()).then(b => { bufTrave = b; }).catch(() => { }); } catch (e) { }
 function somTrave() { try { const out = SAIDA(); if (bufTrave instanceof ArrayBuffer) { const raw = bufTrave; bufTrave = 'dec'; AC.decodeAudioData(raw.slice(0), d => { bufTrave = d; }, () => { bufTrave = null; }); }
     if (bufTrave && bufTrave.getChannelData) { const src = AC.createBufferSource(), gn = AC.createGain(); src.buffer = bufTrave; gn.gain.value = 3.5; src.connect(gn); gn.connect(out); src.start(); return; } } catch (e) { }
-  try { audTrave = audTrave || new Audio('trave.mp3?v=6'); const a = audTrave.cloneNode(); a.volume = Math.min(1, 1 * CONF.efeitos); a.play().catch(() => somTraveSint()); } catch (e) { somTraveSint(); } }
+  try { audTrave = audTrave || new Audio('trave.mp3?v=7'); const a = audTrave.cloneNode(); a.volume = Math.min(1, 1 * CONF.efeitos); a.play().catch(() => somTraveSint()); } catch (e) { somTraveSint(); } }
 function somTraveSint() { try { AC = AC || new AudioContext(); const t = AC.currentTime; for (const [f, v, d] of [[523, .16, 1.1], [1307, .09, .8], [2093, .06, .5], [3271, .04, .35]]) { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * 1.02, t); o.frequency.exponentialRampToValueAtTime(f, t + .05); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(SAIDA()); o.start(t); o.stop(t + d); }
   const n = ruido(.03), f = AC.createBiquadFilter(), g2 = AC.createGain(); f.type = 'highpass'; f.frequency.value = 2500; g2.gain.setValueAtTime(.2, t); g2.gain.exponentialRampToValueAtTime(.0001, t + .03); n.connect(f); f.connect(g2); g2.connect(SAIDA()); n.start(t); } catch (e) { } }
 // sons no estilo do HaxBall (sintetizados aqui, não são os arquivos de lá)
