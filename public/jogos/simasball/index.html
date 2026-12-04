@@ -810,7 +810,8 @@ function passo() {
   }
   // paredes da bola (com o buraco do gol)
   const dentroGol = CAMPO.gol > 0 && Math.abs(B.y) < gh;
-  if (FIFA && E.estado === 'jogo') { if (!dentroGol && Math.abs(B.x) > w + B.r) { bolaFora(); return; } }
+  if (FIFA) { if (Math.abs(B.x) <= w) B.rede = false; else if (dentroGol) B.rede = true; }
+  if (FIFA && E.estado === 'jogo') { if (!B.rede && Math.abs(B.x) > w && Math.abs(B.y) > gh + 2) { bolaFora(); return; } }
   else if (E.estado === 'parada') { B.vx = B.vy = 0; }
   if (Math.abs(B.y) > h - B.r) { B.y = Math.sign(B.y) * (h - B.r); B.vy = -B.vy * F.ricoParede; somBate(); }
   if (!dentroGol && !FIFA) { if (Math.abs(B.x) > w - B.r) { B.x = Math.sign(B.x) * (w - B.r); B.vx = -B.vx * F.ricoParede; somBate(); } }
