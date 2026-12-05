@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="build" content="1796430106">
+<meta name="build" content="1796430462">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SimasBall · Open Beta v2.0</title>
@@ -954,10 +954,6 @@ function passo() {
     const corre = false;
     j.folego = Math.max(0, Math.min(1, j.folego + (corre ? -0.012 : 0.004)));
     j.correndo = corre;
-    // carga do chute: segurando o botão enche (até 0,7s); encostou na bola = chute mais forte
-    // força do chute: humano segura pra carregar (0,8s) e solta pra chutar; bot chuta na hora
-    // toque rápido = chute na hora (igual HaxBall); segurou longe da bola = carrega e solta
-    // toquinho (solta rápido) = chute na hora com força boa; segurando = carrega e chuta quando soltar
     // apertou com a bola encostada = chute NA HORA (igual HaxBall). segurando Shift (bola grudada) ou longe da bola = carrega e chuta ao soltar
     const pertoB = Math.hypot(B.x - j.x, B.y - j.y) < j.r + B.r + 11, gruda = !!c.domina;
     const toque = j.ctrl && c.chute && j.podeChutar && !gruda && !(j.carga > 0) && pertoB;
@@ -2151,7 +2147,7 @@ const KB = t => `<kbd>${t}</kbd>`;
 const TUTO = [
   { ic: '⚽', t: 'bem-vindo ao SimasBall', h: `é o HaxBall da galera: cada um é uma bolinha e o objetivo é botar a bola no gol do outro time.<br><br>bora aprender rapidinho os controles. leva 1 minuto.` },
   { ic: '🕹️', t: 'andar', h: `${KB('W')}${KB('A')}${KB('S')}${KB('D')} ou as ${KB('↑')}${KB('←')}${KB('↓')}${KB('→')} setas.<br><br>📱 no celular: arrasta o dedo no lado esquerdo da tela que aparece o controle.` },
-  { ic: '🧲', t: 'dominar a bola', h: `segura ${KB('Shift')} encostado na bola: ela gruda no teu pé e tu conduz.<br><br>soltou o Shift, ela volta a ser bola normal.<br><br>📱 no celular: botão 🧲.` },
+  { ic: '🧲', t: 'dominar a bola', h: `segura ${KB('Shift')} encostado na bola: ela gruda no teu pé e tu conduz.<br><br>soltou o Shift, ela volta a ser bola normal.<br><br><b>com a bola grudada, segura o chute</b> pra carregar a bomba e solta pra mandar.<br><br>📱 no celular: botão 🧲 + segura o botão de chute.` },
   { ic: '🦶', t: 'chutar', h: `${KB('X')}, ${KB('espaço')} ou clique do mouse.<br><br><b>bola encostada = chute na hora</b>, igual HaxBall.<br><br>quer chute forte? <b>segura ${KB('Shift')} pra grudar a bola</b> e segura o chute: o anel em volta do boneco enche, e quando solta sai a bomba. longe da bola também dá pra ir segurando e chegar chutando.<br><br>📱 no celular: botão de chute no canto direito.` },
   { ic: '✋', t: 'outros comandos', h: `${KB('H')} high five num parceiro perto de ti<br>${KB('Enter')} ou ${KB('T')} abre o chat<br>${KB('Esc')} pausa só pra ti (o jogo continua rolando)<br>🏳️ render: o time vota e, se mais da metade topar, desiste da partida` },
   { ic: '🎮', t: 'os modos', h: `<b>Clássico</b>: futebol raiz do HaxBall.<br><b>Mapa Grandão</b>: campo grande, bom pra 3x3 e 4x4.<br><b>FIFA</b>: juiz, falta, cartão, impedimento, VAR e reservas.<br><b>Boiolagem</b>: power-ups, purpurina e esbarrar forte no rival vira abraço 💕.<br><br>o mapa muda o campo (areia no Rio, vaca na Rancharia...).` },
