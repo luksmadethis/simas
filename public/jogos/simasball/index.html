@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="build" content="1796428717">
+<meta name="build" content="1796429027">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SimasBall · Open Beta v2.0</title>
@@ -1295,7 +1295,7 @@ function desenhar() {
   if (REP.on && E) { const f = frameReplay(); if (f) { const sv = E.jogs.map(j => [j.x, j.y, j.r]), sb = [E.bola.x, E.bola.y], sr = E.rastro, sp = E.part; E.jogs.forEach((j, n) => { if (f.j[n]) { j.x = f.j[n][0]; j.y = f.j[n][1]; j.r = f.j[n][2]; } }); E.bola.x = f.b[0]; E.bola.y = f.b[1]; E.rastro = []; E.part = [];
       desenharReal(); E.jogs.forEach((j, n) => { j.x = sv[n][0]; j.y = sv[n][1]; j.r = sv[n][2]; }); E.bola.x = sb[0]; E.bola.y = sb[1]; E.rastro = sr; E.part = sp; return; } }
   else if (!(NET.on && !NET.host)) gravaReplay();
-  desenharReal(); desenhaEsp(); }
+  desenharReal(); desenhaEsp(); fxTela(); }
 
 // espectadores andando do lado de fora do campo (não encostam em nada)
 function limEsp(x, y) { if (!E) return [x, y]; const tw = E._tw || CAMPO.w + CAMPO.borda * 2 + 100 + (cfg.jogo === 'fifa' ? 150 : 0), th = E._th || CAMPO.h + CAMPO.borda * 2 + 70 + (cfg.jogo === 'fifa' ? 150 : 0), mx = tw / 2 - 14, my = th / 2 - 14, fx = CAMPO.w / 2 + 14, fy = CAMPO.h / 2 + 14;
@@ -1311,6 +1311,26 @@ function desenhaEsp() { if (!E || !E._tf || REP.on) return; const lista = (NET.o
   const eu = NET.esp && NET.ep ? NOME() : null; const tudo = lista.filter(q => q[0] !== eu); if (eu) tudo.push([eu, NET.ep.x, NET.ep.y, 1]); if (!tudo.length) return;
   g.save(); g.setTransform(E._tf); for (const [nome, x, y, sou] of tudo) { g.globalAlpha = sou ? .85 : .55; g.fillStyle = sou ? '#7fd0ff' : '#c9ced8'; g.beginPath(); g.arc(x, y, 10, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; g.stroke();
     g.font = '800 11px system-ui'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillText('👁 ' + nome, x, y - 15); }
+  g.restore(); }
+
+// comemoração que pega o campo todo (tela treme, neve cobre, raios caem...)
+function fxTela() { const F2 = E && E.fxTela; if (!F2 || !E._tf) return; const t = (performance.now() - F2.t0) / 1000, w = CAMPO.w / 2, h = CAMPO.h / 2, bd = CAMPO.borda;
+  const DUR = { terremoto: 2.6, neve: 5, raio: 2.2, fogos: 3, foguete: 2.5, estrelasG: 2, confete: 3, dinheiro: 3, coracoes: 2.5, galinha: 3 }[F2.fx] || 2;
+  if (t > DUR) { E.fxTela = null; g.canvas.style.transform = ''; return; }
+  if (F2.fx === 'terremoto' || F2.fx === 'raio') { const k = (F2.fx === 'terremoto' ? 9 : 4) * Math.min(1, (DUR - t) / .6); g.canvas.style.transform = `translate(${(Math.random() - .5) * k}px,${(Math.random() - .5) * k}px)`; } const fim = Math.min(1, (DUR - t) / .6), R = k => { const v = Math.sin((k + F2.sem) * 12.9898) * 43758.5453; return v - Math.floor(v); };
+  g.save(); g.setTransform(E._tf);
+  switch (F2.fx) {
+    case 'terremoto': E.shake = Math.max(E.shake || 0, 2.2 * fim); g.strokeStyle = `rgba(40,25,10,${.7 * fim})`; g.lineWidth = 3; for (let k = 0; k < 7; k++) { let x = (R(k) * 2 - 1) * w, y = (R(k + 9) * 2 - 1) * h; const n = Math.min(10, Math.floor(t * 12)); g.beginPath(); g.moveTo(x, y); for (let i = 0; i < n; i++) { x += (R(k * 31 + i) - .5) * 70; y += (R(k * 17 + i) - .5) * 70; g.lineTo(x, y); } g.stroke(); } break;
+    case 'neve': { const cob = Math.min(1, t / 2.5) * fim; g.fillStyle = `rgba(245,250,255,${.55 * cob})`; g.fillRect(-w - bd, -h - bd, CAMPO.w + bd * 2, CAMPO.h + bd * 2); g.fillStyle = `rgba(255,255,255,${.8 * cob})`; for (let k = 0; k < 40; k++) { g.beginPath(); g.ellipse((R(k) * 2 - 1) * (w + bd), (R(k + 50) * 2 - 1) * (h + bd), 20 + R(k + 7) * 50, 8 + R(k + 3) * 18, 0, 0, 7); g.fill(); }
+      g.fillStyle = '#fff'; for (let k = 0; k < 120; k++) { const x = ((R(k) * 2 - 1) * (w + bd) + Math.sin(t * 2 + k) * 14), y = ((R(k + 200) * (CAMPO.h + bd * 2) + t * 70 * (.6 + R(k + 9))) % (CAMPO.h + bd * 2)) - h - bd; g.globalAlpha = fim; g.beginPath(); g.arc(x, y, 1.5 + R(k + 5) * 2.5, 0, 7); g.fill(); } break; }
+    case 'raio': { const i = Math.floor(t * 7); E.shake = Math.max(E.shake || 0, 1.2 * fim); if (t * 7 - i < .45) { const k = i * 3 + 1; let x = (R(k) * 2 - 1) * w, y = -h - bd - 40; const yf = (R(k + 1) * 2 - 1) * h; g.strokeStyle = '#e8fbff'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, y); while (y < yf) { y += 22; x += (R(k + y) - .5) * 40; g.lineTo(x, y); } g.stroke(); g.strokeStyle = 'rgba(120,220,255,.6)'; g.lineWidth = 10; g.stroke(); g.fillStyle = 'rgba(150,230,255,.35)'; g.beginPath(); g.arc(x, yf, 40, 0, 7); g.fill(); }
+      g.setTransform(1, 0, 0, 1, 0, 0); if (t * 7 - i < .12) { g.fillStyle = 'rgba(220,245,255,.35)'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); } g.fillStyle = `rgba(10,20,50,${.25 * fim})`; g.fillRect(0, 0, g.canvas.width, g.canvas.height); break; }
+    case 'fogos': case 'foguete': case 'estrelasG': g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = `rgba(5,5,25,${.35 * fim})`; g.fillRect(0, 0, g.canvas.width, g.canvas.height); if (Math.floor(t * 6) % 3 === 0) { g.fillStyle = `hsla(${Math.floor(t * 6) * 60},90%,60%,.12)`; g.fillRect(0, 0, g.canvas.width, g.canvas.height); } break;
+    case 'dinheiro': g.fillStyle = `rgba(63,194,122,${.12 * fim})`; g.fillRect(-w - bd, -h - bd, CAMPO.w + bd * 2, CAMPO.h + bd * 2); break;
+    case 'coracoes': g.fillStyle = `rgba(255,110,199,${.15 * fim * (.6 + .4 * Math.sin(t * 9))})`; g.fillRect(-w - bd, -h - bd, CAMPO.w + bd * 2, CAMPO.h + bd * 2); break;
+    case 'galinha': E.shake = Math.max(E.shake || 0, .4 * fim); break;
+    default: g.setTransform(1, 0, 0, 1, 0, 0); if (t < .15) { g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); }
+  }
   g.restore(); }
 function desenharReal() {
   T += 1 / 60; estadioVolume();
@@ -1616,6 +1636,7 @@ function desenhaRastro(g, ef, pts, r, t) {
 }
 // comemoração de gol (L = lista de partículas, ax/ay = metade do campo, esc = tamanho)
 function celebra(fx, x, y, L, ax, ay, esc) {
+  if (esc >= 1 && E && L === E.part) E.fxTela = { fx, t0: performance.now(), sem: Math.random() * 1000 };
   const P = o => L.push(Object.assign({ x, y, vx: 0, vy: 0, v: 1.6, g: .05 * esc, dec: .012, s: 6 * esc }, o));
   switch (fx) {
     case 'confete': for (let k = 0; k < 140; k++) P({ t: 'conf', x: rnd(-ax, ax) + (x - x), y: -ay - rnd(0, 60) * esc + (esc < 1 ? y - 40 * esc : 0), vx: rnd(-1, 1) * esc, vy: rnd(1, 3) * esc, g: .02 * esc, ar: .99, c: pick([...ARCO, '#fff', '#ffd23f']), rot: rnd(0, 6), vr: rnd(-.2, .2), s: rnd(5, 9) * esc, dec: .006, atraso: Math.floor(rnd(0, 40)) }); if (esc < 1) for (const p of L) { p.x = x + rnd(-ax, ax); p.y = y - ay - rnd(0, 20); } break;
@@ -1997,10 +2018,11 @@ function ladoLoja() { const pr = Object.entries(PROVA).filter(([, v]) => v).map(
     ${its.length ? `<div class="carTot"><span>total</span><b><i class="mo"></i> ${tot}</b></div><button class="vai" id="fechaCompra" ${falta > 0 ? 'disabled' : ''}>${falta > 0 ? 'faltam ' + falta + ' coins' : '✅ COMPRAR TUDO'}</button>` : ''}</div></div>`; }
 function abreLoja() { if (CONTA && _carDe !== CONTA.uid) { CARRINHO = [...new Set([...(SAVE.car || []), ...CARRINHO])]; _carDe = CONTA.uid; } CARRINHO = CARRINHO.filter(id => ITENS.some(i => i.id === id) && !SAVE.inv.includes(id)); guardaCarrinho();
   const el = document.getElementById('lojaItens'); const sc0 = el.querySelector('.itens'), scX = sc0 && sc0.dataset.cat === lojaCat ? sc0.scrollLeft : 0;
-  el.innerHTML = `<div class="cats">${Object.entries(CATS).filter(([c]) => ITENS.some(i => i.cat === c && (!i.exclusivo || SAVE.inv.includes(i.id)))).map(([c, nome]) => `<button data-c="${c}" class="${c === lojaCat ? 'on' : ''}">${nome}</button>`).join('')}</div>` + Object.entries(CATS).filter(([c]) => c === lojaCat).map(([c, nome]) => `<div class="lojaPainel"><div class="lojaHead"><h3>${nome}</h3><span class="dica" style="margin:0">rola pro lado ➜</span><div class="lojaSetas"><button data-s="-1">‹</button><button data-s="1">›</button></div></div><div class="itens" data-cat="${c}">${ITENS.filter(i => i.cat === c && (!i.exclusivo || SAVE.inv.includes(i.id))).map(i => {
-    const tem = SAVE.inv.includes(i.id), usa = SAVE.eq[c] === i.id;
-    const car = CARRINHO.includes(i.id), pv = PROVA[c] === i.id;
-    return `<div class="it${pv ? ' prova' : ''}" data-pv="${i.id}" title="clica pra experimentar"><canvas data-p="${i.id}" width="128" height="128"></canvas><b>${i.nome}</b><small${i.exclusivo ? ' style="color:#ffd23f"' : ''}>${i.desc}</small>${tem ? `<button data-id="${i.id}" class="${usa ? 'usando' : 'eq'}">${usa ? '✔ usando' : 'usar'}</button>` : `<div class="preco"><i class="mo"></i> ${i.preco}</div><div class="bts2"><button class="prov${pv ? ' on' : ''}" data-pv2="${i.id}">${pv ? '👁 provando' : '👁 provar'}</button><button data-car="${i.id}" class="${car ? 'nocar' : ''}">${car ? '✓ no carrinho' : '＋ carrinho'}</button></div>`}</div>`;
+  const CATS2 = { guarda: '🧥 Guarda-roupa', ...CATS }, doCat = c => c === 'guarda' ? ITENS.filter(i => SAVE.inv.includes(i.id)).sort((a, b) => Object.keys(CATS).indexOf(a.cat) - Object.keys(CATS).indexOf(b.cat)) : ITENS.filter(i => i.cat === c && (!i.exclusivo || SAVE.inv.includes(i.id)));
+  el.innerHTML = `<div class="cats">${Object.entries(CATS2).filter(([c]) => c === 'guarda' || doCat(c).length).map(([c, nome]) => `<button data-c="${c}" class="${c === lojaCat ? 'on' : ''}">${nome}</button>`).join('')}</div>` + Object.entries(CATS2).filter(([c]) => c === lojaCat).map(([c, nome]) => `<div class="lojaPainel"><div class="lojaHead"><h3>${nome}</h3><span class="dica" style="margin:0">${c === 'guarda' ? (doCat(c).length ? doCat(c).length + ' itens teus · clica em usar pra equipar' : 'ainda não tem nada, compra alguma coisa ai') : 'rola pro lado ➜'}</span><div class="lojaSetas"><button data-s="-1">‹</button><button data-s="1">›</button></div></div><div class="itens" data-cat="${c}">${doCat(c).map(i => {
+    const tem = SAVE.inv.includes(i.id), usa = SAVE.eq[i.cat] === i.id;
+    const car = CARRINHO.includes(i.id), pv = PROVA[i.cat] === i.id;
+    return `<div class="it${pv ? ' prova' : ''}" data-pv="${i.id}" title="clica pra experimentar"><canvas data-p="${i.id}" width="128" height="128"></canvas><b>${i.nome}</b><small${i.exclusivo ? ' style="color:#ffd23f"' : ''}>${c === 'guarda' ? CATS[i.cat] : i.desc}</small>${tem ? `<button data-id="${i.id}" class="${usa ? 'usando' : 'eq'}">${usa ? '✔ usando' : 'usar'}</button>` : `<div class="preco"><i class="mo"></i> ${i.preco}</div><div class="bts2"><button class="prov${pv ? ' on' : ''}" data-pv2="${i.id}">${pv ? '👁 provando' : '👁 provar'}</button><button data-car="${i.id}" class="${car ? 'nocar' : ''}">${car ? '✓ no carrinho' : '＋ carrinho'}</button></div>`}</div>`;
   }).join('')}</div></div>`).join('') + ladoLoja();
   el.querySelectorAll('.cats button').forEach(b => b.onclick = () => { lojaCat = b.dataset.c; abreLoja(); });
   { const its = el.querySelector('.itens'); if (its) { its.style.scrollBehavior = 'auto'; its.scrollLeft = scX; its.style.scrollBehavior = ''; its.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { its.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false }); el.querySelectorAll('.lojaSetas button').forEach(b => b.onclick = () => its.scrollBy({ left: +b.dataset.s * its.clientWidth * .8 })); } }
