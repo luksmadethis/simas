@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="build" content="1796429027">
+<meta name="build" content="1796429579">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SimasBall · Open Beta v2.0</title>
@@ -860,7 +860,7 @@ function abreLobby() {
   const lider = NET.srv && !NET.host && SALA.vagas.some(v => v.eu && v.dono), cli = NET.on && !NET.host && !lider, fifa = cfg.jogo === 'fifa'; if (fifa) cfg.modo = 2; document.getElementById('lobby').classList.toggle('fifa', true); document.getElementById('modo').parentElement.style.display = 'none';
    document.getElementById('tipoP').parentElement.style.display = fifa ? 'none' : ''; document.getElementById('fifaInfo').style.display = fifa ? '' : 'none'; document.getElementById('mapaBox').style.display = MODOS[cfg.jogo].mapas ? '' : 'none';
   document.getElementById('nivel').parentElement.style.display = SALA.vagas.some(v => v.bot) ? '' : 'none';
-  const eu = SALA.vagas.find(v => v.eu); if (eu) { eu.look = meuLook(); eu.pts = SAVE.pts; eu.nome = NOME(); }
+  const eu = SALA.vagas.find(v => v.eu); if (eu) { eu.look = meuLook(); eu.pts = SAVE.pts; eu.nome = NOME(); const lk = JSON.stringify(eu.look); if (NET.on && !NET.host && NET._lookEnv !== lk) { NET._lookEnv = lk; envia({ t: 'look', look: eu.look, pts: SAVE.pts }); } }
   const dono = !NET.on || NET.host || lider;
   document.getElementById('salaNome').textContent = '🏟️ ' + SALA.nome;
   document.getElementById('salaInfo').textContent = MODOS[cfg.jogo].ic + ' ' + MODOS[cfg.jogo].nome + (MODOS[cfg.jogo].mapas ? ' · ' + MAPAS[cfg.mapa].nome : '') + ' · ' + (cfg.jogo === 'fifa' ? '2x2 + reservas' : SALA.vagas.filter(v => v.time === 'r').length + 'x' + SALA.vagas.filter(v => v.time === 'b').length);
@@ -957,18 +957,17 @@ function passo() {
     // carga do chute: segurando o botão enche (até 0,7s); encostou na bola = chute mais forte
     // força do chute: humano segura pra carregar (0,8s) e solta pra chutar; bot chuta na hora
     // toque rápido = chute na hora (igual HaxBall); segurou longe da bola = carrega e solta
-    const pertoB = Math.hypot(B.x - j.x, B.y - j.y) < j.r + B.r + 11;
-    const toque = j.ctrl && c.chute && j.podeChutar && !(j.carga > 0) && pertoB;
-    const soltou = j.ctrl && ((!c.chute && (j.carga || 0) > 0.12) || toque);
-    const cargaSolta = toque ? 0.3 : (j.carga || 0);
-    if (j.ctrl) j.carga = c.chute && j.podeChutar && !toque ? Math.min(1, (j.carga || 0) + 1 / 48) : 0;
+    // toquinho (solta rápido) = chute na hora com força boa; segurando = carrega e chuta quando soltar
+    const soltou = j.ctrl && !c.chute && (j.carga || 0) > 0;
+    const cargaSolta = (j.carga || 0) < 8 / 48 ? 0.3 : (j.carga || 0);
+    if (j.ctrl) j.carga = c.chute ? Math.min(1, (j.carga || 0) + 1 / 48) : 0;
     j.dirX = ax; j.dirY = ay;
     const a = (j.chutando ? F.acelChute : F.acel) * (j.speedT > 0 ? 1.55 : 1) * (corre ? 1.32 : 1);
     const am = CAMPO.amJ || F.amort;
     j.vx = (j.vx + ax * a) * am; j.vy = (j.vy + ay * a) * am;
     j.x += j.vx; j.y += j.vy;
     // chute
-    if (!c.chute && !soltou) j.podeChutar = true;
+    if (!c.chute) j.podeChutar = true;
     if (j.ctrl ? soltou : (c.chute && j.podeChutar)) {
       const dx = B.x - j.x, dy = B.y - j.y, d = Math.hypot(dx, dy);
       if (d < j.r + B.r + 11 && (!bloqueia || j.time === E.saida)) {
@@ -2314,6 +2313,7 @@ function hostRecebe(c, d) { if (!d || typeof d !== 'object') return; const v = S
       atualizaSala(); setTimeout(() => { try { c.send({ t: 'sala', sala: SALA, cfg }); if (SALA.emJogo && E && !E.fim) c.send({ t: 'inicio', sala: SALA, cfg, volta: 1 }); } catch (e) { } }, 250); break; }
     case 'pronto': if (v) { v.pronto = !!d.v; atualizaSala(); } break;
     case 'ep': if (es && E && !E.fim) { const p = limEsp(+d.x || 0, +d.y || 0); E.espPos = E.espPos || {}; E.espPos[c.peer] = { nome: es.nome, x: p[0], y: p[1], t: performance.now() }; if (d.look && typeof d.look === 'object') es.look = d.look; } break;
+    case 'look': if (v && d.look && typeof d.look === 'object' && !SALA.emJogo) { const lk = {}; for (const [k, x] of Object.entries(d.look)) if (x == null || typeof x === 'string') lk[k] = x ? String(x).slice(0, 30) : null; v.look = lk; if (+d.pts >= 0) v.pts = +d.pts; atualizaSala(); } break;
     case 'vota': if (v && !SALA.emJogo && d.voto && typeof d.voto === 'object') { const ok = {}; for (const k of ['jogo', 'mapa', 'tipo', 'lim', 'limTipo']) if (d.voto[k] !== undefined) ok[k] = String(d.voto[k]).slice(0, 20); v.voto = Object.assign({}, v.voto, ok); atualizaSala(); } break;
     case 'timeCfg': if (SALA.emJogo || (d.time !== 'r' && d.time !== 'b') || !v || liderDe(d.time) !== v) break; mudaTime(d.time, d.nome, d.cor); atualizaSala(); break;
     case 'troca': if (SALA.emJogo || (d.time !== 'r' && d.time !== 'b')) break;
