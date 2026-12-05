@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta name="build" content="1796429579">
+<meta name="build" content="1796430106">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>SimasBall · Open Beta v2.0</title>
@@ -625,7 +625,7 @@ kbd{display:inline-block;min-width:26px;padding:3px 7px;margin:0 2px;border:1px 
     <div class="lado"><button id="bLoja" class="mt"><span class="mi">🛒</span><span><b>LOJA</b><small>bola, roupa, chapéu, rastro…</small></span></button><button id="bRank" class="mt"><span class="mi">🏆</span><span><b>RANKING</b><small>teu elo e o top da galera</small></span></button></div>
     <button id="bTuto" class="mt" onclick="abreTuto()" style="grid-column:1/-1"><span class="mi">📖</span><span><b>TUTORIAL</b><small>controles, modos e como funciona o FIFA</small></span></button>
     <div class="lado"><button id="bAjustes">⚙️ ajustes</button><button id="bSairConta">🚪 sair da conta</button></div>
-    <p class="dica"><b>setas</b>/<b>WASD</b> anda · <b>X</b>/<b>espaço</b>/<b>clique</b> chuta (segura pra carregar a força) · <b>Shift</b> domina · <b>H</b> high five · <b>Esc</b> pausa</p>
+    <p class="dica"><b>setas</b>/<b>WASD</b> anda · <b>X</b>/<b>espaço</b>/<b>clique</b> chuta na hora · segurando <b>Shift</b> (bola grudada) ou longe da bola, segura o chute pra carregar · <b>Shift</b> domina · <b>H</b> high five · <b>Esc</b> pausa</p>
   </div></div>
 </div>
 
@@ -958,16 +958,19 @@ function passo() {
     // força do chute: humano segura pra carregar (0,8s) e solta pra chutar; bot chuta na hora
     // toque rápido = chute na hora (igual HaxBall); segurou longe da bola = carrega e solta
     // toquinho (solta rápido) = chute na hora com força boa; segurando = carrega e chuta quando soltar
-    const soltou = j.ctrl && !c.chute && (j.carga || 0) > 0;
-    const cargaSolta = (j.carga || 0) < 8 / 48 ? 0.3 : (j.carga || 0);
-    if (j.ctrl) j.carga = c.chute ? Math.min(1, (j.carga || 0) + 1 / 48) : 0;
+    // apertou com a bola encostada = chute NA HORA (igual HaxBall). segurando Shift (bola grudada) ou longe da bola = carrega e chuta ao soltar
+    const pertoB = Math.hypot(B.x - j.x, B.y - j.y) < j.r + B.r + 11, gruda = !!c.domina;
+    const toque = j.ctrl && c.chute && j.podeChutar && !gruda && !(j.carga > 0) && pertoB;
+    const soltou = j.ctrl && (toque || (!c.chute && (j.carga || 0) > (gruda ? 0 : 0.12)));
+    const cargaSolta = toque ? 0.3 : Math.max(0.3, j.carga || 0);
+    if (j.ctrl) j.carga = c.chute && j.podeChutar && !toque ? Math.min(1, (j.carga || 0) + 1 / 48) : 0;
     j.dirX = ax; j.dirY = ay;
     const a = (j.chutando ? F.acelChute : F.acel) * (j.speedT > 0 ? 1.55 : 1) * (corre ? 1.32 : 1);
     const am = CAMPO.amJ || F.amort;
     j.vx = (j.vx + ax * a) * am; j.vy = (j.vy + ay * a) * am;
     j.x += j.vx; j.y += j.vy;
     // chute
-    if (!c.chute) j.podeChutar = true;
+    if (!c.chute && !soltou) j.podeChutar = true;
     if (j.ctrl ? soltou : (c.chute && j.podeChutar)) {
       const dx = B.x - j.x, dy = B.y - j.y, d = Math.hypot(dx, dy);
       if (d < j.r + B.r + 11 && (!bloqueia || j.time === E.saida)) {
@@ -1447,7 +1450,7 @@ function desenharReal() {
     if (j.abracoT > 0) { emo(g, '💕', j.x, j.y - j.r - 18 - Math.sin(T * 8) * 3, 18); }
     if (j.diva) { emo(g, '⭐', j.x + j.r, j.y - j.r - 5, 14); }
     g.fillStyle = '#fff'; g.font = '900 13px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(j.ctrl ? (j.ctrl === 1 ? '★' : '2') : (j.nome[0] || '?').toUpperCase(), j.x, j.y + 1);
+    if (!(j.look && j.look.rosto)) g.fillText(j.ctrl ? (j.ctrl === 1 ? '★' : '2') : (j.nome[0] || '?').toUpperCase(), j.x, j.y + 1);
     g.font = '800 11px system-ui'; g.fillStyle = corNome(g, j.look && j.look.nome, j.x, j.y + j.r + 11); g.fillText(j.nome, j.x, j.y + j.r + 11); if (j.am || j.vermelho) { const wn = g.measureText(j.nome).width / 2 + 9; g.fillStyle = j.vermelho ? '#e11d2e' : '#facc15'; g.fillRect(j.x - wn - 4, j.y + j.r + 4, 7, 10); if (j.am > 1 && !j.vermelho) g.fillRect(j.x - wn - 13, j.y + j.r + 4, 7, 10); }
   }
   // bola
@@ -2148,8 +2151,8 @@ const KB = t => `<kbd>${t}</kbd>`;
 const TUTO = [
   { ic: '⚽', t: 'bem-vindo ao SimasBall', h: `é o HaxBall da galera: cada um é uma bolinha e o objetivo é botar a bola no gol do outro time.<br><br>bora aprender rapidinho os controles. leva 1 minuto.` },
   { ic: '🕹️', t: 'andar', h: `${KB('W')}${KB('A')}${KB('S')}${KB('D')} ou as ${KB('↑')}${KB('←')}${KB('↓')}${KB('→')} setas.<br><br>📱 no celular: arrasta o dedo no lado esquerdo da tela que aparece o controle.` },
-  { ic: '🦶', t: 'chutar', h: `${KB('X')}, ${KB('espaço')} ou clique do mouse.<br><br><b>segura pra carregar</b> e <b>solta pra chutar</b>: quanto mais tempo segurando, mais forte. o anel em volta do boneco mostra a força (fica piscando quando tá no máximo).<br><br>📱 no celular: botão de chute no canto direito.` },
   { ic: '🧲', t: 'dominar a bola', h: `segura ${KB('Shift')} encostado na bola: ela gruda no teu pé e tu conduz.<br><br>soltou o Shift, ela volta a ser bola normal.<br><br>📱 no celular: botão 🧲.` },
+  { ic: '🦶', t: 'chutar', h: `${KB('X')}, ${KB('espaço')} ou clique do mouse.<br><br><b>bola encostada = chute na hora</b>, igual HaxBall.<br><br>quer chute forte? <b>segura ${KB('Shift')} pra grudar a bola</b> e segura o chute: o anel em volta do boneco enche, e quando solta sai a bomba. longe da bola também dá pra ir segurando e chegar chutando.<br><br>📱 no celular: botão de chute no canto direito.` },
   { ic: '✋', t: 'outros comandos', h: `${KB('H')} high five num parceiro perto de ti<br>${KB('Enter')} ou ${KB('T')} abre o chat<br>${KB('Esc')} pausa só pra ti (o jogo continua rolando)<br>🏳️ render: o time vota e, se mais da metade topar, desiste da partida` },
   { ic: '🎮', t: 'os modos', h: `<b>Clássico</b>: futebol raiz do HaxBall.<br><b>Mapa Grandão</b>: campo grande, bom pra 3x3 e 4x4.<br><b>FIFA</b>: juiz, falta, cartão, impedimento, VAR e reservas.<br><b>Boiolagem</b>: power-ups, purpurina e esbarrar forte no rival vira abraço 💕.<br><br>o mapa muda o campo (areia no Rio, vaca na Rancharia...).` },
   { ic: '🧑‍⚖️', t: 'modo FIFA', h: `2 tempos de 3 minutos, no intervalo os times trocam de lado.<br><br><b>substituição</b>: o reserva fica na ÁREA DE TROCA (lateral de cima). o titular encosta na linha perto dele e troca na hora, sem parar o jogo.<br><br><b>escanteio e tiro de meta</b>: tem 7s pra cobrar, se não a bola vira do outro time.<br><br>sem lateral: a bola bate na linha e volta.` },
