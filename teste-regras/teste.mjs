@@ -1,0 +1,13 @@
+import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
+import {readFileSync} from 'fs';
+const env=await initializeTestEnvironment({projectId:'simasfitness2',firestore:{rules:readFileSync('firestore.rules','utf8'),host:'127.0.0.1',port:8080}});
+const look={g:'f',sk:2,h:'cacheado',hc:6,hat:'nada',hatc:22,gl:'nada',glc:9,sh:'camiseta',shc:17,sh2:0,pa:'saia',pac:19,so:'chinelo',soc:9,ex:'nada',exc:12};
+const d={nick:'eduzin',chave:'eduzin',look,perfil:[0,1,2,3,1],cabide:[null,null,null]};
+const db=env.authenticatedContext('u1',{email:'eduzin@simasclub.ofisimas.app'}).firestore();
+const tenta=async(n,p)=>{try{await p;console.log('OK  ',n)}catch(e){console.log('FALHOU',n,e.message.split('\n')[0])}};
+await tenta('cria conta (set merge)',db.collection('club').doc('u1').set({...d,role:0,criado:Date.now()},{merge:true}));
+await tenta('atualiza conta',db.collection('club').doc('u1').set(d,{merge:true}));
+const db2=env.authenticatedContext('u2',{email:'kiddy@simasclub.ofisimas.app'}).firestore();
+await tenta('cria conta 2 sem merge',db2.collection('club').doc('u2').set({...d,nick:'kiddy',chave:'kiddy',role:0,criado:Date.now()}));
+await tenta('presenca',db2.collection('clubOn').doc('u2').set({nick:'kiddy',t:Date.now()}));
+await env.cleanup();
