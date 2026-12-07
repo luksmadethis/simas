@@ -17,7 +17,7 @@ async def main():
       print('PASSO',n,'| visiveis:',vis,'| estado:',json.dumps(await pg.evaluate('()=>__d()'))[:300])
     await passo('abriu')
     await pg.click('#toNew');await pg.fill('#nNick','testezin');await pg.fill('#nPw','1234');await pg.fill('#nPw2','1234')
-    await pg.click('#fNew button[type=submit]');await pg.wait_for_timeout(2500);await passo('criou conta')
+    await pg.click('#fNew button.pri');await pg.wait_for_timeout(2500);await passo('criou conta')
     await pg.click('#go');await pg.wait_for_timeout(500);await passo('montou personagem')
     for i in range(5):
       await pg.locator('#qopts .qo').nth(1).click();await pg.wait_for_timeout(500)
