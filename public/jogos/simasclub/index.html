@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simas Club</title>
+<meta name="build" content="1796686418">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2010,6 +2011,11 @@ $('#online').textContent=AV.length;
 if(!NET)LS.get('simasclub-bots',[]).forEach(b=>spawnBot(b,true));
 if(NET){startOnb(true);hero();let ini=true;NET.au.onAuthStateChanged(u=>{if(!ini)return;ini=false;if(u&&u.email&&u.email.endsWith(DOM))netAbreConta(u).catch(()=>{})})}
 else{const k=LS.get('simasclub-sessao',null),c=k&&contas()[k];if(c){conta=c;enter()}else{startOnb(true);hero()}}
+/* atualiza sozinho quando sai versão nova no site (só fora do cadastro e sem DJ tocando/falando) */
+if(NET){const meu=(document.querySelector('meta[name=build]')||{}).content;let nova=false;
+  const livre=()=>!$('#ed').classList.contains('on')&&!music&&!micOn;
+  const checa=async()=>{try{const t=await(await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'})).text();const m=t.match(/<meta name="build" content="(\d+)"/);if(m&&meu&&m[1]!==meu)nova=true}catch(e){}if(nova&&livre()){if(me)netLeave(false);location.reload()}};
+  setInterval(checa,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checa()})}
 requestAnimationFrame(frame);
 }
 </script>
