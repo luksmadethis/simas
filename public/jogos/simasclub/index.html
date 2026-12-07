@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simas Club</title>
-<meta name="build" content="1796686418">
+<meta name="build" content="1796686770">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1553,7 +1553,7 @@ function cdjTick(dt){
   if(AC){let bg=.04;for(const d of DK)if(d.t&&!d.el.paused){const g=d.fader*d.fader*xg(d.i);if(g>bg){bg=g;np=d}}}
   music=!!np&&(master?master.gain.value>0:true);const djAny=music||(NET&&netRemoteDJ());
   lvlOn=djAny||(AMB.live&&AMB.kind==='file');if(AMB.on)posTick();if(NET)netDJTick();
-  if(AMB.on){const want=!djAny&&!AMB.paused;if(want!==AMB.live){AMB.live=want;want?ambResume():ambHold();paintAmb()}}
+  if(AMB.on){const want=!djAny&&!ambPausa();if(want!==AMB.live){AMB.live=want;want?ambResume():ambHold();paintAmb()}}
   if(lvlOn&&anaM){const b=new Uint8Array(anaM.frequencyBinCount);anaM.getByteFrequencyData(b);let s=0;for(let i=1;i<7;i++)s+=b[i];lvl=lvl*.6+(s/6/255)*.4}else lvl*=.9;
   if(music&&np.bpm)beat=Math.max(0,(np.el.currentTime-np.off)*np.bpm/60);else if(AMB.live&&synth)beat=Math.max(0,(AC.currentTime-synth.t0)*124/60);else beat+=dt*BPM/60;
   if(auto){const k=Math.min(1,(T-auto.t0)/auto.dur);xf=auto.x0+(auto.x1-auto.x0)*k;$('#xfd').value=xf;mix();if(k>=1){auto.from.el.pause();paintDeck(auto.from);auto=null;$('#am').classList.remove('on')}}
@@ -1698,7 +1698,10 @@ $('#ambFile').onchange=e=>{for(const f of e.target.files)AMB.q.push({id:Date.now
 $('#ambSkip').onclick=()=>{if(NET&&AMB.q.length){AMB.i=(AMB.i+1)%AMB.q.length;posSet({id:AMB.q[AMB.i].id,t:0,idx:0},true);saveAmb();ambPlay();toast('pulou o set');return}if(!AMB.on){ambOn();return}if(!AMB.q.length)return toast('a fila tá vazia');ambNext();toast('pulou o set')};
 $('#ambPause').onclick=()=>{if(!AMB.on){ambOn();return}AMB.paused=!AMB.paused;saveAmb();paintAmb()};
 $('#ambFx').onchange=e=>{AMB.fx=e.target.checked;LS.set('simasclub-ambfx',AMB.fx);ambFx();saveAmb()};
-function ambOn(){if(AMB.on)return;AMB.on=true;ambInit();AMB.live=!music&&!AMB.paused;ambPlay()}
+/* pausa só vale com ADM ou DJ na balada; sem eles o set toca direto pra quem tá lá */
+const staffOn=()=>!!(me&&me.dj)||(NET?[...NET.rem.values()].some(a=>a.dj||a.adm):false);
+function ambPausa(){return AMB.paused&&(!NET||staffOn())}
+function ambOn(){if(AMB.on)return;AMB.on=true;ambInit();AMB.live=!music&&!ambPausa();ambPlay()}
 addEventListener('pointerdown',ambOn,{once:true});addEventListener('keydown',ambOn,{once:true});
 $('#ambFx').checked=AMB.fx;
 
