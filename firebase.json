@@ -33,6 +33,18 @@
         "source": "/v/**",
         "destination": "/simastok/index.html"
       }
+    ],
+    "redirects": [
+      {
+        "source": "/simasclub/**",
+        "destination": "/jogos/simasclub/",
+        "type": 301
+      },
+      {
+        "source": "/simasclub",
+        "destination": "/jogos/simasclub/",
+        "type": 301
+      }
     ]
   },
   "firestore": {

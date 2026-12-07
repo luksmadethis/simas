@@ -13,8 +13,7 @@ Site do grupo de amigos **Simas** em **https://ofisimas.web.app**, hospedado no 
 - `/simastv/`: SimasTV, player onde cola um link (m3u8, mp4/webm/mp3 ou YouTube) e assiste direto no site
 - `/conversimas/`: ConverSimas, baixa vídeo do TikTok/Instagram/X em MP4 (até 1080p) ou MP3
 - `/simasclass/`: SimasClass, aprender espanhol, inglês e indonésio estilo Duolingo (trilha, liga semanal, voz gravada)
-- `/simasclub/`: SimasClub, balada online estilo Habbo (boneco, chat, DJ ao vivo na CDJ, banheiros)
-- `/jogos/`: aba de joguinhos (hoje: `/jogos/gta7/`, `/jogos/galado-pula/`, `/jogos/dorme-patroa/`, `/jogos/malandro-hero/`, `/jogos/simastank/` e `/jogos/simasball/`)
+- `/jogos/`: aba de joguinhos (hoje: `/jogos/gta7/`, `/jogos/galado-pula/`, `/jogos/dorme-patroa/`, `/jogos/malandro-hero/`, `/jogos/simastank/`, `/jogos/simasball/` e `/jogos/simasclub/`)
 
 O site é interno da galera. O tom dos textos é **escrachado de propósito**: palavrão, português chucro, minúsculo com erros e CAPS em palavras de destaque, e piada interna.
 **Nunca usar a palavra "panela"** (pedido do dono).
@@ -183,14 +182,16 @@ App estilo Duolingo, português → **espanhol, inglês e indonésio** (bandeira
 - **Mudou alguma frase?** O áudio dela precisa ser gerado de novo e o mp3 da fase remontado (scripts ficaram com o Dudu em `Documentos/simasclass-audio`). Sem isso a frase nova usa a voz do navegador.
 - Visual: logo pixelada em SVG (`logoSVG`), fontes Nunito + Press Start 2P, sons em WebAudio, `som-midia.js` pro iPhone no silencioso.
 
-## SimasClub (/simasclub/)
-Balada online estilo Habbo Hotel, em pixel art isométrica (canvas). Um arquivo só: `public/simasclub/index.html`. Nasceu como artefato do Claude: o MESMO arquivo roda offline no artefato (contas no localStorage) e online no site (detecta `window.firebase`; no artefato o navegador bloqueia o Firebase).
+## SimasClub (/jogos/simasclub/)
+Balada online estilo Habbo Hotel, em pixel art isométrica (canvas). Um arquivo só: `public/jogos/simasclub/index.html` + `capa.jpg` (card de Jogos, logo das próximas ao SimasBall). `/simasclub/` redireciona pra cá (firebase.json). Nasceu como artefato do Claude: o MESMO arquivo roda offline no artefato (contas no localStorage) e online no site (detecta `window.firebase`; no artefato o navegador bloqueia o Firebase).
 - **Cadastro em 3 etapas:** conta (nick + senha; Firebase Auth com email `<nick>@simasclub.ofisimas.app`, senha `sc-<senha>-simas`), personagem (criador estilo Habbo: corpo, cabelo, chapéu, óculos, camisa, calça, sapato, extras, cabide com 3 slots) e perfil social (5 perguntas de zoeira com emotes em pixel art: estado civil, bocas esse ano, rolê, volta pra casa, drink oficial). Clicar num boneco mostra o perfil.
 - **ADM = conta `eduzin`** (pelo email no token, regra `clubAdm()`): Painel ADM flutuante (arrasta, minimiza) com abas Galera (kickar/desconectar/dar DJ, criar bots com nome/visual/frases), Som ambiente, Luzes (apagar, fumaça do palco, pisca-pisca preto, cor fixa/RGB) e Cargos (DJ salvo na conta `club/{uid}.role`, só o ADM muda).
 - **Firestore:** `club/{uid}` conta (nick, chave, look, perfil, cabide, role), `clubOn/{uid}` presença (posição destino, sala, dança, bebida, ação, `pid` do PeerJS, `t` em ms; some com 45s parado, workflow `telas-chat-limpa.yml` apaga as velhas), `clubChat` (com `dia`, o mesmo workflow apaga os dias velhos), `clubCmd/{uid}` (kick/dc do ADM), `clubEstado/{luz|bots|som|pos}`.
 - **Som:** sem DJ toca o "som ambiente" (fila de links YouTube/playlist/SoundCloud que o ADM cola). Quem tem o menor uid online é o "host" e grava a posição do set em `clubEstado/pos` a cada ~4s; quem entra continua do mesmo ponto (se ninguém tava online, continua de onde parou). Efeito de balada: galera ao fundo (no YouTube não dá pra mexer no áudio).
-- **DJ:** cabine só pra quem tem cargo DJ (ou ADM). CDJ virtual com 2 decks, pendrive (sobe música ou set do PC), BPM automático, sync, loop, echo, reverb, filtro, EQ, crossfader e AUTO MIX. O master do DJ vai pra todo mundo por WebRTC (PeerJS 1.5.4 + TURN do SimasTelas): o DJ liga (`peer.call`) pra cada `pid` que tá online. Sem DJ ativo o bot "dj cas" fica na cabine.
+- **DJ:** cabine só pra quem tem cargo DJ (ou ADM). CDJ virtual com 2 decks, pendrive (sobe música ou set do PC), BPM automático, sync, loop, echo, reverb, filtro, EQ, crossfader e AUTO MIX. O master do DJ vai pra todo mundo por WebRTC (PeerJS 1.5.4 + TURN do SimasTelas): o DJ liga (`peer.call`) pra cada `pid` que tá online. Sem DJ ativo o bot "dj cas" fica na cabine. **Microfone:** o DJ segura V (ou clica MIC · V no painel) e fala com reverb; a voz entra só no stream que vai pros outros (o DJ não se escuta), e o boneco mostra um microfone em cima.
 - **Lugares:** pista de LED, bar (zé do bar: clica e escolhe Whisky Carioca, Gyn do Gelado, Monster, Garrafa de água, Cachaça de Juju), sofás e banquinhos (senta), Guardinha Berimbau entre os banheiros (briga se entrar no errado; não tem perfil). Banheiros masculino e feminino são outras salas (privada: cagar/mijar; pia, lixeira, pichações "SIMAS"), com a música abafada.
+- Os bots vão no banheiro do gênero deles de vez em quando (`botWC`: privada, mictório, pia) e voltam.
+- **Login:** a tela abre no Entrar; criar conta fica embaixo. A ficha `club/{uid}` é criada no fim do cadastro com `role: 0` (`NET.temDoc`), senão a regra recusa.
 - Bots da galera e o zé do bar rodam em cada navegador (cada um vê os seus); os bots criados pelo ADM ficam em `clubEstado/bots`.
 - **NUNCA hospedar mp3 de música com direito autoral** (o set que o dono mandou ficou só no artefato; no site entra pelo link).
 
