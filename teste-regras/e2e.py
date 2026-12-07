@@ -7,7 +7,7 @@ async def main():
     log=[];pg.on('console',lambda m:log.append('console '+m.type+': '+m.text[:300]));pg.on('pageerror',lambda e:log.append('ERRO '+str(e)[:300]))
     async def patch(route):
       r=await route.fetch();s=await r.text()
-      s=s.replace("NET={au:firebase.auth(),fs:firebase.firestore()","firebase.auth().useEmulator('http://127.0.0.1:9099');firebase.firestore().useEmulator('127.0.0.1',8080);NET={au:firebase.auth(),fs:firebase.firestore()")
+      s=s.replace("NET={au:firebase.auth(),fs:firebase.firestore()","firebase.auth().useEmulator('http://localhost:9099');firebase.firestore().useEmulator('localhost',8080);NET={au:firebase.auth(),fs:firebase.firestore()")
       s=s.replace("requestAnimationFrame(frame);","requestAnimationFrame(frame);window.__d=()=>({conta,mode,me:!!me,temDoc:NET&&NET.temDoc,uid:NET&&NET.uid});",1)
       await route.fulfill(response=r,body=s)
     await pg.route('**/jogos/simasclub/',patch)
@@ -23,7 +23,7 @@ async def main():
       await pg.locator('#qopts .qo').nth(1).click();await pg.wait_for_timeout(500)
     await pg.click('#qgo');await pg.wait_for_timeout(3000);await passo('terminou perfil')
     print('TOASTS',await pg.evaluate("()=>[...document.querySelectorAll('.toast,#toast')].map(e=>e.textContent)"))
-    req=urllib.request.Request('http://127.0.0.1:8080/v1/projects/simasfitness2/databases/(default)/documents/club',headers={'Authorization':'Bearer owner'})
+    req=urllib.request.Request('http://localhost:8080/v1/projects/simasfitness2/databases/(default)/documents/club',headers={'Authorization':'Bearer owner'})
     print('BANCO club:',urllib.request.urlopen(req).read().decode()[:1500])
     await pg.reload();await pg.wait_for_timeout(4000);await passo('recarregou')
     print('\n'.join(log[-40:]))
