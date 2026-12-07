@@ -12,4 +12,4 @@ jobs:
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: 21}
       - run: npm i -g firebase-tools@13 && pip install playwright && python -m playwright install --with-deps chromium
-      - run: (cd public && python -m http.server 5055 &) ; firebase emulators:exec --config teste-regras/firebase.json --only firestore,auth --project simasfitness2 "python teste-regras/e2e.py"
+      - run: cp firestore.rules teste-regras/ && (cd public && python -m http.server 5055 &) ; firebase emulators:exec --config teste-regras/firebase.json --only firestore,auth --project simasfitness2 "python teste-regras/e2e.py"
