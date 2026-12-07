@@ -163,7 +163,7 @@ button{font:inherit;cursor:pointer}
 </style>
 <div id="adm" role="dialog" aria-modal="true" aria-label="Painel ADM">
   <div class="win">
-    <div class="wt" id="admh"><span>Painel ADM · eduzin</span><div class="bt"><button class="mn" id="admmin" aria-label="Minimizar">–</button><button id="admx" aria-label="Fechar">×</button></div></div>
+    <div class="wt" id="admh"><span id="admtit">Painel ADM · eduzin</span><div class="bt"><button class="mn" id="admmin" aria-label="Minimizar">–</button><button id="admx" aria-label="Fechar">×</button></div></div>
     <div class="admtabs" id="admtabs"><button data-t="galera" class="on">Galera</button><button data-t="som">Som ambiente</button><button data-t="luz">Luzes</button><button data-t="cargos">Cargos</button></div>
     <div class="admb" id="at-galera">
       <div class="admtop"><p>Quem tá na balada agora. Kickar manda a pessoa pra porta; desconectar tira na hora.</p><button class="pri go" id="admBot">+ Criar bot</button></div>
@@ -906,10 +906,30 @@ function casTick(){
 }
 const FREE=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(G[c][r]==='f')FREE.push([c,r]);
 const taken=(c,r,me)=>AV.some(a=>a!==me&&(a.room||'club')===((me&&me.room)||'club')&&((a.path.length?a.path[a.path.length-1]:[a.c,a.r])+'')===c+','+r);
-['alan','dudu','gelado','ltzin','matt','meco','poli','yori'].forEach(n=>{
+/* perfil fixo de alguns (estado civil, bocas); o resto é sorteado. índices: 0 solteiro 1 casado 2 depende 3 viúvo · 0 1 5 +10 */
+const PERFIL_FIXO={xavier:[1,1],'dj cas':[1,0],ltzin:[2,3],poli:[3,2]};
+const fixaPerfil=a=>{const f=PERFIL_FIXO[a.name];if(f)f.forEach((v,k)=>a.perfil[k]=v)};
+fixaPerfil(dj);
+const GALERA_BOTS=['alan','dudu','gelado','ltzin','luketa','matt','meco','nauj','nerivan','poli','sibito','xavier','yori'];
+GALERA_BOTS.forEach(n=>{
   let t;do t=pick(FREE);while(taken(t[0],t[1]));
-  AV.push(mkAv({name:n,c:t[0],r:t[1],x:t[0],y:t[1],dir:ri(4),look:rndLook(),npc:true,dance:isDF(t[0],t[1])?pick(['danca','pogo','duck','rollie']):null}));
+  const a=mkAv({name:n,c:t[0],r:t[1],x:t[0],y:t[1],dir:ri(4),look:rndLook(),npc:true,galera:true,dance:isDF(t[0],t[1])?pick(['danca','pogo','duck','rollie']):null});
+  fixaPerfil(a);AV.push(a);
 });
+/* a galera vai embora e volta; bem de vez em quando a balada esvazia */
+const FORA=[];let vemT=0,vazioAte=0;
+function vaiEmbora(a){a.indo=true;a.think=999;a.dance=null;if(!walkThen(0,10,()=>someBot(a),a))someBot(a)}
+function someBot(a){const i=AV.indexOf(a);if(i>=0)AV.splice(i,1);a.indo=false;a.path=[];a.sit=null;a.act=null;a.drink=null;FORA.push(a);a.volta=vazioAte>T?vazioAte+Math.random()*25:T+40+Math.random()*160;if(pfA===a)$('#pf').classList.remove('on');$('#online').textContent=AV.length}
+function voltaBot(a){FORA.splice(FORA.indexOf(a),1);Object.assign(a,{room:'club',c:0,r:10,x:0,y:10,path:[],prog:0,dir:0,think:1+Math.random()*3});AV.push(a);const t=pick(FREE.filter(([c,r])=>!taken(c,r,a)));if(t)goTo(a,t[0],t[1]);$('#online').textContent=AV.length}
+function vaiVemTick(){
+  if(T-vemT<3)return;vemT=T;
+  const aqui=AV.filter(a=>a.galera&&!a.kicked&&!a.indo&&(a.room||'club')==='club'&&!a.act&&!a.booth);
+  for(const a of [...FORA])if(T>=a.volta&&T>=vazioAte)voltaBot(a);
+  if(T<vazioAte)return;
+  if(Math.random()<.004&&aqui.length){vazioAte=T+70+Math.random()*80;aqui.forEach(vaiEmbora);if(T-lastBot>2){lastBot=T;say(bar,'ué, cadê todo mundo?')}return}
+  const total=GALERA_BOTS.length;
+  if(aqui.length>total*.5&&Math.random()<.12)vaiEmbora(pick(aqui));
+}
 let lastBot=0;const puffs=[];
 function serve(a,id){
   if(!AV.includes(bar))return;
@@ -921,7 +941,7 @@ function ai(a,dt){
   if(!a.npc&&!a.fixed)return;
   a.chat-=dt;
   if(a.chat<=0){a.chat=12+Math.random()*28;if(T-lastBot>3.5){lastBot=T;say(a,pick(a.lines&&(!a.custom||Math.random()<.55)?a.lines:LINES))}}
-  if(a.fixed||!a.npc||a.booth)return;
+  if(a.fixed||!a.npc||a.booth||a.indo)return;
   if(a.room&&a.room!=='club'){botWC(a,dt);return}
   a.think-=dt;
   if(a.think>0||a.path.length)return;
@@ -1052,7 +1072,7 @@ function render(){
 let last=performance.now();
 function frame(now){
   const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;T+=dt;cdjTick(dt);
-  casTick();
+  casTick();vaiVemTick();
   for(const a of AV){move(a,dt);ai(a,dt);if(a.act)actTick(a);if(a.pendAct&&!a.path.length)netStartAct(a);if(a.serveAt&&T>a.serveAt){a.serveAt=0;serve(a,a.pend)}}
   const hd=!(me&&me.drink);if($('#bDrop').hidden!==hd)$('#bDrop').hidden=hd;
   render();requestAnimationFrame(frame);
@@ -1223,7 +1243,7 @@ function enter(){
   else{me.look=look;me.name=conta.nick}
   me.perfil=[...(conta.perfil||rndPerfil())];me.adm=NET?(NET.au.currentUser&&NET.au.currentUser.email===ADM_EMAIL):conta.nick.toLowerCase()==='eduzin';me.dj=me.adm||conta.role===1;
   if(!me.dj&&G[me.c][me.r]==='d'){me.path=route({dj:true},me.c,me.r,4,2)||[];me.prog=0}
-  $('#menick').textContent=conta.nick;$('#menick').hidden=false;$('#bSair').hidden=false;$('#metag').hidden=!me.dj;$('#metag').textContent=me.adm?'ADM':'DJ';$('#metag').className='tag'+(me.adm?' adm':'');$('#bCab').hidden=!me.dj;$('#bAdm').hidden=!me.adm;
+  $('#menick').textContent=conta.nick;$('#menick').hidden=false;$('#bSair').hidden=false;$('#metag').hidden=!me.dj;$('#metag').textContent=me.adm?'ADM':'DJ';$('#metag').className='tag'+(me.adm?' adm':'');$('#bCab').hidden=!me.dj;$('#bAdm').hidden=!me.dj;$('#bAdm').textContent=me.adm?'Painel ADM':'Painel DJ';if(!me.dj)closeAdm();
   $('#online').textContent=AV.length;closeEd();if(NET)netJoin();
 }
 $('#bSair').onclick=()=>{DK.forEach(d=>{if(d.el)d.el.pause()});$('#cdj').hidden=true;if(NET)netLeave(true);
@@ -1276,7 +1296,7 @@ function kick(a){
 }
 function disconnect(a){if(!me||!me.adm||a===me||a===bar||a===guard)return;if(a.remote){netCmd(a,'dc');sys(a.name+' foi desconectado');return}sys(a.name+' foi desconectado');if(a.custom){a.custom=false;saveBots()}gone(a)}
 function renderAdm(){
-  if(!$('#adm').classList.contains('on'))return;paintAmb();
+  if(!$('#adm').classList.contains('on'))return;paintAmb();if(!me.adm)return;
   const cl=$('#cargl');if(NET){netCargos(cl)}else{cl.innerHTML='';const cs=contas();
   const ks=Object.keys(cs).filter(k=>k!=='eduzin');
   if(!ks.length){const li=document.createElement('li');li.textContent='nenhuma outra conta criada ainda';cl.append(li)}
@@ -1290,7 +1310,10 @@ function renderAdm(){
     mkb('j'+(a.dj?' on':''),'DJ',()=>setDJ(a,!a.dj));mkb('k','Kickar',()=>kick(a));mkb('d','Desconectar',()=>disconnect(a));ul.append(li)});
 }
 $('#admtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('#admtabs').children].forEach(x=>x.classList.toggle('on',x===b));['galera','som','luz','cargos'].forEach(t=>$('#at-'+t).hidden=t!==b.dataset.t);renderAdm()};
-function openAdm(){if(!me||!me.adm)return;$('#adm').classList.add('on');renderAdm()}
+function openAdm(){if(!me||!me.dj)return;const so=!me.adm;$('#admtit').textContent=so?'Painel DJ · '+me.name:'Painel ADM · eduzin';
+  ['galera','cargos'].forEach(t=>$('#admtabs [data-t='+t+']').hidden=so);
+  if(so&&!['som','luz'].includes(($('#admtabs .on')||{}).dataset?.t)){$('#admtabs [data-t=som]').click()}
+  $('#adm').classList.add('on');renderAdm()}
 function closeAdm(){$('#adm').classList.remove('on')}
 $('#bAdm').onclick=()=>$('#adm').classList.contains('on')?closeAdm():openAdm();$('#admx').onclick=closeAdm;$('#admmin').onclick=()=>$('#adm').classList.toggle('min');
 function dragBy(h,p){let o=null;h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;h.setPointerCapture(e.pointerId);const r=p.getBoundingClientRect();o=[e.clientX-r.left,e.clientY-r.top]});
@@ -1544,7 +1567,7 @@ function cdjTick(dt){
 const AMB={q:LS.get('simasclub-amb',[]),i:LS.get('simasclub-ambi',0),fx:LS.get('simasclub-ambfx',true),on:false,paused:false,live:false,cur:null,kind:'',title:'',tries:0};
 let ambIn=null,ambFxN=null,crowdG=null,synth=null,ytP=null,ytApi=null,scApi=null,scW=null,audioAmb=null;
 const volPct=()=>Math.round(+$('#vol').value*100*(MUF?.3:1));
-const saveAmb=()=>{if(NET){if(me&&me.adm)NET.fs.collection('clubEstado').doc('som').set({q:AMB.q.filter(x=>x.type!=='file').map(({err,...x})=>x),i:AMB.i,paused:AMB.paused,fx:AMB.fx}).catch(()=>{});return}LS.set('simasclub-amb',AMB.q.filter(x=>x.type!=='file'||x.fixo).map(({err,...x})=>x));LS.set('simasclub-ambi',AMB.i)};
+const saveAmb=()=>{if(NET){if(me&&me.dj)NET.fs.collection('clubEstado').doc('som').set({q:AMB.q.filter(x=>x.type!=='file').map(({err,...x})=>x),i:AMB.i,paused:AMB.paused,fx:AMB.fx}).catch(()=>{});return}LS.set('simasclub-amb',AMB.q.filter(x=>x.type!=='file'||x.fixo).map(({err,...x})=>x));LS.set('simasclub-ambi',AMB.i)};
 const SET_PADRAO={id:'suga02',type:'file',fixo:true,title:'Set do Suga #02 · Bruno Suga',parts:['set-suga-02-a.mp3','set-suga-02-b.mp3'],pd:[1924.049,1924.075]};
 if(NET){AMB.q=[];AMB.i=0}else if(!LS.get('simasclub-semsuga',false)&&!AMB.q.some(x=>x.id==='suga02'))AMB.q.unshift({...SET_PADRAO});
 /* posição do set: hoje fica no navegador; no site vai pro Firestore (doc club/som) e quem entrar continua do mesmo ponto */
@@ -1680,7 +1703,7 @@ $('#ambFx').checked=AMB.fx;
 
 /* ---------- luzes, cor e fumaça da balada ---------- */
 const LFX=Object.assign({on:true,modo:'normal',cor:'#ff4fd8',forca:.55,strobe:false},LS.get('simasclub-luz',{}));let smokeUntil=0;const SMK=[],dfLit=[];
-const saveL=()=>{LS.set('simasclub-luz',LFX);if(NET&&me&&me.adm)NET.fs.collection('clubEstado').doc('luz').set({...LFX,smokeAt:LFX.smokeAt||0}).catch(()=>{})};
+const saveL=()=>{LS.set('simasclub-luz',LFX);if(NET&&me&&me.dj)NET.fs.collection('clubEstado').doc('luz').set({...LFX,smokeAt:LFX.smokeAt||0}).catch(()=>{})};
 function roomClip(g){const xl=OX-ROWS*16,xr=OX+COLS*16,[,yb]=P(COLS,ROWS),[,yr]=P(COLS,0),[,yl]=P(0,ROWS);g.beginPath();g.moveTo(xl,wallL(xl)-WH-4);g.lineTo(OX,OY-WH-4);g.lineTo(xr,wallR(xr-1)-WH-4);g.lineTo(xr,yr+9);g.lineTo(P(COLS,ROWS)[0],yb+9);g.lineTo(xl,yl+9);g.closePath();g.clip()}
 function clubDark(g){
   const tc=tintCol();if(LFX.on&&!tc)return;

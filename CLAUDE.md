@@ -193,6 +193,9 @@ Balada online estilo Habbo Hotel, em pixel art isométrica (canvas). Um arquivo 
 - Os bots vão no banheiro do gênero deles de vez em quando (`botWC`: privada, mictório, pia) e voltam.
 - **Login:** a tela abre no Entrar; criar conta fica embaixo. A ficha `club/{uid}` é criada no fim do cadastro com `role: 0` (`NET.temDoc`), senão a regra recusa.
 - Bots da galera e o zé do bar rodam em cada navegador (cada um vê os seus); os bots criados pelo ADM ficam em `clubEstado/bots`.
+- **Cargo DJ também mexe em Luzes e Som ambiente:** botão "Painel DJ" (mesmo painel do ADM, só com essas 2 abas; Galera e Cargos são só do ADM). Regra `clubDj()` (role 1 na ficha `club/{uid}`) deixa gravar `clubEstado/luz` e `clubEstado/som`.
+- **Bots da galera** (`GALERA_BOTS`): alan, dudu, gelado, ltzin, luketa, matt, meco, nauj, nerivan, poli, sibito, xavier, yori. Perfil fixo em `PERFIL_FIXO` (estado civil, bocas): xavier casado/1, dj cas casado/0, ltzin depende/+10, poli viúvo/5; o resto é aleatório.
+- **Vai e vem** (`vaiVemTick`): de vez em quando um bot sai pela porta e volta depois de 40s a 3 min; bem raramente todo mundo vai embora (1 a 2,5 min) e fica só o player, o DJ, o zé do bar e o Guardinha.
 - **NUNCA hospedar mp3 de música com direito autoral** (o set que o dono mandou ficou só no artefato; no site entra pelo link).
 
 ## Ltzin IA (balão de chat)

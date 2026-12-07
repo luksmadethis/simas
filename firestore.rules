@@ -295,6 +295,7 @@ service cloud.firestore {
     // ===== Simas Club (balada estilo Habbo, /simasclub/) =====
     // conta = nick+senha no Auth (email <nick>@simasclub.ofisimas.app); o ADM é a conta eduzin
     function clubAdm() { return signedIn() && request.auth.token.email == "eduzin@simasclub.ofisimas.app"; }
+    function clubDj() { return signedIn() && exists(/databases/$(database)/documents/club/$(request.auth.uid)) && get(/databases/$(database)/documents/club/$(request.auth.uid)).data.role == 1; }
     match /club/{uid} {
       allow read: if signedIn();
       allow create: if signedIn() && request.auth.uid == uid
@@ -332,7 +333,7 @@ service cloud.firestore {
     // luzes, bots, fila do som (ADM) e posição do set (quem tá online)
     match /clubEstado/{doc} {
       allow read: if signedIn();
-      allow write: if clubAdm() || (doc == "pos" && signedIn());
+      allow write: if clubAdm() || (doc == "pos" && signedIn()) || ((doc == "luz" || doc == "som") && clubDj());
     }
   }
 }
