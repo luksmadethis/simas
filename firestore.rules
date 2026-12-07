@@ -292,5 +292,47 @@ service cloud.firestore {
         && request.resource.data.txt is string && request.resource.data.txt.size() <= 2000
         && request.resource.data.t == request.time;
     }
+    // ===== Simas Club (balada estilo Habbo, /simasclub/) =====
+    // conta = nick+senha no Auth (email <nick>@simasclub.ofisimas.app); o ADM é a conta eduzin
+    function clubAdm() { return signedIn() && request.auth.token.email == "eduzin@simasclub.ofisimas.app"; }
+    match /club/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["nick", "chave", "look", "perfil", "cabide", "role", "criado"])
+        && request.resource.data.role == 0
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 16;
+      allow update: if clubAdm() || (signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["nick", "chave", "look", "perfil", "cabide", "role", "criado"])
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.nick == resource.data.nick);
+    }
+    // quem tá online agora (posição, visual, dança...); some sozinho depois de 45s parado
+    match /clubOn/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 16;
+      allow delete: if signedIn() && (request.auth.uid == uid || clubAdm());
+    }
+    // chat da balada (o workflow apaga os dias velhos)
+    match /clubChat/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["uid", "nick", "room", "txt", "dia", "t"])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.txt is string && request.resource.data.txt.size() <= 100
+        && request.resource.data.dia is string && request.resource.data.dia.size() == 10
+        && request.resource.data.t == request.time;
+      allow delete: if clubAdm();
+    }
+    // kick/desconectar: só o ADM manda; a pessoa lê e apaga o próprio
+    match /clubCmd/{uid} {
+      allow read, delete: if signedIn() && (request.auth.uid == uid || clubAdm());
+      allow create, update: if clubAdm();
+    }
+    // luzes, bots, fila do som (ADM) e posição do set (quem tá online)
+    match /clubEstado/{doc} {
+      allow read: if signedIn();
+      allow write: if clubAdm() || (doc == "pos" && signedIn());
+    }
   }
 }

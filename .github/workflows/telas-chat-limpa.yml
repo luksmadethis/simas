@@ -18,7 +18,7 @@ jobs:
           const hoje = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
           (async () => {
             let n = 0;
-            for (const col of ["telasChat"]) {
+            for (const col of ["telasChat", "clubChat"]) {
               const s = await db.collection(col).where("dia", "<", hoje).get();
               for (let i = 0; i < s.docs.length; i += 400) { const b = db.batch(); s.docs.slice(i, i + 400).forEach(d => b.delete(d.ref)); await b.commit(); }
               n += s.size;
@@ -26,6 +26,8 @@ jobs:
             const velho = a.firestore.Timestamp.fromMillis(Date.now() - 3600e3);
             const on = await db.collection("telasOn").where("t", "<", velho).get();
             const b = db.batch(); on.docs.forEach(d => b.delete(d.ref)); if (on.size) await b.commit();
+            const cOn = await db.collection("clubOn").where("t", "<", Date.now() - 3600e3).get();
+            const b2 = db.batch(); cOn.docs.forEach(d => b2.delete(d.ref)); if (cOn.size) await b2.commit();
             console.log("apagadas", n, "mensagens e", on.size, "presenças velhas");
           })().catch(e => { console.error(e.message); process.exit(1); });
           '
