@@ -1,6 +1,6 @@
 import asyncio,json,urllib.request
 from playwright.async_api import async_playwright
-URL='http://127.0.0.1:5055/jogos/simasclub/'
+URL='http://localhost:5055/jogos/simasclub/'
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch();ctx=await b.new_context(viewport={'width':1280,'height':860});pg=await ctx.new_page()
