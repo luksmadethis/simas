@@ -8,7 +8,7 @@
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796708023">
+<meta name="build" content="1796708214">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1635,6 +1635,8 @@ const posGet=it=>{if(NET){const p=NET.pos;if(p&&p.id===it.id){const el=(Date.now
 const posSet=p=>{Object.assign(p,{at:Date.now()});if(NET){if(netHost()){NET.pos=p;NET.fs.collection('clubEstado').doc('pos').set(p).catch(()=>{})}return}LS.set('simasclub-ambpos',p)};
 function posTick(){
   if(!AMB.live||!AMB.cur||T-posLast<4)return;posLast=T;const it=AMB.cur;
+  if(NET&&!NET.posOk)return;if(T-(AMB.loadT||0)<8)return;
+  if(AMB.kind==='yt'&&(!ytP||!ytP.getPlayerState||ytP.getPlayerState()!==1||(it.list&&ytP.getPlaylistIndex()<0)))return;
   try{
     if(AMB.kind==='file'&&audioAmb&&!audioAmb.paused){const pd=it.pd||[];let t=audioAmb.currentTime;for(let k=0;k<(AMB.part||0);k++)t+=pd[k]||0;posSet({id:it.id,t,idx:0})}
     else if(AMB.kind==='yt'&&ytP&&ytP.getCurrentTime)posSet({id:it.id,t:ytP.getCurrentTime(),idx:ytP.getPlaylistIndex?Math.max(0,ytP.getPlaylistIndex()):0});
@@ -1715,7 +1717,7 @@ async function scPlay(it){
 }
 function ambStopAll(){synthStop();if(audioAmb)audioAmb.pause();try{if(ytP&&ytP.stopVideo)ytP.stopVideo()}catch(e){}try{if(scW)scW.pause()}catch(e){}$('#scbox').innerHTML='';scW=null}
 function ambPlay(keepTries){
-  if(!AMB.on)return;ambStopAll();if(!keepTries)AMB.tries=0;
+  if(!AMB.on)return;AMB.loadT=T;ambStopAll();if(!keepTries)AMB.tries=0;
   const it=AMB.q.length?AMB.q[AMB.i%AMB.q.length]:null;AMB.cur=it;
   if(!it){AMB.kind='';AMB.title='fila vazia'}
   else{AMB.title=it.title;
@@ -2017,16 +2019,16 @@ function netJoin(){
     sn.docChanges().forEach(ch=>{if(ch.type!=='added'||vistos.has(ch.doc.id))return;vistos.add(ch.doc.id);const d=ch.doc.data();if(d.uid===uid)return;const a=NET.rem.get(d.uid);if(a)say(a,d.txt,true)})});
   NET.u4=NET.fs.collection('clubCmd').doc(uid).onSnapshot(s=>{if(!s.exists)return;const d=s.data();s.ref.delete().catch(()=>{});if(!d.t||d.t<NET.joined-5000)return;
     if(d.tipo==='kick'){say(me,'fui expulso :(',true);netLeave(false);netFora('Tu foi kickado da balada por '+(d.por||'um ADM')+'.')}else{netLeave(false);netFora('Tu foi desconectado por '+(d.por||'um ADM')+'.')}});
-  NET.u5=NET.fs.collection('clubEstado').onSnapshot(sn=>sn.docChanges().forEach(ch=>{const d=ch.doc.data(),id=ch.doc.id;
+  NET.u5=NET.fs.collection('clubEstado').onSnapshot(sn=>{if(!sn.metadata.fromCache)setTimeout(()=>{NET.posOk=true},0);sn.docChanges().forEach(ch=>{const d=ch.doc.data(),id=ch.doc.id;
     if(id==='luz'){const sa=d.smokeAt||0;Object.assign(LFX,d);paintLuz();if(sa&&sa!==NET.lastSmoke&&Date.now()-sa<7000){NET.lastSmoke=sa;smokeUntil=T+(7000-(Date.now()-sa))/1000;if(AC)hiss(2)}}
     if(id==='fogos'){const ag=Date.now()-(d.t||0);if(d.t&&d.t!==NET.lastFogos&&ag<15000){NET.lastFogos=d.t;fogos(d.txt||'',ag/1000)}}
     if(id==='galera'){GED=d.ed||{};aplicaGed()}
     if(id==='bots'){const L=d.lista||[],ids=new Set(L.map(b=>b.id));for(const a of [...AV])if(a.custom&&!ids.has(a.bid))gone(a);for(const b of L){const a=AV.find(x=>x.custom&&x.bid===b.id);if(!a)spawnBot(b,true);else{if(!!a.dj!==!!b.dj)setDJ(a,!!b.dj,true);a.name=b.name;a.lines=b.lines||undefined;const lk=JSON.stringify(b.look);if(lk!==a.lk0){a.look=touch({...b.look});a.lk0=lk}}}}
-    if(id==='pos'){NET.pos=d}
+    if(id==='pos'){NET.pos=d;if(!NET.posOk){NET.posOk=true;if(AMB.on&&AMB.cur&&d.id===AMB.cur.id&&((d.idx||0)>0||(d.t||0)>5))ambPlay(true)}}
     if(id==='som'){const curId=AMB.cur&&AMB.cur.id;AMB.q=d.q||[];AMB.paused=!!d.paused;AMB.fx=d.fx!==false;AMB.shuf=!!d.shuf;
       if(d.cmd&&d.cmd.t!==AMB.lastCmd){AMB.lastCmd=d.cmd.t;if(Date.now()-d.cmd.t<15000&&AMB.cur&&d.cmd.id===AMB.cur.id)ambIr(d.cmd.n)}
       const pi=NET.pos?AMB.q.findIndex(x=>x.id===NET.pos.id):-1;AMB.i=pi>=0?pi:(d.i||0);if(AMB.i>=AMB.q.length)AMB.i=0;
-      const now=AMB.q[AMB.i];if(AMB.on&&((now&&now.id)!==curId))ambPlay();ambFx();paintAmb()}}));
+      const now=AMB.q[AMB.i];if(AMB.on&&((now&&now.id)!==curId))ambPlay();ambFx();paintAmb()}})});
   $('#ambFileL').hidden=true;
   NET.tk=setInterval(netPres,300);netPres(true);
   addEventListener('pagehide',()=>{try{NET.fs.collection('clubOn').doc(uid).delete()}catch(e){}});
