@@ -8,7 +8,7 @@
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796698374">
+<meta name="build" content="1796698554">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -916,7 +916,7 @@ let casT=0;
 function casTick(){
   if(T-casT<1||!AV.includes(dj)||dj.kicked)return;casT=T;
   const ativo=music||(NET&&netRemoteDJ())||(me&&me.dj&&me.room==='club'&&G[me.c]&&G[me.c][me.r]==='d');
-  if(!ativo&&!dj.booth&&!dj.path.length){dj.dj=true;dj.booth=true;dj.lines=DJL;const t=[[7,0],[6,0],[8,0]].find(([c,r])=>!taken(c,r,dj));if(t&&goTo(dj,t[0],t[1]))dj.onArrive=()=>{dj.dir=1;dj.dance='danca'}}
+  if(!ativo&&!dj.booth&&!dj.path.length){dj.dj=true;dj.booth=true;dj.lines=djLines();const t=[[7,0],[6,0],[8,0]].find(([c,r])=>!taken(c,r,dj));if(t&&goTo(dj,t[0],t[1]))dj.onArrive=()=>{dj.dir=1;dj.dance='danca'}}
   else if(ativo&&dj.booth){dj.booth=false;dj.lines=undefined;dj.dance=null;dj.think=2;dj.path=route({dj:true},dj.c,dj.r,4,2)||[];dj.prog=0;if(T-lastBot>2){lastBot=T;say(dj,'vai lá, a cabine é tua')}}
 }
 const FREE=[];for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++)if(G[c][r]==='f')FREE.push([c,r]);
@@ -931,6 +931,13 @@ GALERA_BOTS.forEach(n=>{
   const a=mkAv({name:n,c:t[0],r:t[1],x:t[0],y:t[1],dir:ri(4),look:rndLook(),npc:true,galera:true,dance:isDF(t[0],t[1])?pick(['danca','pogo','duck','rollie']):null});
   fixaPerfil(a);AV.push(a);
 });
+/* edições do ADM nos bots que já vêm com o jogo (galera e dj cas): frases e visual */
+let GED=null;
+const djLines=()=>DJL.concat(((GED||{})['dj cas']||{}).lines||[]);
+function aplicaGed(){if(!GED)GED=LS.get('simasclub-galera',{});for(const a of AV.concat(FORA)){if(!(a.galera||a===dj))continue;const e=GED[a.name]||{};
+  if(e.look){const lk=JSON.stringify(e.look);if(lk!==a.lkG){a.look=touch({...e.look});a.lkG=lk}}
+  if(a===dj){if(dj.booth)dj.lines=djLines()}else a.lines=e.lines&&e.lines.length?e.lines:undefined}}
+function saveGed(){if(NET){if(me&&me.adm)NET.fs.collection('clubEstado').doc('galera').set({ed:GED}).catch(()=>toast('não deu pra salvar'));return}LS.set('simasclub-galera',GED)}
 /* a galera vai embora e volta; bem de vez em quando a balada esvazia */
 const FORA=[];let vemT=0,vazioAte=0;
 function vaiEmbora(a){a.indo=true;a.think=999;a.dance=null;if(!walkThen(0,10,()=>someBot(a),a))someBot(a)}
@@ -955,7 +962,7 @@ function serve(a,id){
 function ai(a,dt){
   if(!a.npc&&!a.fixed)return;
   a.chat-=dt;
-  if(a.chat<=0){a.chat=12+Math.random()*28;if(T-lastBot>3.5){lastBot=T;say(a,pick(a.lines&&(!a.custom||Math.random()<.55)?a.lines:LINES))}}
+  if(a.chat<=0){a.chat=12+Math.random()*28;if(T-lastBot>3.5){lastBot=T;say(a,pick(a.lines&&(a.booth||Math.random()<.55)?a.lines:LINES))}}
   if(a.fixed||!a.npc||a.booth||a.indo)return;
   if(a.room&&a.room!=='club'){botWC(a,dt);return}
   a.think-=dt;
@@ -1242,6 +1249,7 @@ $('#go').onclick=()=>{
   if(mode==='bot'){const name=$('#botName').value.trim().slice(0,16);if(!name){$('#botName').focus();toast('dá um nome pro bot');return}
     const lines=$('#botLines').value.split('\n').map(t=>t.trim().slice(0,120)).filter(Boolean).slice(0,60);
     if(botEd){const a=botEd;botEd=null;if(!AV.includes(a)&&!FORA.includes(a)){closeEd();toast('esse bot não tá mais na balada');return}
+      if(!a.custom){GED[a.name]={lines,look:clean(edit)};aplicaGed();saveGed();closeEd();sys(`bot ${a.name} foi editado`);if(pfA===a)showPf(a);return}
       a.name=name;a.look=touch(clean(edit));a.lines=lines.length?lines:undefined;saveBots();closeEd();sys(`bot ${name} foi editado`);if(pfA===a)showPf(a);return}
     spawnBot({name,look:clean(edit),lines:lines.length?lines:null,perfil:rndPerfil(),dj:false});saveBots();closeEd();sys(`bot ${name} entrou na balada`);return}
   conta.look=touch({...edit});conta.role=role;salvaConta();enter();
@@ -1259,7 +1267,7 @@ $('#qgo').onclick=()=>{
   if(mode==='novo'){conta={nick:draft.nick,senha:draft.senha,look:draft.look,role:0,perfil:draft.perfil,cabide:draft.cabide||[null,null,null],criado:Date.now()};salvaConta();enter();return}
   conta.perfil=draft.perfil;salvaConta();if(me)me.perfil=[...conta.perfil];closeEd();showPf(me);
 };
-function enter(){
+function enter(){aplicaGed();
   const look=touch({...conta.look});
   if(!me){me=mkAv({name:conta.nick,look,c:0,r:10,x:0,y:10,dir:0,bub:'#ffffff'});AV.push(me);goTo(me,2,10);meShow=T+7;say(me,'cheguei')}
   else{me.look=look;me.name=conta.nick}
@@ -1329,7 +1337,7 @@ function renderAdm(){
     const nm=document.createElement('span');nm.className='nm';nm.textContent=a.name;li.append(c,nm);
     if(a.npc||a.fixed){const t=document.createElement('span');t.className='tag bot';t.textContent='bot';li.append(t)}
     const mkb=(cls,txt,fn)=>{const b=document.createElement('button');b.className='mini '+cls;b.textContent=txt;b.onclick=fn;li.append(b);return b};
-    if(a.custom)mkb('e','Editar',()=>editaBot(a));mkb('j'+(a.dj?' on':''),'DJ',()=>setDJ(a,!a.dj));mkb('k','Kickar',()=>kick(a));mkb('d','Desconectar',()=>disconnect(a));ul.append(li)});
+    if(a.custom||a.galera||a===dj)mkb('e','Editar',()=>editaBot(a));mkb('j'+(a.dj?' on':''),'DJ',()=>setDJ(a,!a.dj));mkb('k','Kickar',()=>kick(a));mkb('d','Desconectar',()=>disconnect(a));ul.append(li)});
 }
 $('#admtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('#admtabs').children].forEach(x=>x.classList.toggle('on',x===b));['galera','som','luz','cargos','festa'].forEach(t=>$('#at-'+t).hidden=t!==b.dataset.t);renderAdm()};
 function openAdm(){if(!me||!me.dj)return;const so=!me.adm;$('#admtit').textContent=so?'Painel DJ · '+me.name:'Painel ADM · eduzin';
@@ -1337,14 +1345,14 @@ function openAdm(){if(!me||!me.dj)return;const so=!me.adm;$('#admtit').textConte
   if(so&&!['som','luz'].includes(($('#admtabs .on')||{}).dataset?.t)){$('#admtabs [data-t=som]').click()}
   $('#adm').classList.add('on');renderAdm()}
 let botEd=null;
-function editaBot(a){if(!me||!me.adm)return;closeAdm();mode='bot';botEd=a;edit=touch({...a.look});edTab='corpo';edDir=0;$('#botName').value=a.name;$('#botLines').value=(a.lines||[]).join('\n');showStep(2);setTimeout(()=>{const t=$('#botLines');t.focus();t.selectionStart=t.selectionEnd=t.value.length},50)}
+function editaBot(a){if(!me||!me.adm)return;closeAdm();mode='bot';botEd=a;edit=touch({...a.look});edTab='corpo';edDir=0;$('#botName').value=a.name;$('#botName').disabled=!a.custom;$('#botLines').value=(a.custom?a.lines||[]:(GED[a.name]||{}).lines||[]).join('\n');showStep(2);setTimeout(()=>{const t=$('#botLines');t.focus();t.selectionStart=t.selectionEnd=t.value.length},50)}
 function closeAdm(){$('#adm').classList.remove('on')}
 $('#bAdm').onclick=()=>$('#adm').classList.contains('on')?closeAdm():openAdm();$('#admx').onclick=closeAdm;$('#admmin').onclick=()=>$('#adm').classList.toggle('min');
 function dragBy(h,p){let o=null;h.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;h.setPointerCapture(e.pointerId);const r=p.getBoundingClientRect();o=[e.clientX-r.left,e.clientY-r.top]});
   h.addEventListener('pointermove',e=>{if(!o)return;p.style.left=Math.max(0,Math.min(innerWidth-80,e.clientX-o[0]))+'px';p.style.top=Math.max(0,Math.min(innerHeight-40,e.clientY-o[1]))+'px';p.style.right='auto';p.style.bottom='auto'});
   h.addEventListener('pointerup',()=>{o=null})}
 dragBy($('#admh'),$('#adm'));
-$('#admBot').onclick=()=>{closeAdm();mode='bot';botEd=null;edit=touch(rndLook());edTab='corpo';edDir=0;$('#botName').value='';$('#botLines').value='';showStep(2);setTimeout(()=>$('#botName').focus(),50)};
+$('#admBot').onclick=()=>{closeAdm();mode='bot';botEd=null;$('#botName').disabled=false;edit=touch(rndLook());edTab='corpo';edDir=0;$('#botName').value='';$('#botLines').value='';showStep(2);setTimeout(()=>$('#botName').focus(),50)};
 $('#pfdj').onclick=()=>pfA&&setDJ(pfA,!pfA.dj);$('#pfkick').onclick=()=>pfA&&kick(pfA);$('#pfdc').onclick=()=>pfA&&disconnect(pfA);
 /* ---------- cartão de perfil ---------- */
 let pfA=null;
@@ -1955,6 +1963,7 @@ function netJoin(){
   NET.u5=NET.fs.collection('clubEstado').onSnapshot(sn=>sn.docChanges().forEach(ch=>{const d=ch.doc.data(),id=ch.doc.id;
     if(id==='luz'){const sa=d.smokeAt||0;Object.assign(LFX,d);paintLuz();if(sa&&sa!==NET.lastSmoke&&Date.now()-sa<7000){NET.lastSmoke=sa;smokeUntil=T+(7000-(Date.now()-sa))/1000;if(AC)hiss(2)}}
     if(id==='fogos'){const ag=Date.now()-(d.t||0);if(d.t&&d.t!==NET.lastFogos&&ag<15000){NET.lastFogos=d.t;fogos(d.txt||'',ag/1000)}}
+    if(id==='galera'){GED=d.ed||{};aplicaGed()}
     if(id==='bots'){const L=d.lista||[],ids=new Set(L.map(b=>b.id));for(const a of [...AV])if(a.custom&&!ids.has(a.bid))gone(a);for(const b of L){const a=AV.find(x=>x.custom&&x.bid===b.id);if(!a)spawnBot(b,true);else{if(!!a.dj!==!!b.dj)setDJ(a,!!b.dj,true);a.name=b.name;a.lines=b.lines||undefined;const lk=JSON.stringify(b.look);if(lk!==a.lk0){a.look=touch({...b.look});a.lk0=lk}}}}
     if(id==='pos'){NET.pos=d}
     if(id==='som'){const curId=AMB.cur&&AMB.cur.id;AMB.q=d.q||[];AMB.paused=!!d.paused;AMB.fx=d.fx!==false;
