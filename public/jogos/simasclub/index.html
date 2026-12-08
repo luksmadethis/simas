@@ -8,7 +8,7 @@
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796697435">
+<meta name="build" content="1796697680">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1064,6 +1064,10 @@ function render(){
   if(me&&T<meShow){const x=X(me.sx),y=Y(me.sy)-4+Math.sin(T*6)*3;ctx.fillStyle='#ffffff';ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-7,y-10);ctx.lineTo(x+7,y-10);ctx.lineTo(x,y);ctx.closePath();ctx.stroke();ctx.fill()}
   /* nome da coisa no hover */
   if(hovHit&&!hovAv){ctx.font='700 12px Ubuntu,sans-serif';const t=hovHit.label,w=ctx.measureText(t).width+14,x=Math.min(cw-w-4,mpos[0]+12),y=mpos[1]-8;rr(x,y-18,w,20,6);ctx.fillStyle='rgba(10,10,20,.82)';ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,x+7,y-4)}
+  /* nome fixo em cima de quem é gente de verdade (bots só no hover) */
+  ctx.font='700 12px Ubuntu,sans-serif';
+  for(const a of AV){if(a===hovAv||(a.room||'club')!==ROOM||a.sx===undefined||!(a===me||a.remote))continue;
+    const t=a.name,w=ctx.measureText(t).width+14,x=X(a.sx)-w/2,y=Y(a.sy)-8-(a===me&&T<meShow?14:0);rr(x,y-18,w,20,6);ctx.fillStyle='rgba(10,10,20,.82)';ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,x+7,y-4)}
   /* nome no hover */
   if(hovAv){ctx.font='700 12px Ubuntu,sans-serif';const t=hovAv.name,w=ctx.measureText(t).width+14,x=X(hovAv.sx)-w/2,y=Y(hovAv.sy)-8;rr(x,y-18,w,20,6);ctx.fillStyle='rgba(10,10,20,.82)';ctx.fill();ctx.fillStyle='#fff';ctx.fillText(t,x+7,y-4)}
   /* balões */
