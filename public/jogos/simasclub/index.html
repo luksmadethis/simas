@@ -8,7 +8,7 @@
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796709434">
+<meta name="build" content="1796756961">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1610,7 +1610,7 @@ function cdjTick(dt){
   let np=null;
   if(AC){let bg=.04;for(const d of DK)if(d.t&&!d.el.paused){const g=d.fader*d.fader*xg(d.i);if(g>bg){bg=g;np=d}}}
   music=!!np&&(master?master.gain.value>0:true);const djAny=music||(NET&&netRemoteDJ());
-  lvlOn=djAny||(AMB.live&&AMB.kind==='file');if(AMB.on)posTick();if(NET){netDJTick();netOuveTick()}
+  lvlOn=djAny||(AMB.live&&AMB.kind==='file');if(AMB.on){posTick();ytVigia()}if(NET){netDJTick();netOuveTick()}
   if(AMB.on){const want=!djAny&&!ambPausa();if(want!==AMB.live){AMB.live=want;want?ambResume():ambHold();paintAmb()}}
   if(lvlOn&&anaM){const b=new Uint8Array(anaM.frequencyBinCount);anaM.getByteFrequencyData(b);let s=0;for(let i=1;i<7;i++)s+=b[i];lvl=lvl*.6+(s/6/255)*.4}else lvl*=.9;
   if(music&&np.bpm)beat=Math.max(0,(np.el.currentTime-np.off)*np.bpm/60);else if(AMB.live&&synth)beat=Math.max(0,(AC.currentTime-synth.t0)*124/60);else beat+=dt*BPM/60;
@@ -1632,7 +1632,7 @@ if(NET){AMB.q=[];AMB.i=0}else if(!LS.get('simasclub-semsuga',false)&&!AMB.q.some
 /* posição do set: hoje fica no navegador; no site vai pro Firestore (doc club/som) e quem entrar continua do mesmo ponto */
 let posLast=0;
 const posGet=it=>{if(NET){const p=NET.pos;if(p&&p.id===it.id){const el=(Date.now()-p.at)/1000;return{id:it.id,t:p.t+(el<30?el:0),idx:p.idx||0}}return{id:it.id,t:0,idx:0}}const p=LS.get('simasclub-ambpos',null);return p&&p.id===it.id?p:{id:it.id,t:0,idx:0}};
-const posSet=p=>{Object.assign(p,{at:Date.now()});if(NET){if(netHost()){NET.pos=p;NET.fs.collection('clubEstado').doc('pos').set(p).catch(()=>{})}return}LS.set('simasclub-ambpos',p)};
+const posSet=(p,forca)=>{Object.assign(p,{at:Date.now()});if(NET){NET.pos=p;if(forca||netHost()){NET.pos=p;NET.fs.collection('clubEstado').doc('pos').set(p).catch(()=>{})}return}LS.set('simasclub-ambpos',p)};
 function posTick(){
   if(!AMB.live||!AMB.cur||T-posLast<4)return;posLast=T;const it=AMB.cur;
   try{
@@ -1689,19 +1689,27 @@ function synthStop(){if(!synth)return;clearInterval(synth.iv);const o=synth.out;
 function ytLoad(){return ytApi||(ytApi=new Promise((res,rej)=>{if(window.YT&&YT.Player)return res();window.onYouTubeIframeAPIReady=res;const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=rej;document.head.append(sc);setTimeout(rej,9000)}))}
 function scLoad(){return scApi||(scApi=new Promise((res,rej)=>{if(window.SC&&SC.Widget)return res();const sc=document.createElement('script');sc.src='https://w.soundcloud.com/player/api.js';sc.onload=res;sc.onerror=rej;document.head.append(sc);setTimeout(rej,9000)}))}
 function blocked(it){it.err='esse tocador não abre aqui no artefato; no site funciona';paintAmb();AMB.tries++;if(AMB.tries>=AMB.q.length){AMB.cur=null;AMB.kind='';AMB.title='nada pra tocar aqui';paintAmb()}else{AMB.i=(AMB.i+1)%AMB.q.length;ambPlay(true)}}
-async function ytPlay(it){
+function ytNovo(){try{if(ytP&&ytP.destroy)ytP.destroy()}catch(e){}ytP=null;const b=$('#ambbox');if(!$('#ytbox')){const d=document.createElement('div');d.id='ytbox';b.prepend(d)}}
+async function ytPlay(it,tent=0){
+  AMB.kind='yt';paintAmb();
   try{await ytLoad()}catch(e){return blocked(it)}
-  if(AMB.cur!==it)return;
+  if(!AMB.cur||AMB.cur.id!==it.id)return;it=AMB.cur;
   /* playlist sempre começa da 1ª música (não usa posição salva: com índice salvo o YouTube parava de tocar ao reabrir) */
   const ps=it.list?{t:0,idx:0}:posGet(it),st=Math.floor(ps.t||0),vars={autoplay:1,controls:0,playsinline:1,disablekb:1,start:st};if(it.list){vars.listType='playlist';vars.list=it.list;vars.index=0}
-  if(!ytP){ytP=new YT.Player('ytbox',{width:320,height:180,videoId:it.v||undefined,playerVars:vars,events:{
-    onReady:()=>{ytP.setVolume(volPct());if(AMB.live)ytP.playVideo();else ytP.pauseVideo()},
-    onStateChange:e=>{if(AMB.kind!=='yt')return;if(e.data===1){AMB.tries=0;const d=ytP.getVideoData();if(d&&d.title){AMB.title=d.title;paintAmb()}if(!AMB.live)ytP.pauseVideo()}
-      if(e.data===0){const pl=ytP.getPlaylist(),ci=ytP.getPlaylistIndex();if(pl&&pl.length>1&&AMB.shuf){ambIr(proxIdx(pl.length,ci,Math.floor(Date.now()/6e5)));return}if(!pl||ci>=pl.length-1)ambLoop()}},
-    onError:()=>{if(AMB.kind==='yt'&&AMB.cur){AMB.cur.err='o YouTube não deixou tocar esse aqui';ambNext()}}}})}
-  else if(it.list)ytP.loadPlaylist({list:it.list,listType:'playlist',index:ps.idx||0,startSeconds:st});else ytP.loadVideoById({videoId:it.v,startSeconds:st});
-  AMB.kind='yt';paintAmb();
+  try{
+    if(ytP&&(!ytP.loadPlaylist||!ytP.getPlayerState))ytNovo();
+    if(!ytP){ytP=new YT.Player('ytbox',{width:320,height:180,videoId:it.list?undefined:(it.v||undefined),playerVars:vars,events:{
+      onReady:()=>{ytP.setVolume(volPct());if(AMB.live)ytP.playVideo();else ytP.pauseVideo()},
+      onStateChange:e=>{if(AMB.kind!=='yt')return;if(e.data===1){AMB.tries=0;AMB.ytOk=T;const d=ytP.getVideoData();if(d&&d.title){AMB.title=d.title;paintAmb()}if(!AMB.live)ytP.pauseVideo()}
+        if(e.data===0){const pl=ytP.getPlaylist(),ci=ytP.getPlaylistIndex();if(pl&&pl.length>1&&AMB.shuf){ambIr(proxIdx(pl.length,ci,Math.floor(Date.now()/6e5)));return}if(!pl||ci>=pl.length-1)ambLoop()}},
+      onError:e=>{if(AMB.kind!=='yt'||!AMB.cur)return;const pl=ytP.getPlaylist&&ytP.getPlaylist();if(pl&&pl.length>1){try{ytP.nextVideo()}catch(x){}return}AMB.cur.err='o YouTube não deixou tocar esse aqui (erro '+e.data+')';ambNext()}}})}
+    else if(it.list)ytP.loadPlaylist({list:it.list,listType:'playlist',index:0,startSeconds:0});else ytP.loadVideoById({videoId:it.v,startSeconds:st});
+  }catch(e){if(tent<1){ytNovo();return ytPlay(it,tent+1)}it.err='o YouTube deu pau aqui, tenta de novo';paintAmb();return}
+  AMB.ytT=T;AMB.ytIt=it.id;AMB.kind='yt';paintAmb();
 }
+/* se o YouTube não começar a tocar em 15s, recria o player do zero uma vez */
+function ytVigia(){if(AMB.kind!=='yt'||!AMB.live||!AMB.cur||AMB.ytIt!==AMB.cur.id||!AMB.ytT)return;if((AMB.ytOk||0)>AMB.ytT){AMB.ytT=0;return}
+  if(T-AMB.ytT>15){AMB.ytT=0;if(!AMB.ytRetry||AMB.ytRetry!==AMB.cur.id){AMB.ytRetry=AMB.cur.id;ytNovo();ytPlay(AMB.cur,1)}else{AMB.cur.err='o YouTube não começou a tocar';paintAmb()}}}
 async function scPlay(it){
   try{await scLoad()}catch(e){return blocked(it)}
   if(AMB.cur!==it)return;
@@ -1759,7 +1767,7 @@ function paintAmb(){
   AMB.q.forEach((it,k)=>{const li=document.createElement('li');if(AMB.cur===it)li.className='cur';
     const ti=document.createElement('div');ti.className='ti';const b=document.createElement('b'),sm=document.createElement('small');b.textContent=(k+1)+'. '+(it.nome||it.title);
     sm.textContent=it.err||(it.fixo?'set da casa · continua de onde parou':{yt:it.list?'playlist do YouTube':'YouTube',sc:'SoundCloud',file:'arquivo (some se recarregar)'}[it.type]);if(it.err)sm.className='e';ti.append(b,sm);
-    const pb=document.createElement('button');pb.className='mini';pb.textContent='Tocar';pb.onclick=()=>{AMB.i=k;if(NET)posSet({id:it.id,t:0,idx:0});saveAmb();ambPlay()};
+    const pb=document.createElement('button');pb.className='mini';pb.textContent='Tocar';pb.onclick=()=>{AMB.i=k;if(NET)posSet({id:it.id,t:0,idx:0},true);saveAmb();ambPlay()};
     const xb=document.createElement('button');xb.className='mini k';xb.textContent='×';xb.setAttribute('aria-label','Tirar da fila');
     xb.onclick=()=>{const cur=AMB.cur===it;AMB.q.splice(k,1);if(it.id==='suga02')LS.set('simasclub-semsuga',true);if(it.type==='file'&&!it.fixo)URL.revokeObjectURL(it.url);if(AMB.i>=AMB.q.length)AMB.i=0;else if(k<AMB.i)AMB.i--;saveAmb();if(cur)ambPlay();else paintAmb()};
     const eb=document.createElement('button');eb.className='mini e';eb.textContent='✏️';eb.title='Dar um nome';eb.setAttribute('aria-label','Dar um nome');
@@ -2026,7 +2034,7 @@ function netJoin(){
     if(id==='pos'){NET.pos=d}
     if(id==='som'){const curId=AMB.cur&&AMB.cur.id;AMB.q=d.q||[];AMB.paused=!!d.paused;AMB.fx=d.fx!==false;AMB.shuf=!!d.shuf;
       if(d.cmd&&d.cmd.t!==AMB.lastCmd){AMB.lastCmd=d.cmd.t;if(Date.now()-d.cmd.t<15000&&AMB.cur&&d.cmd.id===AMB.cur.id)ambIr(d.cmd.n)}
-      const pi=NET.pos?AMB.q.findIndex(x=>x.id===NET.pos.id):-1;AMB.i=pi>=0?pi:(d.i||0);if(AMB.i>=AMB.q.length)AMB.i=0;
+      const pi=NET.pos?AMB.q.findIndex(x=>x.id===NET.pos.id):-1,mudouI=AMB.lastDi!==undefined&&(d.i||0)!==AMB.lastDi;AMB.lastDi=d.i||0;AMB.i=(!mudouI&&pi>=0)?pi:(d.i||0);if(AMB.i>=AMB.q.length)AMB.i=0;
       const now=AMB.q[AMB.i];if(AMB.on&&((now&&now.id)!==curId))ambPlay();ambFx();paintAmb()}}));
   $('#ambFileL').hidden=true;
   NET.tk=setInterval(netPres,300);netPres(true);
