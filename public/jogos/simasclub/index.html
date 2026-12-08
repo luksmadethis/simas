@@ -8,7 +8,7 @@
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796705752">
+<meta name="build" content="1796706067">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1966,10 +1966,11 @@ function netJoin(){
   netPeer();
   NET.u1=NET.fs.collection('club').doc(uid).onSnapshot(s=>{if(!s.exists||!me)return;const r=s.data().role||0;if(conta&&r!==conta.role){conta.role=r;enter();toast(r===1?'tu ganhou o cargo de DJ!':'teu cargo de DJ saiu')}});
   NET.u2=NET.fs.collection('clubOn').onSnapshot(sn=>{sn.docChanges().forEach(ch=>{const id=ch.doc.id;if(id===uid)return;if(ch.type==='removed'){netGone(id);return}netRemote(id,ch.doc.data())})});
-  let first=true;
-  NET.u3=NET.fs.collection('clubChat').orderBy('t','desc').limit(25).onSnapshot(sn=>{
-    if(first){first=false;return}
-    sn.docChanges().forEach(ch=>{if(ch.type!=='added')return;const d=ch.doc.data();if(d.uid===uid)return;const a=NET.rem.get(d.uid);if(a)say(a,d.txt,true)})});
+  /* chat: o que já existia quando a pessoa entrou não aparece (nem quando o cache local vira resposta do servidor) */
+  const vistos=new Set();let pronto=false;
+  NET.u3=NET.fs.collection('clubChat').orderBy('t','desc').limit(25).onSnapshot({includeMetadataChanges:true},sn=>{
+    if(!pronto){sn.docs.forEach(d=>vistos.add(d.id));if(!sn.metadata.fromCache)pronto=true;return}
+    sn.docChanges().forEach(ch=>{if(ch.type!=='added'||vistos.has(ch.doc.id))return;vistos.add(ch.doc.id);const d=ch.doc.data();if(d.uid===uid)return;const a=NET.rem.get(d.uid);if(a)say(a,d.txt,true)})});
   NET.u4=NET.fs.collection('clubCmd').doc(uid).onSnapshot(s=>{if(!s.exists)return;const d=s.data();s.ref.delete().catch(()=>{});if(!d.t||d.t<NET.joined-5000)return;
     if(d.tipo==='kick'){say(me,'fui expulso :(',true);netLeave(false);netFora('Tu foi kickado da balada por '+(d.por||'um ADM')+'.')}else{netLeave(false);netFora('Tu foi desconectado por '+(d.por||'um ADM')+'.')}});
   NET.u5=NET.fs.collection('clubEstado').onSnapshot(sn=>sn.docChanges().forEach(ch=>{const d=ch.doc.data(),id=ch.doc.id;
