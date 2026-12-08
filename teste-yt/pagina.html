@@ -1,0 +1,10 @@
+<!doctype html><html><body><div id="a"></div><div id="b"></div><div id="c"></div>
+<script>
+const L='PLGML590SbRVPdGLBPTFxyJi0v4lxH5JxT';window.R={};
+function onYouTubeIframeAPIReady(){
+  const A=new YT.Player('a',{width:320,height:180,playerVars:{autoplay:1,controls:0,playsinline:1,listType:'playlist',list:L,index:5,start:30},events:{onReady:()=>{A.mute();A.playVideo()},onStateChange:e=>{(R.A=R.A||[]).push(e.data)}}});
+  const B=new YT.Player('b',{width:320,height:180,playerVars:{autoplay:1,controls:0,playsinline:1,listType:'playlist',list:L},events:{onReady:()=>{B.mute();B.loadPlaylist({list:L,listType:'playlist',index:5,startSeconds:30})},onStateChange:e=>{(R.B=R.B||[]).push(e.data);if(e.data===1&&!B._j&&B.getPlaylistIndex()!==5){B._j=1;B.playVideoAt(5)}}}});
+  const C=new YT.Player('c',{width:320,height:180,playerVars:{autoplay:1,controls:0,playsinline:1},events:{onReady:()=>{C.mute();C.loadPlaylist({list:L,listType:'playlist',index:5,startSeconds:30})},onStateChange:e=>{(R.C=R.C||[]).push(e.data)}}});
+  window.P={A,B,C};
+}
+</script><script src="https://www.youtube.com/iframe_api"></script></body></html>

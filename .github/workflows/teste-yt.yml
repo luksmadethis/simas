@@ -1,0 +1,11 @@
+name: teste yt (temporário)
+on:
+  push:
+    branches: [teste-yt]
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright && python -m playwright install --with-deps chromium
+      - run: (cd teste-yt && python -m http.server 5055 &) ; sleep 2; python teste-yt/t.py
