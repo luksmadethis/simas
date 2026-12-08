@@ -8,7 +8,7 @@
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796702187">
+<meta name="build" content="1796705484">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1583,7 +1583,7 @@ function cdjTick(dt){
   let np=null;
   if(AC){let bg=.04;for(const d of DK)if(d.t&&!d.el.paused){const g=d.fader*d.fader*xg(d.i);if(g>bg){bg=g;np=d}}}
   music=!!np&&(master?master.gain.value>0:true);const djAny=music||(NET&&netRemoteDJ());
-  lvlOn=djAny||(AMB.live&&AMB.kind==='file');if(AMB.on)posTick();if(NET)netDJTick();
+  lvlOn=djAny||(AMB.live&&AMB.kind==='file');if(AMB.on)posTick();if(NET){netDJTick();netOuveTick()}
   if(AMB.on){const want=!djAny&&!ambPausa();if(want!==AMB.live){AMB.live=want;want?ambResume():ambHold();paintAmb()}}
   if(lvlOn&&anaM){const b=new Uint8Array(anaM.frequencyBinCount);anaM.getByteFrequencyData(b);let s=0;for(let i=1;i<7;i++)s+=b[i];lvl=lvl*.6+(s/6/255)*.4}else lvl*=.9;
   if(music&&np.bpm)beat=Math.max(0,(np.el.currentTime-np.off)*np.bpm/60);else if(AMB.live&&synth)beat=Math.max(0,(AC.currentTime-synth.t0)*124/60);else beat+=dt*BPM/60;
@@ -1949,10 +1949,19 @@ async function netAbreConta(u){
   if(s.exists&&s.data().look){conta=s.data();conta.cabide=conta.cabide||[null,null,null];enter();return}
   mode='novo';draft={look:touch(rndLook()),role:0,perfil:[],nick:(u.email||'').split('@')[0]};edit=draft.look;edTab='corpo';edDir=0;showStep(2);
 }
+function netPeer(){
+  try{if(NET.peer&&!NET.peer.destroyed)NET.peer.destroy()}catch(e){}
+  if(NET.peerN++)NET.pid='simasclub-'+NET.uid.slice(0,12)+'-'+ri(1e6);
+  try{const p=new Peer(NET.pid,PEER_OPTS);NET.peer=p;
+    p.on('call',c=>{c.answer();c.on('stream',st=>netHear(st,c))});
+    p.on('disconnected',()=>setTimeout(()=>{try{if(NET.peer===p&&p.disconnected&&!p.destroyed)p.reconnect()}catch(e){}},1500));
+    p.on('close',()=>{if(NET.peer===p&&NET.joined)setTimeout(()=>{if(NET.peer===p){netPeer();netPres(true)}},2000)});
+    p.on('error',e=>{if(NET.peer===p&&['network','server-error','socket-error','socket-closed','unavailable-id'].includes(e&&e.type))setTimeout(()=>{if(NET.peer===p&&(p.destroyed||p.disconnected)){netPeer();netPres(true)}},3000)})}catch(e){}
+}
 function netJoin(){
   if(NET.joined)return;NET.joined=Date.now();const uid=NET.uid;
-  NET.pid='simasclub-'+uid.slice(0,12)+'-'+ri(1e6);
-  try{NET.peer=new Peer(NET.pid,PEER_OPTS);NET.peer.on('call',c=>{c.answer();c.on('stream',st=>netHear(st,c))});NET.peer.on('error',()=>{})}catch(e){}
+  NET.pid='simasclub-'+uid.slice(0,12)+'-'+ri(1e6);NET.peerN=0;
+  netPeer();
   NET.u1=NET.fs.collection('club').doc(uid).onSnapshot(s=>{if(!s.exists||!me)return;const r=s.data().role||0;if(conta&&r!==conta.role){conta.role=r;enter();toast(r===1?'tu ganhou o cargo de DJ!':'teu cargo de DJ saiu')}});
   NET.u2=NET.fs.collection('clubOn').onSnapshot(sn=>{sn.docChanges().forEach(ch=>{const id=ch.doc.id;if(id===uid)return;if(ch.type==='removed'){netGone(id);return}netRemote(id,ch.doc.data())})});
   let first=true;
@@ -1977,7 +1986,7 @@ function netJoin(){
 function netPresData(){
   const d=me.path.length?me.path[me.path.length-1]:[me.c,me.r];
   return{nick:me.name,look:clean(me.look),perfil:me.perfil||[],room:me.room||'club',c:d[0],r:d[1],dir:me.dir,dance:me.dance||'',drink:me.drink||'',sit:!!me.sit,
-    wave:me.wave>T?Math.round(Date.now()+(me.wave-T)*1000):0,act:me.actNet||null,dj:!!me.dj,adm:!!me.adm,djOn:!!music,mic:!!micOn,balde:!!me.balde,pid:NET.pid||''};
+    wave:me.wave>T?Math.round(Date.now()+(me.wave-T)*1000):0,act:me.actNet||null,dj:!!me.dj,adm:!!me.adm,djOn:!!music,mic:!!micOn,balde:!!me.balde,pede:NET.pede||0,pid:NET.pid||''};
 }
 function netPres(force){
   if(!me||!NET.uid||!NET.joined)return;const d=netPresData(),k=JSON.stringify(d);
@@ -1990,7 +1999,7 @@ function netRemote(id,d){
   if(!d||Date.now()-(d.t||0)>45000){netGone(id);return}
   let a=NET.rem.get(id);
   if(!a){a=mkAv({remote:true,uid:id,name:d.nick,look:touch({...d.look}),perfil:d.perfil||[],room:d.room||'club',c:d.c,r:d.r,x:d.c,y:d.r,dir:d.dir||0,bub:hashCor(id)});a.lk0=JSON.stringify(d.look);NET.rem.set(id,a);AV.push(a);$('#online').textContent=AV.length}
-  a.seen=Date.now();a.name=d.nick;a.perfil=d.perfil||a.perfil;a.dj=!!d.dj;a.adm=!!d.adm;a.djOn=!!d.djOn;a.mic=!!d.mic;a.balde=!!d.balde;a.pid=d.pid;
+  a.seen=Date.now();a.name=d.nick;a.perfil=d.perfil||a.perfil;a.dj=!!d.dj;a.adm=!!d.adm;a.djOn=!!d.djOn;a.mic=!!d.mic;a.balde=!!d.balde;{const nov=(d.pede||0)!==(a.pede||0)||(a.pid&&d.pid!==a.pid);a.pede=d.pede||0;if(nov&&NET.calls.has(id)){try{NET.calls.get(id).close()}catch(e){}NET.calls.delete(id);djT=-99}}a.pid=d.pid;
   const lk=JSON.stringify(d.look);if(lk!==a.lk0){a.look=touch({...d.look});a.lk0=lk}
   if((a.room||'club')!==d.room)Object.assign(a,{room:d.room,c:d.c,r:d.r,x:d.c,y:d.r,path:[],prog:0,sit:null,act:null,pendAct:null});
   const dest=a.path.length?a.path[a.path.length-1]:[a.c,a.r];
@@ -2009,12 +2018,24 @@ function netHost(){if(!NET.uid)return false;let m=NET.uid;for(const id of NET.re
 /* o som do DJ vai pra todo mundo (WebRTC, igual o SimasTelas) */
 function netHear(st,c){
   initAudio();if(NET.rx){try{NET.rx.src.disconnect();NET.rx.el.pause()}catch(e){}}
-  const el=new Audio();el.srcObject=st;el.muted=true;el.play().catch(()=>{});const src=AC.createMediaStreamSource(st);src.connect(anaM);NET.rx={el,src};
+  const el=new Audio();el.srcObject=st;el.muted=true;el.play().catch(()=>{});const src=AC.createMediaStreamSource(st);src.connect(anaM);NET.rx={el,src,st,c,t:T};
   c.on('close',()=>{if(NET.rx&&NET.rx.el===el){try{src.disconnect()}catch(e){}NET.rx=null}});
 }
 let djT=0;
+const pcRuim=c=>{const pc=c&&c.peerConnection;if(!pc)return false;const s=pc.connectionState||pc.iceConnectionState;return s==='failed'||s==='closed'||s==='disconnected'};
+let ouvT=0;
+function netOuveTick(){
+  if(T-ouvT<3||!NET.peer)return;ouvT=T;
+  const dj=[...NET.rem.values()].find(a=>a.djOn&&a.pid);
+  const rx=NET.rx,ok=rx&&rx.st&&rx.st.active&&!pcRuim(rx.c)&&rx.st.getAudioTracks().some(t=>t.readyState==='live');
+  if(!dj||ok){NET.semSom=0;return}
+  if(rx&&T-rx.t<6)return;
+  NET.semSom=(NET.semSom||0)+3;
+  if(NET.semSom>=6&&T-(NET.pedeT||-99)>10){NET.pedeT=T;NET.pede=(NET.pede||0)+1;if(NET.peer.disconnected&&!NET.peer.destroyed){try{NET.peer.reconnect()}catch(e){}}netPres(true)}
+}
 function netDJTick(){
   if(T-djT<3||!NET.peer||!msd)return;djT=T;
+  for(const[id,c]of [...NET.calls]){if(pcRuim(c)){c.ruim=c.ruim||T;if(T-c.ruim>5){try{c.close()}catch(e){}NET.calls.delete(id)}}else c.ruim=0}
   if(micOn)NET.micT=T;
   if((music||micOn||!$('#cdj').hidden||T-(NET.micT||-99)<600)&&me&&me.dj){for(const[id,a]of NET.rem){if(!a.pid||NET.calls.has(id))continue;try{const c=NET.peer.call(a.pid,msd.stream);NET.calls.set(id,c);c.on('close',()=>NET.calls.delete(id));c.on('error',()=>NET.calls.delete(id))}catch(e){}}}
   else if(NET.calls.size){for(const c of NET.calls.values())try{c.close()}catch(e){}NET.calls.clear()}
