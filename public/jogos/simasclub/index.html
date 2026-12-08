@@ -8,7 +8,7 @@
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796707044">
+<meta name="build" content="1796707224">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2157,8 +2157,8 @@ function compraTab(id){
   if(id==='narg'){const us=nargUsado();if(me.narg&&me.narg.ate>Date.now())return toast('teu narguilé já tá na mesinha, é só clicar nele');
     const livre=MESAS.map((_,i)=>i).filter(i=>!us.has(i));if(!livre.length)return toast('as mesinhas tão tudo com narguilé, espera vagar');}
   const entrega=()=>{latir();
-    if(id==='cig'){me.drink=null;me.fuma={k:'cig',c:'',t0:T,ate:T+45};say(me,pick(['cigarrinho blessed na mão','abençoado demais','um tragadinho só']))}
-    else if(id==='vape'){me.drink=null;let c=pick(VAPE_COR);if(me.vapeCor)while(c===me.vapeCor)c=pick(VAPE_COR);me.vapeCor=c;me.fuma={k:'vape',c,t0:T,ate:T+70};say(me,pick(['vape de sabor surpresa','olha a cor dessa fumaça','modo nuvem ativado']))}
+    if(id==='cig'){me.drink=null;me.fuma={k:'cig',c:'',t0:T,ate:T+120};say(me,pick(['cigarrinho blessed na mão','abençoado demais','um tragadinho só']))}
+    else if(id==='vape'){me.drink=null;let c=pick(VAPE_COR);if(me.vapeCor)while(c===me.vapeCor)c=pick(VAPE_COR);me.vapeCor=c;me.fuma={k:'vape',c,t0:T,ate:T+120};say(me,pick(['vape de sabor surpresa','olha a cor dessa fumaça','modo nuvem ativado']))}
     else{const us=nargUsado(),livre=MESAS.map((_,i)=>i).filter(i=>!us.has(i));if(!livre.length)return toast('pegaram a última mesinha');const i=pick(livre);me.narg={i,ate:Date.now()+10*60e3};toast('teu narguilé tá na mesinha · clica nele pra fumar');say(me,'narguilé na mesa, cola galera')}
     if(NET)netPres(true)};
   const spots=[[17,11],[16,10],[15,10],[14,11],[17,10]].filter(([c,r])=>!taken(c,r,me));
