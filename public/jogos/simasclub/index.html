@@ -8,7 +8,7 @@
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796708214">
+<meta name="build" content="1796708467">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1695,8 +1695,9 @@ async function ytPlay(it){
   try{await ytLoad()}catch(e){return blocked(it)}
   if(AMB.cur!==it)return;
   const ps=posGet(it),st=Math.floor(ps.t||0),vars={autoplay:1,controls:0,playsinline:1,disablekb:1,start:st};if(it.list){vars.listType='playlist';vars.list=it.list;vars.index=ps.idx||0}
-  if(!ytP){ytP=new YT.Player('ytbox',{width:320,height:180,videoId:it.v||undefined,playerVars:vars,events:{
-    onReady:()=>{ytP.setVolume(volPct());if(AMB.live)ytP.playVideo();else ytP.pauseVideo()},
+  if(!ytP){ytP=new YT.Player('ytbox',{width:320,height:180,videoId:it.list?undefined:(it.v||undefined),playerVars:vars,events:{
+    /* playlist: carrega pelo loadPlaylist (com videoId junto o YouTube ignora o índice e volta pra 1ª música) */
+    onReady:()=>{ytP.setVolume(volPct());const c=AMB.cur;if(c&&c.list&&AMB.kind==='yt'){const q=posGet(c);ytP.loadPlaylist({list:c.list,listType:'playlist',index:q.idx||0,startSeconds:Math.floor(q.t||0)})}if(AMB.live)ytP.playVideo();else ytP.pauseVideo()},
     onStateChange:e=>{if(AMB.kind!=='yt')return;if(e.data===1){AMB.tries=0;const d=ytP.getVideoData();if(d&&d.title){AMB.title=d.title;paintAmb()}if(!AMB.live)ytP.pauseVideo()}
       if(e.data===0){const pl=ytP.getPlaylist(),ci=ytP.getPlaylistIndex();if(pl&&pl.length>1&&AMB.shuf){ambIr(proxIdx(pl.length,ci,Math.floor(Date.now()/6e5)));return}if(!pl||ci>=pl.length-1)ambLoop()}},
     onError:()=>{if(AMB.kind==='yt'&&AMB.cur){AMB.cur.err='o YouTube não deixou tocar esse aqui';ambNext()}}}})}
