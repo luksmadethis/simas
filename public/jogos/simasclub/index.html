@@ -8,7 +8,7 @@
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796698554">
+<meta name="build" content="1796702187">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1930,6 +1930,7 @@ async function setMic(on){
   if(on&&!MIC){try{await micInit()}catch(e){toast('não deu pra usar o microfone (libera o mic no navegador)');return}}
   micOn=on;if(MIC)MIC.g.gain.setTargetAtTime(on?1:0,AC.currentTime,.03);$('#cdjmic').classList.toggle('on',on);
   if(on&&!NET)toast('mic ligado · no site a balada toda escuta');
+  if(on&&NET){const novo=[...NET.rem.values()].some(a=>a.pid&&!NET.calls.has(a.uid));djT=-99;netDJTick();if(novo)toast('conectando o mic com a galera... na próxima vez já sai na hora')}
 }
 $('#cdjmic').onclick=()=>setMic(!micOn);
 addEventListener('keydown',e=>{if((e.key==='v'||e.key==='V')&&!e.repeat&&me&&me.dj&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();setMic(true)}});
@@ -2015,7 +2016,7 @@ let djT=0;
 function netDJTick(){
   if(T-djT<3||!NET.peer||!msd)return;djT=T;
   if(micOn)NET.micT=T;
-  if((music||micOn||T-(NET.micT||-99)<40)&&me&&me.dj){for(const[id,a]of NET.rem){if(!a.pid||NET.calls.has(id))continue;try{const c=NET.peer.call(a.pid,msd.stream);NET.calls.set(id,c);c.on('close',()=>NET.calls.delete(id));c.on('error',()=>NET.calls.delete(id))}catch(e){}}}
+  if((music||micOn||!$('#cdj').hidden||T-(NET.micT||-99)<600)&&me&&me.dj){for(const[id,a]of NET.rem){if(!a.pid||NET.calls.has(id))continue;try{const c=NET.peer.call(a.pid,msd.stream);NET.calls.set(id,c);c.on('close',()=>NET.calls.delete(id));c.on('error',()=>NET.calls.delete(id))}catch(e){}}}
   else if(NET.calls.size){for(const c of NET.calls.values())try{c.close()}catch(e){}NET.calls.clear()}
 }
 function netLeave(sair){
