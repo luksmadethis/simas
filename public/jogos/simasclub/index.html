@@ -8,7 +8,7 @@
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796707773">
+<meta name="build" content="1796708023">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1392,7 +1392,7 @@ function hero(){
   g.drawImage(emo('pista'),0,2,30,30);g.drawImage(emo('d:monster'),128,0,26,32);g.drawImage(emo('b10'),132,60,24,24);
 }
 /* ---------- CDJ ---------- */
-let roomHi=null,roomMid=null,roomCv=null,roomWet=null,msd=null,roomLP=null,roomG=null,sfx=null,NB=null,MUF=false,lvlOn=false,AC=null,master,listen,anaM,lvl=0,music=false,xf=.5,auto=null,npKey='',usb=[],uid=0;
+let roomLow=null,roomHi=null,roomMid=null,roomCv=null,roomWet=null,msd=null,roomLP=null,roomG=null,sfx=null,NB=null,MUF=false,lvlOn=false,AC=null,master,listen,anaM,lvl=0,music=false,xf=.5,auto=null,npKey='',usb=[],uid=0;
 const DK=[0,1].map(i=>({i,t:null,bpm:0,off:0,rate:0,nudge:0,cue:0,fader:1,keylock:false,taps:[],echo:false,rev:false,fxa:.5}));
 let IR=null;
 const fmt=t=>{if(!isFinite(t)||t<0)t=0;const m=Math.floor(t/60),s=Math.floor(t%60);return m+':'+String(s).padStart(2,'0')};
@@ -1405,10 +1405,11 @@ function initAudio(){
   msd=AC.createMediaStreamDestination();master.connect(msd);master.connect(anaM);
   /* banheiro: agudo no mínimo, médio no máximo, grave normal + reverb de azulejo (na balada tudo neutro) */
   roomHi=AC.createBiquadFilter();roomHi.type='highshelf';roomHi.frequency.value=3200;roomHi.gain.value=0;
+  roomLow=AC.createBiquadFilter();roomLow.type='lowshelf';roomLow.frequency.value=180;roomLow.gain.value=0;
   roomMid=AC.createBiquadFilter();roomMid.type='peaking';roomMid.frequency.value=1100;roomMid.Q.value=.8;roomMid.gain.value=0;
-  roomCv=AC.createConvolver();{const n=Math.floor(AC.sampleRate*1.4),ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const b=ir.getChannelData(c);for(let k=0;k<n;k++)b[k]=(Math.random()*2-1)*Math.pow(1-k/n,3.2)*(k<AC.sampleRate*.012?.2:1)}roomCv.buffer=ir}
+  roomCv=AC.createConvolver();{const n=Math.floor(AC.sampleRate*2.4),ir=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const b=ir.getChannelData(c);for(let k=0;k<n;k++)b[k]=(Math.random()*2-1)*Math.pow(1-k/n,2.4)*(k<AC.sampleRate*.012?.2:1)}roomCv.buffer=ir}
   roomWet=AC.createGain();roomWet.gain.value=0;
-  anaM.connect(roomHi);roomHi.connect(roomMid);roomMid.connect(roomLP);roomLP.connect(roomG);roomMid.connect(roomCv);roomCv.connect(roomWet);roomWet.connect(roomG);roomG.connect(listen);sfx.connect(listen);listen.connect(AC.destination);
+  anaM.connect(roomLow);roomLow.connect(roomHi);roomHi.connect(roomMid);roomMid.connect(roomLP);roomLP.connect(roomG);roomMid.connect(roomCv);roomCv.connect(roomWet);roomWet.connect(roomG);roomG.connect(listen);sfx.connect(listen);listen.connect(AC.destination);
   NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);{const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}setTimeout(()=>muffle(MUF),0);
   for(const d of DK){
     d.el=new Audio();d.el.preload='auto';
@@ -1624,7 +1625,7 @@ function cdjTick(dt){
 /* ---------- som ambiente (toca quando não tem DJ) ---------- */
 const AMB={q:LS.get('simasclub-amb',[]),i:LS.get('simasclub-ambi',0),fx:LS.get('simasclub-ambfx',true),on:false,paused:false,live:false,cur:null,kind:'',title:'',tries:0};
 let ambIn=null,ambFxN=null,crowdG=null,synth=null,ytP=null,ytApi=null,scApi=null,scW=null,audioAmb=null;
-const volPct=()=>Math.round(+$('#vol').value*100*(MUF?.3:1));
+const volPct=()=>Math.round(+$('#vol').value*100*(MUF?.7:1));
 const saveAmb=()=>{if(NET){if(me&&me.dj)NET.fs.collection('clubEstado').doc('som').set({q:AMB.q.filter(x=>x.type!=='file').map(({err,...x})=>x),i:AMB.i,paused:AMB.paused,fx:AMB.fx,shuf:!!AMB.shuf,cmd:AMB.cmd||null}).catch(()=>{});return}LS.set('simasclub-amb',AMB.q.filter(x=>x.type!=='file'||x.fixo).map(({err,...x})=>x));LS.set('simasclub-ambi',AMB.i)};
 const SET_PADRAO={id:'suga02',type:'file',fixo:true,title:'Set do Suga #02 · Bruno Suga',parts:['set-suga-02-a.mp3','set-suga-02-b.mp3'],pd:[1924.049,1924.075]};
 if(NET){AMB.q=[];AMB.i=0}else if(!LS.get('simasclub-semsuga',false)&&!AMB.q.some(x=>x.id==='suga02'))AMB.q.unshift({...SET_PADRAO});
@@ -1826,7 +1827,7 @@ const hiss=d=>noiseFx(d,'highpass',3000,1500,.18);
 const pss=d=>noiseFx(d,'bandpass',3800,3200,.07,3);
 const water=d=>noiseFx(d,'highpass',1800,2400,.09);
 function plop(){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(420,t);o.frequency.exponentialRampToValueAtTime(70,t+.18);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(sfx);o.start(t);o.stop(t+.3)}
-function muffle(on){MUF=on;if(!roomLP)return;const t=AC.currentTime;roomLP.frequency.setTargetAtTime(22000,t,.15);roomHi.gain.setTargetAtTime(on?-30:0,t,.15);roomMid.gain.setTargetAtTime(on?12:0,t,.15);roomWet.gain.setTargetAtTime(on?.55:0,t,.15);roomG.gain.setTargetAtTime(on?.45:1,t,.15);try{ytP&&ytP.setVolume&&ytP.setVolume(volPct());scW&&scW.setVolume(volPct())}catch(e){}}
+function muffle(on){MUF=on;if(!roomLP)return;const t=AC.currentTime;roomLP.frequency.setTargetAtTime(22000,t,.15);roomLow.gain.setTargetAtTime(on?7:0,t,.15);roomHi.gain.setTargetAtTime(on?-30:0,t,.15);roomMid.gain.setTargetAtTime(on?12:0,t,.15);roomWet.gain.setTargetAtTime(on?1.1:0,t,.15);roomG.gain.setTargetAtTime(on?.72:1,t,.15);try{ytP&&ytP.setVolume&&ytP.setVolume(volPct());scW&&scW.setVolume(volPct())}catch(e){}}
 
 /* ---------- banheiros ---------- */
 const FXP=[];
