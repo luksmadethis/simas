@@ -8,7 +8,7 @@
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796706832">
+<meta name="build" content="1796707044">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -183,6 +183,7 @@ button{font:inherit;cursor:pointer}
     </div>
     <div class="admb" id="at-som" hidden>
       <div class="ambnow"><div><b id="ambt">desligado</b><small id="ambs">liga sozinho no primeiro clique</small></div><button class="pri" id="ambSkip">Pular set</button><button class="lite" id="ambPause">Pausar</button></div>
+      <div class="ambrow"><button class="lite" id="ambProx">⏭ Próxima música</button><button class="lite" id="ambShuf">🔀 Aleatório: desligado</button><small>Próxima música e aleatório valem dentro da playlist (YouTube ou SoundCloud). Pular set vai pro próximo da fila.</small></div>
       <label class="chk"><input type="checkbox" id="ambFx"> Efeito de balada (som de pista + galera ao fundo)</label>
       <form id="ambF" class="ambrow"><input id="ambUrl" placeholder="Cola o link do YouTube, playlist do YouTube ou SoundCloud" autocomplete="off"><input id="ambNome" maxlength="60" placeholder="Nome pra identificar (opcional)" autocomplete="off"><button class="pri go">Adicionar</button></form>
       <div class="ambrow"><label class="ub2" id="ambFileL">+ Arquivo de set<input type="file" id="ambFile" accept="audio/*" multiple hidden></label><small>Quando um set acaba, ele começa de novo do início. Só troca se tu clicar em Pular set ou Tocar outro. Com a fila vazia fica em silêncio.</small></div>
@@ -687,7 +688,7 @@ const G=[];for(let c=0;c<COLS;c++){G[c]=[];for(let r=0;r<ROWS;r++)G[c][r]='f'}
 const set=(l,v)=>l.forEach(([c,r])=>G[c][r]=v);
 set([[0,0],[0,1],[0,2],[0,3],[0,4],[0,5],[1,1],[1,2],[1,3],[1,4],[1,5],[3,2],[11,2],[4,0],[10,0],[6,1],[7,1],[8,1],[12,1],[1,7],[0,9],[12,5],[12,8],[13,6],[16,5],[16,9],[19,0],[19,11],[17,0]],'b');
 set([[5,0],[6,0],[7,0],[8,0],[9,0],[4,1],[5,1],[9,1],[10,1]],'d');
-set([[0,11],[1,11]],'b');
+set([[15,11],[16,11]],'b');
 const SEATS=[];
 for(let r=1;r<=5;r++)SEATS.push({c:2,r,h:10,dir:3});
 for(let c=11;c<=13;c++)SEATS.push({c,r:0,h:8,dir:1});
@@ -843,7 +844,7 @@ F(0,8,g=>box(g,.05,8.82,.9,.18,13,SOF,0),.02);
 const ctab=(c,r)=>F(c,r,g=>{box(g,c+.45,r+.45,.1,.1,6,POL,0);box(g,c+.2,r+.2,.6,.6,2,GLA,6);const[x,y]=topc(c+.5,r+.5,8);R(g,x-3,y-4,2,4,'#d6f7ff');R(g,x-3,y-2,2,2,'#ff7f50');R(g,x+2,y-6,2,6,'#ffd32a');R(g,x+2,y-8,1,2,'#ffd32a')});
 ctab(12,1);ctab(1,7);
 [[12,5],[12,8],[16,5],[16,9]].forEach(([c,r])=>F(c,r,g=>{box(g,c+.45,r+.45,.1,.1,20,DRK,0);box(g,c+.15,r+.15,.7,.7,2,WHT,20);const[x,y]=topc(c+.5,r+.5,22);R(g,x-2,y-5,2,5,'#d6f7ff');R(g,x-2,y-3,2,3,'#a3e048');R(g,x+2,y-4,3,1,'#fd79a8');R(g,x+3,y-3,1,3,'#fd79a8')}));
-F(0,11,g=>drawCasinha(g));F(1,11,g=>drawDog(g));
+F(15,11,g=>drawCasinha(g));F(16,11,g=>drawDog(g));
 [[12,5],[12,8],[16,5],[16,9]].forEach(([c,r],i)=>F(c,r,g=>drawNarg(g,i,c,r),.02));
 [[0,9],[13,6],[19,0],[19,11]].forEach(([c,r])=>F(c,r,g=>{box(g,c+.3,r+.3,.4,.4,8,POT,0);const[x,y]=topc(c+.5,r+.5,8);
   [[-5,-14,4,8,'#1e8f3a'],[1,-16,5,10,'#27ae60'],[-2,-20,5,8,'#2ecc71'],[-7,-9,4,5,'#27ae60'],[3,-10,4,6,'#1e8f3a'],[-1,-24,3,5,'#7bed9f']].forEach(([dx,dy,w,h,c2])=>R(g,x+dx,y+dy,w,h,c2))}));
@@ -1618,7 +1619,7 @@ function cdjTick(dt){
 const AMB={q:LS.get('simasclub-amb',[]),i:LS.get('simasclub-ambi',0),fx:LS.get('simasclub-ambfx',true),on:false,paused:false,live:false,cur:null,kind:'',title:'',tries:0};
 let ambIn=null,ambFxN=null,crowdG=null,synth=null,ytP=null,ytApi=null,scApi=null,scW=null,audioAmb=null;
 const volPct=()=>Math.round(+$('#vol').value*100*(MUF?.3:1));
-const saveAmb=()=>{if(NET){if(me&&me.dj)NET.fs.collection('clubEstado').doc('som').set({q:AMB.q.filter(x=>x.type!=='file').map(({err,...x})=>x),i:AMB.i,paused:AMB.paused,fx:AMB.fx}).catch(()=>{});return}LS.set('simasclub-amb',AMB.q.filter(x=>x.type!=='file'||x.fixo).map(({err,...x})=>x));LS.set('simasclub-ambi',AMB.i)};
+const saveAmb=()=>{if(NET){if(me&&me.dj)NET.fs.collection('clubEstado').doc('som').set({q:AMB.q.filter(x=>x.type!=='file').map(({err,...x})=>x),i:AMB.i,paused:AMB.paused,fx:AMB.fx,shuf:!!AMB.shuf,cmd:AMB.cmd||null}).catch(()=>{});return}LS.set('simasclub-amb',AMB.q.filter(x=>x.type!=='file'||x.fixo).map(({err,...x})=>x));LS.set('simasclub-ambi',AMB.i)};
 const SET_PADRAO={id:'suga02',type:'file',fixo:true,title:'Set do Suga #02 · Bruno Suga',parts:['set-suga-02-a.mp3','set-suga-02-b.mp3'],pd:[1924.049,1924.075]};
 if(NET){AMB.q=[];AMB.i=0}else if(!LS.get('simasclub-semsuga',false)&&!AMB.q.some(x=>x.id==='suga02'))AMB.q.unshift({...SET_PADRAO});
 /* posição do set: hoje fica no navegador; no site vai pro Firestore (doc club/som) e quem entrar continua do mesmo ponto */
@@ -1688,7 +1689,7 @@ async function ytPlay(it){
   if(!ytP){ytP=new YT.Player('ytbox',{width:320,height:180,videoId:it.v||undefined,playerVars:vars,events:{
     onReady:()=>{ytP.setVolume(volPct());if(AMB.live)ytP.playVideo();else ytP.pauseVideo()},
     onStateChange:e=>{if(AMB.kind!=='yt')return;if(e.data===1){AMB.tries=0;const d=ytP.getVideoData();if(d&&d.title){AMB.title=d.title;paintAmb()}if(!AMB.live)ytP.pauseVideo()}
-      if(e.data===0){const pl=ytP.getPlaylist();if(!pl||ytP.getPlaylistIndex()>=pl.length-1)ambLoop()}},
+      if(e.data===0){const pl=ytP.getPlaylist(),ci=ytP.getPlaylistIndex();if(pl&&pl.length>1&&AMB.shuf){ambIr(proxIdx(pl.length,ci,Math.floor(Date.now()/6e5)));return}if(!pl||ci>=pl.length-1)ambLoop()}},
     onError:()=>{if(AMB.kind==='yt'&&AMB.cur){AMB.cur.err='o YouTube não deixou tocar esse aqui';ambNext()}}}})}
   else if(it.list)ytP.loadPlaylist({list:it.list,listType:'playlist',index:ps.idx||0,startSeconds:st});else ytP.loadVideoById({videoId:it.v,startSeconds:st});
   AMB.kind='yt';paintAmb();
@@ -1701,7 +1702,7 @@ async function scPlay(it){
   scW=SC.Widget(fr);const E=SC.Widget.Events;
   scW.bind(E.READY,()=>{scW.setVolume(volPct());const ps=posGet(it);if(ps.idx)scW.skip(ps.idx);if(ps.t>1)setTimeout(()=>scW.seekTo(ps.t*1000),400);AMB.live?scW.play():scW.pause();scW.getCurrentSound(x=>{if(x&&x.title){AMB.title=x.title;paintAmb()}})});
   scW.bind(E.PLAY,()=>{AMB.tries=0;scW.getCurrentSound(x=>{if(x&&x.title){AMB.title=x.title;paintAmb()}})});
-  scW.bind(E.FINISH,()=>scW.getCurrentSoundIndex(i=>scW.getSounds(ss=>{if(!ss||i>=ss.length-1)ambLoop()})));
+  scW.bind(E.FINISH,()=>scW.getCurrentSoundIndex(i=>scW.getSounds(ss=>{if(ss&&ss.length>1&&AMB.shuf){ambIr(proxIdx(ss.length,i||0,Math.floor(Date.now()/6e5)));return}if(!ss||i>=ss.length-1)ambLoop()})));
   scW.bind(E.ERROR,()=>{it.err='o SoundCloud não deixou tocar esse';ambNext()});
   AMB.kind='sc';paintAmb();
 }
@@ -1722,6 +1723,16 @@ function ambPlay(keepTries){
     else if(it.type==='yt')ytPlay(it);else scPlay(it)}
   if(!AMB.live)ambHold();ambFx();paintAmb();
 }
+/* próxima música dentro da playlist e aleatório (o número da música vai no clubEstado/som pra todo mundo pular junto) */
+function ambLen(cb){try{if(AMB.kind==='yt'&&ytP&&ytP.getPlaylist){const pl=ytP.getPlaylist();return cb(pl?pl.length:1,Math.max(0,ytP.getPlaylistIndex()))}
+  if(AMB.kind==='sc'&&scW)return scW.getSounds(ss=>scW.getCurrentSoundIndex(i=>cb((ss||[]).length||1,i||0)))}catch(e){}cb(1,0)}
+const seedRnd=v=>{let h=2166136261;for(const ch of String(v))h=Math.imul(h^ch.charCodeAt(0),16777619);return(h>>>0)/4294967296};
+function proxIdx(len,cur,sal){if(len<=1)return 0;if(!AMB.shuf)return(cur+1)%len;const n=Math.floor(seedRnd((AMB.cur&&AMB.cur.id)+':'+cur+':'+sal)*(len-1));return n>=cur?n+1:n}
+function ambIr(n){const it=AMB.cur;if(!it)return;posSet({id:it.id,t:0,idx:n});
+  try{if(AMB.kind==='yt'&&ytP){if(it.list)ytP.playVideoAt(n);else{ytP.seekTo(0,true);ytP.playVideo()}}else if(AMB.kind==='sc'&&scW)scW.skip(n)}catch(e){}}
+$('#ambProx').onclick=()=>{if(!me||!me.dj||!AMB.cur)return;ambLen((len,cur)=>{if(len<=1)return toast('esse aqui não é playlist');const n=proxIdx(len,cur,Date.now());
+  AMB.cmd={n,t:Date.now(),id:AMB.cur.id};AMB.lastCmd=AMB.cmd.t;saveAmb();ambIr(n);toast(AMB.shuf?'música aleatória':'próxima música')})};
+$('#ambShuf').onclick=()=>{if(!me||!me.dj)return;AMB.shuf=!AMB.shuf;saveAmb();paintAmb();toast(AMB.shuf?'aleatório ligado':'aleatório desligado')};
 /* o set acabou: volta pro começo dele mesmo (só troca se o DJ/ADM pular ou escolher outro) */
 function ambLoop(){const it=AMB.cur;if(!it)return ambNext();posSet({id:it.id,t:0,idx:0});
   try{if(AMB.kind==='yt'&&ytP){if(it.list)ytP.playVideoAt(0);else{ytP.seekTo(0,true);ytP.playVideo()}return}
@@ -1734,6 +1745,8 @@ function paintAmb(){
   $('#ambt').textContent=AMB.on?((AMB.cur&&AMB.cur.nome)||AMB.title||'...'):'desligado';
   $('#ambs').textContent=!AMB.on?'liga sozinho no primeiro clique':(AMB.kind?({file:'arquivo',yt:'YouTube',sc:'SoundCloud'}[AMB.kind]+' · '+(AMB.live?'tocando':music?'pausado: tem DJ tocando na cabine':'pausado')):'cola um link ou sobe um arquivo de set abaixo');
   $('#ambPause').textContent=AMB.paused?'Tocar':'Pausar';
+  $('#ambShuf').textContent=AMB.shuf?'🔀 Aleatório: ligado':'🔀 Aleatório: desligado';$('#ambShuf').classList.toggle('go',!!AMB.shuf);
+  $('#ambProx').disabled=!(AMB.cur&&((AMB.kind==='yt'&&AMB.cur.list)||AMB.kind==='sc'));
   const ol=$('#ambl');ol.innerHTML='';
   AMB.q.forEach((it,k)=>{const li=document.createElement('li');if(AMB.cur===it)li.className='cur';
     const ti=document.createElement('div');ti.className='ti';const b=document.createElement('b'),sm=document.createElement('small');b.textContent=(k+1)+'. '+(it.nome||it.title);
@@ -2003,7 +2016,8 @@ function netJoin(){
     if(id==='galera'){GED=d.ed||{};aplicaGed()}
     if(id==='bots'){const L=d.lista||[],ids=new Set(L.map(b=>b.id));for(const a of [...AV])if(a.custom&&!ids.has(a.bid))gone(a);for(const b of L){const a=AV.find(x=>x.custom&&x.bid===b.id);if(!a)spawnBot(b,true);else{if(!!a.dj!==!!b.dj)setDJ(a,!!b.dj,true);a.name=b.name;a.lines=b.lines||undefined;const lk=JSON.stringify(b.look);if(lk!==a.lk0){a.look=touch({...b.look});a.lk0=lk}}}}
     if(id==='pos'){NET.pos=d}
-    if(id==='som'){const curId=AMB.cur&&AMB.cur.id;AMB.q=d.q||[];AMB.paused=!!d.paused;AMB.fx=d.fx!==false;
+    if(id==='som'){const curId=AMB.cur&&AMB.cur.id;AMB.q=d.q||[];AMB.paused=!!d.paused;AMB.fx=d.fx!==false;AMB.shuf=!!d.shuf;
+      if(d.cmd&&d.cmd.t!==AMB.lastCmd){AMB.lastCmd=d.cmd.t;if(Date.now()-d.cmd.t<15000&&AMB.cur&&d.cmd.id===AMB.cur.id)ambIr(d.cmd.n)}
       const pi=NET.pos?AMB.q.findIndex(x=>x.id===NET.pos.id):-1;AMB.i=pi>=0?pi:(d.i||0);if(AMB.i>=AMB.q.length)AMB.i=0;
       const now=AMB.q[AMB.i];if(AMB.on&&((now&&now.id)!==curId))ambPlay();ambFx();paintAmb()}}));
   $('#ambFileL').hidden=true;
@@ -2101,13 +2115,13 @@ const NARG_B64='SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//Nw
 const MESAS=[[12,5],[12,8],[16,5],[16,9]];
 const DOGC={bark:0,falas:['au au','AU!','auuuu','rrrr au','*abana o rabo*']};
 function drawCasinha(g){
-  const W=K('#c9c1b2','#aea696','#958d7e','#ddd6c8');box(g,.08,11.1,.8,.8,15,W,0);
-  const R2=K('#8a8070','#766d5f','#625a4e','#a39886');box(g,.02,11.04,.92,.92,3,R2,15);
-  const[x,y]=P(.48,11.92);for(let k=0;k<8;k++)R(g,x-4,y-11+k,8,1,'#2a241d');R(g,x-3,y-12,6,1,'#2a241d');R(g,x-2,y-13,4,1,'#2a241d');
+  const W=K('#c9c1b2','#aea696','#958d7e','#ddd6c8');box(g,15.08,11.1,.8,.8,15,W,0);
+  const R2=K('#8a8070','#766d5f','#625a4e','#a39886');box(g,15.02,11.04,.92,.92,3,R2,15);
+  const[x,y]=P(15.48,11.92);for(let k=0;k<8;k++)R(g,x-4,y-11+k,8,1,'#2a241d');R(g,x-3,y-12,6,1,'#2a241d');R(g,x-2,y-13,4,1,'#2a241d');
   [[ -9,-6],[ -6,-9],[5,-4]].forEach(([dx,dy])=>R(g,x+dx,y+dy,3,1,'#b7ae9e'));
 }
 function drawDog(g){
-  const[x,y]=P(1.5,11.5),w=Math.round(Math.sin(T*14)*2),pa=Math.floor(T*5)%2,BL='#1f1a17',BR='#4a3a2a',TN='#b8773a',TL='#d39a5c';
+  const[x,y]=P(16.5,11.5),w=Math.round(Math.sin(T*14)*2),pa=Math.floor(T*5)%2,BL='#1f1a17',BR='#4a3a2a',TN='#b8773a',TL='#d39a5c';
   g.fillStyle='rgba(0,0,0,.25)';R(g,x-9,y-1,18,2,'rgba(0,0,0,.25)');
   R(g,x+6,y-21+w,2,3,BR);R(g,x+7,y-24+w*1.5|0,2,4,BR);R(g,x+8,y-26+w*2|0,2,3,'#2e241b');
   ell(g,x+1,y-12,8,6,BR);ell(g,x+1,y-13,7,5,BL);R(g,x-4,y-14,4,6,TN);
@@ -2147,9 +2161,9 @@ function compraTab(id){
     else if(id==='vape'){me.drink=null;let c=pick(VAPE_COR);if(me.vapeCor)while(c===me.vapeCor)c=pick(VAPE_COR);me.vapeCor=c;me.fuma={k:'vape',c,t0:T,ate:T+70};say(me,pick(['vape de sabor surpresa','olha a cor dessa fumaça','modo nuvem ativado']))}
     else{const us=nargUsado(),livre=MESAS.map((_,i)=>i).filter(i=>!us.has(i));if(!livre.length)return toast('pegaram a última mesinha');const i=pick(livre);me.narg={i,ate:Date.now()+10*60e3};toast('teu narguilé tá na mesinha · clica nele pra fumar');say(me,'narguilé na mesa, cola galera')}
     if(NET)netPres(true)};
-  const spots=[[2,11],[1,10],[2,10],[0,10]].filter(([c,r])=>!taken(c,r,me));
+  const spots=[[17,11],[16,10],[15,10],[14,11],[17,10]].filter(([c,r])=>!taken(c,r,me));
   if(spots.some(([c,r])=>me.c===c&&me.r===r&&!me.path.length))return entrega();
-  for(const[c,r]of spots)if(walkThen(c,r,()=>{me.dir=dirOf(1-c,11-r);setTimeout(entrega,350)}))return toast('indo no Cachorro audição...');
+  for(const[c,r]of spots)if(walkThen(c,r,()=>{me.dir=dirOf(16-c,11-r);setTimeout(entrega,350)}))return toast('indo no Cachorro audição...');
   entrega();
 }
 function drawNarg(g,i,c,r){
