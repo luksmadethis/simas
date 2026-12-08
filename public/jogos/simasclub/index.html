@@ -8,7 +8,7 @@
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796709156">
+<meta name="build" content="1796709434">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1610,7 +1610,7 @@ function cdjTick(dt){
   let np=null;
   if(AC){let bg=.04;for(const d of DK)if(d.t&&!d.el.paused){const g=d.fader*d.fader*xg(d.i);if(g>bg){bg=g;np=d}}}
   music=!!np&&(master?master.gain.value>0:true);const djAny=music||(NET&&netRemoteDJ());
-  lvlOn=djAny||(AMB.live&&AMB.kind==='file');if(AMB.on){posTick();ytVigia()}if(NET){netDJTick();netOuveTick()}
+  lvlOn=djAny||(AMB.live&&AMB.kind==='file');if(AMB.on)posTick();if(NET){netDJTick();netOuveTick()}
   if(AMB.on){const want=!djAny&&!ambPausa();if(want!==AMB.live){AMB.live=want;want?ambResume():ambHold();paintAmb()}}
   if(lvlOn&&anaM){const b=new Uint8Array(anaM.frequencyBinCount);anaM.getByteFrequencyData(b);let s=0;for(let i=1;i<7;i++)s+=b[i];lvl=lvl*.6+(s/6/255)*.4}else lvl*=.9;
   if(music&&np.bpm)beat=Math.max(0,(np.el.currentTime-np.off)*np.bpm/60);else if(AMB.live&&synth)beat=Math.max(0,(AC.currentTime-synth.t0)*124/60);else beat+=dt*BPM/60;
@@ -1633,20 +1633,8 @@ if(NET){AMB.q=[];AMB.i=0}else if(!LS.get('simasclub-semsuga',false)&&!AMB.q.some
 let posLast=0;
 const posGet=it=>{if(NET){const p=NET.pos;if(p&&p.id===it.id){const el=(Date.now()-p.at)/1000;return{id:it.id,t:p.t+(el<30?el:0),idx:p.idx||0}}return{id:it.id,t:0,idx:0}}const p=LS.get('simasclub-ambpos',null);return p&&p.id===it.id?p:{id:it.id,t:0,idx:0}};
 const posSet=p=>{Object.assign(p,{at:Date.now()});if(NET){if(netHost()){NET.pos=p;NET.fs.collection('clubEstado').doc('pos').set(p).catch(()=>{})}return}LS.set('simasclub-ambpos',p)};
-let vigT=0;
-function ytVigia(){
-  if(T-vigT<2)return;vigT=T;
-  if(!AMB.live||AMB.kind!=='yt'||!ytP||!ytP.getPlayerState||T-(AMB.loadT||0)<6){AMB.ytPar=0;return}
-  const st=ytP.getPlayerState();if(st===1||st===3||st===0){AMB.ytPar=0;return}
-  AMB.ytPar=(AMB.ytPar||0)+2;
-  try{if(AMB.ytPar===4||AMB.ytPar===8)ytP.playVideo();
-    else if(AMB.ytPar===12){const c=AMB.cur;if(c&&c.list)ytP.loadPlaylist({list:c.list,listType:'playlist',index:Math.max(0,ytP.getPlaylistIndex())});else if(c&&c.v)ytP.loadVideoById(c.v)}
-    else if(AMB.ytPar===20){const c=AMB.cur;if(c&&c.list)ytP.loadPlaylist({list:c.list,listType:'playlist',index:0});AMB.ytPar=0}}catch(e){}
-}
 function posTick(){
   if(!AMB.live||!AMB.cur||T-posLast<4)return;posLast=T;const it=AMB.cur;
-  if(NET&&!NET.posOk)return;if(T-(AMB.loadT||0)<8)return;
-  if(AMB.kind==='yt'&&(!ytP||!ytP.getPlayerState||ytP.getPlayerState()!==1||(it.list&&ytP.getPlaylistIndex()<0)))return;
   try{
     if(AMB.kind==='file'&&audioAmb&&!audioAmb.paused){const pd=it.pd||[];let t=audioAmb.currentTime;for(let k=0;k<(AMB.part||0);k++)t+=pd[k]||0;posSet({id:it.id,t,idx:0})}
     else if(AMB.kind==='yt'&&ytP&&ytP.getCurrentTime)posSet({id:it.id,t:ytP.getCurrentTime(),idx:ytP.getPlaylistIndex?Math.max(0,ytP.getPlaylistIndex()):0});
@@ -1704,8 +1692,9 @@ function blocked(it){it.err='esse tocador não abre aqui no artefato; no site fu
 async function ytPlay(it){
   try{await ytLoad()}catch(e){return blocked(it)}
   if(AMB.cur!==it)return;
-  const ps=posGet(it),st=Math.floor(ps.t||0),vars={autoplay:1,controls:0,playsinline:1,disablekb:1,start:st};if(it.list){vars.listType='playlist';vars.list=it.list;vars.index=ps.idx||0}
-  if(!ytP){ytP=new YT.Player('ytbox',{width:320,height:180,videoId:it.list?undefined:(it.v||undefined),playerVars:vars,events:{
+  /* playlist sempre começa da 1ª música (não usa posição salva: com índice salvo o YouTube parava de tocar ao reabrir) */
+  const ps=it.list?{t:0,idx:0}:posGet(it),st=Math.floor(ps.t||0),vars={autoplay:1,controls:0,playsinline:1,disablekb:1,start:st};if(it.list){vars.listType='playlist';vars.list=it.list;vars.index=0}
+  if(!ytP){ytP=new YT.Player('ytbox',{width:320,height:180,videoId:it.v||undefined,playerVars:vars,events:{
     onReady:()=>{ytP.setVolume(volPct());if(AMB.live)ytP.playVideo();else ytP.pauseVideo()},
     onStateChange:e=>{if(AMB.kind!=='yt')return;if(e.data===1){AMB.tries=0;const d=ytP.getVideoData();if(d&&d.title){AMB.title=d.title;paintAmb()}if(!AMB.live)ytP.pauseVideo()}
       if(e.data===0){const pl=ytP.getPlaylist(),ci=ytP.getPlaylistIndex();if(pl&&pl.length>1&&AMB.shuf){ambIr(proxIdx(pl.length,ci,Math.floor(Date.now()/6e5)));return}if(!pl||ci>=pl.length-1)ambLoop()}},
@@ -1727,7 +1716,7 @@ async function scPlay(it){
 }
 function ambStopAll(){synthStop();if(audioAmb)audioAmb.pause();try{if(ytP&&ytP.stopVideo)ytP.stopVideo()}catch(e){}try{if(scW)scW.pause()}catch(e){}$('#scbox').innerHTML='';scW=null}
 function ambPlay(keepTries){
-  if(!AMB.on)return;AMB.loadT=T;ambStopAll();if(!keepTries)AMB.tries=0;
+  if(!AMB.on)return;ambStopAll();if(!keepTries)AMB.tries=0;
   const it=AMB.q.length?AMB.q[AMB.i%AMB.q.length]:null;AMB.cur=it;
   if(!it){AMB.kind='';AMB.title='fila vazia'}
   else{AMB.title=it.title;
@@ -2029,16 +2018,16 @@ function netJoin(){
     sn.docChanges().forEach(ch=>{if(ch.type!=='added'||vistos.has(ch.doc.id))return;vistos.add(ch.doc.id);const d=ch.doc.data();if(d.uid===uid)return;const a=NET.rem.get(d.uid);if(a)say(a,d.txt,true)})});
   NET.u4=NET.fs.collection('clubCmd').doc(uid).onSnapshot(s=>{if(!s.exists)return;const d=s.data();s.ref.delete().catch(()=>{});if(!d.t||d.t<NET.joined-5000)return;
     if(d.tipo==='kick'){say(me,'fui expulso :(',true);netLeave(false);netFora('Tu foi kickado da balada por '+(d.por||'um ADM')+'.')}else{netLeave(false);netFora('Tu foi desconectado por '+(d.por||'um ADM')+'.')}});
-  NET.u5=NET.fs.collection('clubEstado').onSnapshot(sn=>{if(!sn.metadata.fromCache)setTimeout(()=>{NET.posOk=true},0);sn.docChanges().forEach(ch=>{const d=ch.doc.data(),id=ch.doc.id;
+  NET.u5=NET.fs.collection('clubEstado').onSnapshot(sn=>sn.docChanges().forEach(ch=>{const d=ch.doc.data(),id=ch.doc.id;
     if(id==='luz'){const sa=d.smokeAt||0;Object.assign(LFX,d);paintLuz();if(sa&&sa!==NET.lastSmoke&&Date.now()-sa<7000){NET.lastSmoke=sa;smokeUntil=T+(7000-(Date.now()-sa))/1000;if(AC)hiss(2)}}
     if(id==='fogos'){const ag=Date.now()-(d.t||0);if(d.t&&d.t!==NET.lastFogos&&ag<15000){NET.lastFogos=d.t;fogos(d.txt||'',ag/1000)}}
     if(id==='galera'){GED=d.ed||{};aplicaGed()}
     if(id==='bots'){const L=d.lista||[],ids=new Set(L.map(b=>b.id));for(const a of [...AV])if(a.custom&&!ids.has(a.bid))gone(a);for(const b of L){const a=AV.find(x=>x.custom&&x.bid===b.id);if(!a)spawnBot(b,true);else{if(!!a.dj!==!!b.dj)setDJ(a,!!b.dj,true);a.name=b.name;a.lines=b.lines||undefined;const lk=JSON.stringify(b.look);if(lk!==a.lk0){a.look=touch({...b.look});a.lk0=lk}}}}
-    if(id==='pos'){NET.pos=d;if(!NET.posOk){NET.posOk=true;if(AMB.on&&AMB.cur&&d.id===AMB.cur.id&&((d.idx||0)>0||(d.t||0)>5))ambPlay(true)}}
+    if(id==='pos'){NET.pos=d}
     if(id==='som'){const curId=AMB.cur&&AMB.cur.id;AMB.q=d.q||[];AMB.paused=!!d.paused;AMB.fx=d.fx!==false;AMB.shuf=!!d.shuf;
       if(d.cmd&&d.cmd.t!==AMB.lastCmd){AMB.lastCmd=d.cmd.t;if(Date.now()-d.cmd.t<15000&&AMB.cur&&d.cmd.id===AMB.cur.id)ambIr(d.cmd.n)}
       const pi=NET.pos?AMB.q.findIndex(x=>x.id===NET.pos.id):-1;AMB.i=pi>=0?pi:(d.i||0);if(AMB.i>=AMB.q.length)AMB.i=0;
-      const now=AMB.q[AMB.i];if(AMB.on&&((now&&now.id)!==curId))ambPlay();ambFx();paintAmb()}})});
+      const now=AMB.q[AMB.i];if(AMB.on&&((now&&now.id)!==curId))ambPlay();ambFx();paintAmb()}}));
   $('#ambFileL').hidden=true;
   NET.tk=setInterval(netPres,300);netPres(true);
   addEventListener('pagehide',()=>{try{NET.fs.collection('clubOn').doc(uid).delete()}catch(e){}});
