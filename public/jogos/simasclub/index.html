@@ -8,7 +8,7 @@
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796696651">
+<meta name="build" content="1796697435">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -169,7 +169,7 @@ button{font:inherit;cursor:pointer}
 <div id="adm" role="dialog" aria-modal="true" aria-label="Painel ADM">
   <div class="win">
     <div class="wt" id="admh"><span id="admtit">Painel ADM · eduzin</span><div class="bt"><button class="mn" id="admmin" aria-label="Minimizar">–</button><button id="admx" aria-label="Fechar">×</button></div></div>
-    <div class="admtabs" id="admtabs"><button data-t="galera" class="on">Galera</button><button data-t="som">Som ambiente</button><button data-t="luz">Luzes</button><button data-t="cargos">Cargos</button></div>
+    <div class="admtabs" id="admtabs"><button data-t="galera" class="on">Galera</button><button data-t="som">Som ambiente</button><button data-t="luz">Luzes</button><button data-t="cargos">Cargos</button><button data-t="festa">Festa</button></div>
     <div class="admb" id="at-galera">
       <div class="admtop"><p>Quem tá na balada agora. Kickar manda a pessoa pra porta; desconectar tira na hora.</p><button class="pri go" id="admBot">+ Criar bot</button></div>
       <ul id="admlist"></ul>
@@ -189,6 +189,13 @@ button{font:inherit;cursor:pointer}
       <input type="range" id="lzHue" class="hue" min="0" max="360" step="1" aria-label="Barra de cor">
       <label class="chk">Força da cor <input type="range" id="lzF" min=".15" max="1" step=".05"></label>
       <p class="admp">Apagando as luzes, a balada fica no escuro e só o que acende brilha: pista de LED, neon, canhões e globo. A fumaça sai do palco do DJ.</p>
+    </div>
+    <div class="admb" id="at-festa" hidden>
+      <div class="lbl">Baldão de combo</div>
+      <div class="ambrow"><button class="pri go" id="fBalde">Pegar o baldão</button><small>um balde cheio de whisky na tua mão, tu anda com ele pela balada e todo mundo vê</small></div>
+      <div class="lbl">Fogos com mensagem</div>
+      <form id="fFogos" class="ambrow"><input id="fTxt" maxlength="24" placeholder="Escreve a mensagem (até 24 letras)" autocomplete="off"><button class="pri go">OK</button></form>
+      <p class="admp">Os foguetes saem da pista, estouram no alto e a mensagem aparece em pixel art pra todo mundo que tá na balada. Acento vira letra normal.</p>
     </div>
     <div class="admb" id="at-cargos" hidden>
       <p class="admp">Cargo de DJ fica salvo na conta da pessoa e só sai se tu tirar aqui. Só quem é DJ entra na cabine.</p>
@@ -877,6 +884,7 @@ function poseOf(a){
     else if(t==='poo'){p.la=p.ra='bent';p.ldy=p.rdy=f%2;bob=0}
     else if(t==='peeSit'){p.la=p.ra='bent'}}
   if(a.drink){if(a.drinkUntil<T)a.drink=null;else{p.dk=a.drink;p.ra=(T+a.ph)%7<1.1?'sip':'hold'}}
+  if(a.balde){p.la=p.ra='bent';p.ldy=p.rdy=0;p.dk=null}
   if(a.wave>T){p.ra='up';p.ux=Math.floor(T*8)%2?1:-1}
   if((T+a.ph*1.7)%4.3<.12)p.blink=1;
   return{p,bob,sway};
@@ -886,7 +894,9 @@ function drawAvatar(g,a){
   g.fillStyle='rgba(0,0,0,.25)';[[6,-2],[9,-1],[10,0],[9,1],[6,2]].forEach(([w,dy])=>g.fillRect(Math.round(sx)-w,Math.round(sy-e)+dy,w*2,1));
   const dy=a.sit?sy-a.sit.h-44:sy-e-62+bob;
   a.sx=Math.round(sx);a.sy=Math.round(dy);
+  if(a.balde&&a.dir>=2)drawBalde(g,Math.round(sx+sway),Math.round(dy));
   g.drawImage(spr,Math.round(sx-20+sway),Math.round(dy));
+  if(a.balde&&a.dir<2)drawBalde(g,Math.round(sx+sway),Math.round(dy));
   if(a===me?micOn:a.mic){const mx=Math.round(sx+9),my=Math.round(dy+2)+(Math.floor(T*4)%2);R(g,mx,my,4,6,'#2b2b2b');R(g,mx+1,my+1,2,3,'#9aa0aa');R(g,mx+1,my+6,2,3,'#555560');R(g,mx-1,my-2,1,1,'#ff4fd8');R(g,mx+4,my-3,1,1,'#ff4fd8')}
 }
 
@@ -1046,6 +1056,7 @@ function render(){
   if(ROOM==='club'){clubDark(bx);if(!LFX.on){for(const it of list){bx.globalAlpha=it.f?.3:.68;it.f?it.f.draw(bx):drawAvatar(bx,it.a)}bx.globalAlpha=1}lights(bx);clubGlow(bx)}else RC.post(bx);
   for(let i=puffs.length-1;i>=0;i--){const f=puffs[i],t=T-f.t;if(t>.7){puffs.splice(i,1);continue}bx.globalAlpha=1-t/.7;
     for(let k=0;k<10;k++){const a=k/10*6.283+f.t,r=4+t*26;R(bx,Math.round(f.x+Math.cos(a)*r),Math.round(f.y+Math.sin(a)*r*.7),3,3,k%2?'#ffffff':'#c9c6e8')}bx.globalAlpha=1}
+  if(FG.on)fogosTick(bx);
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);ctx.imageSmoothingEnabled=false;
   ctx.drawImage(buf,offX,offY,BW*S,BH*S);
   const X=x=>offX+x*S,Y=y=>offY+y*S;
@@ -1314,9 +1325,9 @@ function renderAdm(){
     const mkb=(cls,txt,fn)=>{const b=document.createElement('button');b.className='mini '+cls;b.textContent=txt;b.onclick=fn;li.append(b);return b};
     mkb('j'+(a.dj?' on':''),'DJ',()=>setDJ(a,!a.dj));mkb('k','Kickar',()=>kick(a));mkb('d','Desconectar',()=>disconnect(a));ul.append(li)});
 }
-$('#admtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('#admtabs').children].forEach(x=>x.classList.toggle('on',x===b));['galera','som','luz','cargos'].forEach(t=>$('#at-'+t).hidden=t!==b.dataset.t);renderAdm()};
+$('#admtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('#admtabs').children].forEach(x=>x.classList.toggle('on',x===b));['galera','som','luz','cargos','festa'].forEach(t=>$('#at-'+t).hidden=t!==b.dataset.t);renderAdm()};
 function openAdm(){if(!me||!me.dj)return;const so=!me.adm;$('#admtit').textContent=so?'Painel DJ · '+me.name:'Painel ADM · eduzin';
-  ['galera','cargos'].forEach(t=>$('#admtabs [data-t='+t+']').hidden=so);
+  ['galera','cargos','festa'].forEach(t=>$('#admtabs [data-t='+t+']').hidden=so);
   if(so&&!['som','luz'].includes(($('#admtabs .on')||{}).dataset?.t)){$('#admtabs [data-t=som]').click()}
   $('#adm').classList.add('on');renderAdm()}
 function closeAdm(){$('#adm').classList.remove('on')}
@@ -1935,6 +1946,7 @@ function netJoin(){
     if(d.tipo==='kick'){say(me,'fui expulso :(',true);netLeave(false);netFora('Tu foi kickado da balada por '+(d.por||'um ADM')+'.')}else{netLeave(false);netFora('Tu foi desconectado por '+(d.por||'um ADM')+'.')}});
   NET.u5=NET.fs.collection('clubEstado').onSnapshot(sn=>sn.docChanges().forEach(ch=>{const d=ch.doc.data(),id=ch.doc.id;
     if(id==='luz'){const sa=d.smokeAt||0;Object.assign(LFX,d);paintLuz();if(sa&&sa!==NET.lastSmoke&&Date.now()-sa<7000){NET.lastSmoke=sa;smokeUntil=T+(7000-(Date.now()-sa))/1000;if(AC)hiss(2)}}
+    if(id==='fogos'){const ag=Date.now()-(d.t||0);if(d.t&&d.t!==NET.lastFogos&&ag<15000){NET.lastFogos=d.t;fogos(d.txt||'',ag/1000)}}
     if(id==='bots'){const L=d.lista||[],ids=new Set(L.map(b=>b.id));for(const a of [...AV])if(a.custom&&!ids.has(a.bid))gone(a);for(const b of L){const a=AV.find(x=>x.custom&&x.bid===b.id);if(!a)spawnBot(b,true);else if(!!a.dj!==!!b.dj)setDJ(a,!!b.dj,true)}}
     if(id==='pos'){NET.pos=d}
     if(id==='som'){const curId=AMB.cur&&AMB.cur.id;AMB.q=d.q||[];AMB.paused=!!d.paused;AMB.fx=d.fx!==false;
@@ -1947,7 +1959,7 @@ function netJoin(){
 function netPresData(){
   const d=me.path.length?me.path[me.path.length-1]:[me.c,me.r];
   return{nick:me.name,look:clean(me.look),perfil:me.perfil||[],room:me.room||'club',c:d[0],r:d[1],dir:me.dir,dance:me.dance||'',drink:me.drink||'',sit:!!me.sit,
-    wave:me.wave>T?Math.round(Date.now()+(me.wave-T)*1000):0,act:me.actNet||null,dj:!!me.dj,adm:!!me.adm,djOn:!!music,mic:!!micOn,pid:NET.pid||''};
+    wave:me.wave>T?Math.round(Date.now()+(me.wave-T)*1000):0,act:me.actNet||null,dj:!!me.dj,adm:!!me.adm,djOn:!!music,mic:!!micOn,balde:!!me.balde,pid:NET.pid||''};
 }
 function netPres(force){
   if(!me||!NET.uid||!NET.joined)return;const d=netPresData(),k=JSON.stringify(d);
@@ -1960,7 +1972,7 @@ function netRemote(id,d){
   if(!d||Date.now()-(d.t||0)>45000){netGone(id);return}
   let a=NET.rem.get(id);
   if(!a){a=mkAv({remote:true,uid:id,name:d.nick,look:touch({...d.look}),perfil:d.perfil||[],room:d.room||'club',c:d.c,r:d.r,x:d.c,y:d.r,dir:d.dir||0,bub:hashCor(id)});a.lk0=JSON.stringify(d.look);NET.rem.set(id,a);AV.push(a);$('#online').textContent=AV.length}
-  a.seen=Date.now();a.name=d.nick;a.perfil=d.perfil||a.perfil;a.dj=!!d.dj;a.adm=!!d.adm;a.djOn=!!d.djOn;a.mic=!!d.mic;a.pid=d.pid;
+  a.seen=Date.now();a.name=d.nick;a.perfil=d.perfil||a.perfil;a.dj=!!d.dj;a.adm=!!d.adm;a.djOn=!!d.djOn;a.mic=!!d.mic;a.balde=!!d.balde;a.pid=d.pid;
   const lk=JSON.stringify(d.look);if(lk!==a.lk0){a.look=touch({...d.look});a.lk0=lk}
   if((a.room||'club')!==d.room)Object.assign(a,{room:d.room,c:d.c,r:d.r,x:d.c,y:d.r,path:[],prog:0,sit:null,act:null,pendAct:null});
   const dest=a.path.length?a.path[a.path.length-1]:[a.c,a.r];
@@ -2018,6 +2030,73 @@ $('#online').textContent=AV.length;
 if(!NET)LS.get('simasclub-bots',[]).forEach(b=>spawnBot(b,true));
 if(NET){startOnb(true);hero();let ini=true;NET.au.onAuthStateChanged(u=>{if(!ini)return;ini=false;if(u&&u.email&&u.email.endsWith(DOM))netAbreConta(u).catch(()=>{})})}
 else{const k=LS.get('simasclub-sessao',null),c=k&&contas()[k];if(c){conta=c;enter()}else{startOnb(true);hero()}}
+/* ---------- festa do ADM: baldão de combo e fogos com mensagem ---------- */
+function drawBalde(g,x,y){
+  const by=y+39,sp=Math.floor(T*3)%4;
+  // garrafas de whisky saindo do gelo
+  [[-8,11,'#8a4b12'],[-3,13,'#a85a14'],[2,12,'#7a3f0e'],[6,10,'#94501a']].forEach(([dx,h,c],i)=>{const top=by-h;
+    R(g,x+dx,top+4,4,h-4,c);R(g,x+dx,top+4,1,h-4,'rgba(255,225,160,.5)');R(g,x+dx+1,top,2,4,'#3a1d06');R(g,x+dx+1,top-1,2,1,'#d9b24a');R(g,x+dx,top+7,4,3,i%2?'#f2e6c4':'#1d1d1d');R(g,x+dx+1,top+8,2,1,i%2?'#b3261e':'#d9b24a')});
+  // gelo
+  R(g,x-10,by,20,3,'#e8f6ff');R(g,x-8,by-1,4,2,'#ffffff');R(g,x+3,by-1,4,2,'#cfeeff');R(g,x-2,by,3,1,'#a9dcff');
+  // balde prateado
+  for(let k=0;k<12;k++){const w=11-Math.floor(k/4);R(g,x-w,by+2+k,w*2,1,k<3?'#eef1f6':k<8?'#b8bec9':'#8d94a1')}
+  R(g,x-12,by+2,24,2,'#f7f9fc');R(g,x-12,by+4,24,1,'#6f7582');
+  R(g,x-10,by+7,20,3,'#d6312b');R(g,x-1,by+7,2,3,'#ffd34a');R(g,x-2,by+8,4,1,'#ffd34a');
+  R(g,x-14,by+4,2,4,'#9aa1ad');R(g,x+12,by+4,2,4,'#9aa1ad');
+  // brilho
+  const bl=[[-9,by+3],[6,by-9],[-5,by-12],[8,by+5]][sp];R(g,x+bl[0],bl[1],1,1,'#fff');R(g,x+bl[0]-1,bl[1]+1,3,1,'rgba(255,255,255,.6)');
+}
+function setBalde(on){if(!me)return;me.balde=on;if(on){me.drink=null;me.dance=null}$('#fBalde').textContent=on?'Largar o baldão':'Pegar o baldão';$('#fBalde').classList.toggle('go',!on);if(NET)netPres();say(me,on?'chegou o BALDÃO DE COMBO 🍾':'acabou o combo, galera')}
+$('#fBalde').onclick=()=>{if(!me||!me.adm)return;setBalde(!me.balde)};
+$('#fFogos').addEventListener('submit',e=>{e.preventDefault();if(!me||!me.adm)return;
+  const t=limpaFogos($('#fTxt').value);if(!t)return toast('escreve alguma coisa');$('#fTxt').value='';
+  if(NET){NET.fs.collection('clubEstado').doc('fogos').set({txt:t,t:Date.now()}).catch(()=>toast('não deu pra soltar os fogos'))}else fogos(t,0)});
+const limpaFogos=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9#!?.♥ ]/g,' ').replace(/\s+/g,' ').trim().slice(0,24);
+const FG={on:false,t0:0,rk:[],pt:[],tx:[],flash:0,lines:[]};
+const FCOR=['#ff3b3b','#ffb020','#ffe94a','#3df06b','#38c9ff','#7b6bff','#ff5fd2','#ffffff'];
+function fogos(txt,atraso=0){
+  txt=limpaFogos(txt);
+  // quebra em até 2 linhas pra caber
+  const W=BW-24;let lines=[txt];
+  if(txtW(txt)*2>W&&txt.includes(' ')){const ws=txt.split(' ');let a='',best=null;for(let i=1;i<ws.length;i++){const l1=ws.slice(0,i).join(' '),l2=ws.slice(i).join(' '),m=Math.max(txtW(l1),txtW(l2));if(!best||m<best[0])best=[m,l1,l2]}lines=[best[1],best[2]]}
+  Object.assign(FG,{on:true,t0:T-atraso,rk:[],pt:[],tx:[],flash:0,lines,tEnd:0,lt:undefined});
+  const sx=[.3,.7,.45,.2,.8,.55,.38,.62];
+  for(let i=0;i<8;i++){const x=BW*sx[i]+(Math.random()-.5)*20;FG.rk.push({at:i*.22,x0:x,y0:OY+(ROWS*8)*.9,x1:x+(Math.random()-.5)*40,y1:18+Math.random()*50,c:pick(FCOR),boom:false})}
+  FG.rk.push({at:2.1,x0:BW/2,y0:OY+(ROWS*8),x1:BW/2,y1:46,c:'#ffffff',boom:false,final:true});
+}
+function boom(forte){if(!AC||!sfx)return;const n=AC.createBufferSource(),len=AC.sampleRate*1.2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,forte?2.2:3.5);
+  const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=forte?900:1600;const g=AC.createGain();g.gain.value=forte?.9:.45;n.buffer=b;n.connect(f).connect(g).connect(sfx);n.start()}
+function assobio(){if(!AC||!sfx)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='triangle';o.frequency.setValueAtTime(700,t);o.frequency.exponentialRampToValueAtTime(2400,t+.9);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.1);g.gain.exponentialRampToValueAtTime(.0001,t+1);o.connect(g).connect(sfx);o.start(t);o.stop(t+1.05)}
+function fogosTick(g){
+  const t=T-FG.t0,vis=ROOM==='club',easeO=k=>1-Math.pow(1-k,3);
+  for(const r of FG.rk){const k=(t-r.at)/1.05;
+    if(k<0)continue;
+    if(!r.som){r.som=1;assobio()}
+    if(k<1){const e=easeO(k),x=r.x0+(r.x1-r.x0)*e,y=r.y0+(r.y1-r.y0)*e;
+      if(vis){for(let j=1;j<6;j++){const e2=easeO(Math.max(0,k-j*.03));R(g,Math.round(r.x0+(r.x1-r.x0)*e2),Math.round(r.y0+(r.y1-r.y0)*e2),1,1,j<3?'#ffd27a':'rgba(255,160,60,.5)')}R(g,Math.round(x)-1,Math.round(y)-1,2,3,'#fff')}}
+    else if(!r.boom){r.boom=true;FG.flash=Math.max(FG.flash,r.final?.35:.15);boom(r.final);
+      if(r.final){// as faíscas viram as letras
+        const sc=Math.max(2,Math.min(4,Math.floor((BW-24)/Math.max(...FG.lines.map(txtW))))),lh=7*sc;let row=0;
+        for(const ln of FG.lines){let x=Math.round(BW/2-txtW(ln)*sc/2);const y=Math.round(r.y1-FG.lines.length*lh/2+row*lh)-8;let li=0;
+          for(const ch of ln){const m=FONT[ch]||FONT['?'],c=FCOR[(li++)%7];if(ch!==' ')for(let py=0;py<5;py++)for(let px=0;px<m[0].length;px++)if(m[py][px]==='1')FG.tx.push({sx:r.x1,sy:r.y1,x:x+px*sc,y:y+py*sc,s:sc,c,d:Math.random()*.25,ph:Math.random()*6});x+=(m[0].length+1)*sc}
+          row++}
+        FG.tEnd=t+6.2}
+      const n=r.final?70:46;for(let j=0;j<n;j++){const a=Math.random()*6.283,v=(r.final?60:38)*(.4+Math.random()*.6);FG.pt.push({x:r.x1,y:r.y1,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:Math.random()<.25?'#fff':r.c,born:t,life:1.1+Math.random()*.8})}}}
+  const dt=Math.min(.05,t-(FG.lt??t));FG.lt=t;
+  for(let i=FG.pt.length-1;i>=0;i--){const q=FG.pt[i],age=t-q.born;if(age>q.life){FG.pt.splice(i,1);continue}
+    q.vx*=.97;q.vy=q.vy*.97+30*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;
+    if(vis&&!(age>q.life*.6&&Math.floor(T*20+i)%2)){g.globalAlpha=Math.max(0,1-age/q.life);R(g,Math.round(q.x),Math.round(q.y),2,2,q.c);g.globalAlpha=1}}
+  if(FG.tx.length&&vis){const tf=t-(FG.tEnd-6.2),fade=FG.tEnd-t;
+    for(const q of FG.tx){const k=Math.min(1,Math.max(0,(tf-q.d)/.7));if(k<=0)continue;const e=easeO(k);
+      let x=q.sx+(q.x-q.sx)*e,y=q.sy+(q.y-q.sy)*e;if(fade<1)y+=(1-fade)*(1-fade)*30;
+      g.globalAlpha=fade<1?Math.max(0,fade):1;
+      const tw=k>=1&&Math.sin(T*9+q.ph)>.85;R(g,Math.round(x),Math.round(y),q.s,q.s,tw?'#ffffff':q.c);
+      if(k>=1&&q.s>2)R(g,Math.round(x),Math.round(y),q.s-1,1,'rgba(255,255,255,.35)')}
+    g.globalAlpha=1}
+  if(FG.flash>0&&vis){g.globalAlpha=FG.flash;R(g,0,0,BW,BH,'#fff6e0');g.globalAlpha=1;FG.flash=Math.max(0,FG.flash-.02)}
+  if(FG.tEnd&&t>FG.tEnd+.2&&!FG.pt.length)FG.on=false;
+}
 /* atualiza sozinho quando sai versão nova no site (só fora do cadastro e sem DJ tocando/falando) */
 if(NET){const meu=(document.querySelector('meta[name=build]')||{}).content;let nova=false;
   const livre=()=>!$('#ed').classList.contains('on')&&!music&&!micOn;
