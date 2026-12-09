@@ -2180,6 +2180,12 @@ function trilha(liga) { TRILHA.liga = liga; if (!TRILHA.pronto) return; try { TR
 
 function relogioAbre() { const f = ABRE - Date.now(), el = document.getElementById('introTxt'); if (!el) return; if (f <= 0) { el.textContent = 'TOCA PRA ENTRAR EM CAMPO'; return; } const h = Math.floor(f / 3600000), m = Math.floor(f / 60000) % 60, sg = Math.floor(f / 1000) % 60; el.textContent = `TOCA PRA FAZER O PRÉ-CADASTRO · abre às 21h · faltam ${h ? h + 'h ' : ''}${String(m).padStart(2, '0')}min ${String(sg).padStart(2, '0')}s`; setTimeout(relogioAbre, 1000); }
 relogioAbre();
+// "jogando agora" na aba Jogos: marca presença a cada 25s enquanto a aba tá aberta e visível
+(function () {
+  const marca = () => { try { const u = firebase.auth().currentUser; if (!u || document.hidden) return; firebase.firestore().collection('jogando').doc('ball_' + u.uid).set({ j: 'ball', t: Date.now() }).catch(() => { }); } catch (e) { } };
+  setTimeout(marca, 4000); setInterval(marca, 25000); document.addEventListener('visibilitychange', marca);
+  addEventListener('pagehide', () => { try { const u = firebase.auth().currentUser; if (u) firebase.firestore().collection('jogando').doc('ball_' + u.uid).delete(); } catch (e) { } });
+})();
 let usuarioFB = undefined; if (FB) FB.au.onAuthStateChanged(u => { usuarioFB = u; });
 document.getElementById('intro').onclick = async () => {
   somClique('vai'); tocaTrilha(); document.getElementById('intro').remove();

@@ -131,3 +131,10 @@ function mostraTopTitulo() {
   el.innerHTML = RANK.top.length ? '<b>📊 TOP 5</b>' + RANK.top.slice(0, 5).map((r, i) => `<span>${['🥇', '🥈', '🥉', '4º', '5º'][i]} ${esc(r.nome)} <i>${r.pts.toLocaleString('pt-BR')}</i></span>`).join('') : '';
 }
 RANK.iniciar();
+
+// "jogando agora" na aba Jogos: marca presença a cada 25s enquanto a aba tá aberta e visível
+(function () {
+  const marca = () => { try { const u = firebase.auth().currentUser; if (!u || document.hidden) return; firebase.firestore().collection('jogando').doc('gta7_' + u.uid).set({ j: 'gta7', t: Date.now() }).catch(() => { }); } catch (e) { } };
+  setTimeout(marca, 4000); setInterval(marca, 25000); document.addEventListener('visibilitychange', marca);
+  addEventListener('pagehide', () => { try { const u = firebase.auth().currentUser; if (u) firebase.firestore().collection('jogando').doc('gta7_' + u.uid).delete(); } catch (e) { } });
+})();
