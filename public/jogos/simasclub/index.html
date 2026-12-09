@@ -8,7 +8,7 @@
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796756961">
+<meta name="build" content="1796822878">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -36,6 +36,8 @@ button{font:inherit;cursor:pointer}
 <div id="app">
 <style>
 .top{display:flex;align-items:center;gap:14px;padding:0 14px;background:#0d0e1a;border-bottom:2px solid #2a2350}
+
+.volta{color:#8f89b8;text-decoration:none;font:700 13px Ubuntu,sans-serif;white-space:nowrap;padding:6px 8px;border-radius:6px}.volta:hover{background:#2a2350;color:#fff}
 .logo{font:12px 'Press Start 2P',monospace;color:var(--pink);text-shadow:0 0 8px #ff4fd880;white-space:nowrap}
 .room{color:#b9b3dd;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .room b{color:#fff}
@@ -43,8 +45,10 @@ button{font:inherit;cursor:pointer}
 .mebtn{background:none;border:0;color:#cfc9f5;font:500 13px Ubuntu,sans-serif;min-height:36px;padding:0 6px;border-radius:6px}.mebtn:hover{background:#2a2350;color:#fff}.sair{color:#8f89b8}
 .vol{display:flex;align-items:center;gap:6px;font-size:12px;color:#8f89b8}.vol input{width:80px;accent-color:var(--pink)}
 .tag{background:#ffd32a;color:#222;border-radius:4px;padding:1px 6px;font-weight:700;font-size:11px}
+@media(max-width:560px){.top{gap:8px;padding:0 8px}.logo{display:none}.volta{padding:6px 4px}}
 </style>
 <header class="top">
+  <a class="volta" href="/jogos/" aria-label="voltar pros jogos">‹ jogos</a>
   <div class="logo">SIMAS CLUB</div>
   <div class="room"><span id="roomn">Pista principal</span> · <b id="online">0</b> na balada</div>
   <label class="vol" title="Volume da balada">Som<input type="range" id="vol" min="0" max="1" step=".01" value=".8" aria-label="Volume da balada"></label>
