@@ -4,14 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simas Club</title>
-<link rel="icon" type="image/png" sizes="32x32" href="/jogos/simasclub/icone-32.png?v=1">
-<link rel="icon" type="image/png" sizes="64x64" href="/jogos/simasclub/icone-64.png?v=1">
-<link rel="apple-touch-icon" href="/jogos/simasclub/icone-180.png?v=1">
 <meta name="description" content="a balada online da galera do Simas 🪩 cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:title" content="Simas Club 🪩"><meta property="og:description" content="a balada online da galera do Simas: cria teu boneco, dança, bebe no bar do zé e curte o set do DJ">
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simasclub/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simasclub/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
-<meta name="build" content="1796823440">
+<meta name="build" content="1796865070">
 <meta name="claude:search" content="Balada virtual em pixel art isométrica no estilo Habbo Hotel. A pessoa cria o próprio boneco (cabelo, roupa, óculos, chapéu, cores), entra na pista, anda clicando no chão, senta nos sofás e banquinhos do bar, dança e conversa por balões de chat coloridos. Tem cabine de DJ com CDJs e mixer, pista de LED, globo espelhado e luzes de balada.">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -39,8 +36,6 @@ button{font:inherit;cursor:pointer}
 <div id="app">
 <style>
 .top{display:flex;align-items:center;gap:14px;padding:0 14px;background:#0d0e1a;border-bottom:2px solid #2a2350}
-
-.volta{color:#8f89b8;text-decoration:none;font:700 13px Ubuntu,sans-serif;white-space:nowrap;padding:6px 8px;border-radius:6px}.volta:hover{background:#2a2350;color:#fff}
 .logo{font:12px 'Press Start 2P',monospace;color:var(--pink);text-shadow:0 0 8px #ff4fd880;white-space:nowrap}
 .room{color:#b9b3dd;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .room b{color:#fff}
@@ -48,10 +43,8 @@ button{font:inherit;cursor:pointer}
 .mebtn{background:none;border:0;color:#cfc9f5;font:500 13px Ubuntu,sans-serif;min-height:36px;padding:0 6px;border-radius:6px}.mebtn:hover{background:#2a2350;color:#fff}.sair{color:#8f89b8}
 .vol{display:flex;align-items:center;gap:6px;font-size:12px;color:#8f89b8}.vol input{width:80px;accent-color:var(--pink)}
 .tag{background:#ffd32a;color:#222;border-radius:4px;padding:1px 6px;font-weight:700;font-size:11px}
-@media(max-width:560px){.top{gap:8px;padding:0 8px}.logo{display:none}.volta{padding:6px 4px}}
 </style>
 <header class="top">
-  <a class="volta" href="/jogos/" aria-label="voltar pros jogos">‹ jogos</a>
   <div class="logo">SIMAS CLUB</div>
   <div class="room"><span id="roomn">Pista principal</span> · <b id="online">0</b> na balada</div>
   <label class="vol" title="Volume da balada">Som<input type="range" id="vol" min="0" max="1" step=".01" value=".8" aria-label="Volume da balada"></label>
@@ -470,7 +463,7 @@ function hair(R,s,back,c,layer,hy){
       case 'espetado':full(hy+12);for(const k of[13,17,21,24]){R(k,hy-4,3,2,c);R(k+1,hy-6,2,2,c)}return;
       case 'coque':full(hy+11);R(17,hy-7,6,5,c);R(18,hy-8,4,1,c);return;
       case 'rabo':full(hy+11);R(18,hy+3,4,1,'#ff4fa0');R(18,hy+4,4,16,c);R(21,hy+4,1,16,d);return;
-      case 'longo':full(hy+11);R(12,hy+12,16,19,c);R(25,hy+12,3,19,d);return;
+      case 'longo':full(hy+12);R(12,hy+3,16,1,c);R(11,hy+4,18,14,c);R(26,hy+4,3,14,d);R(12,hy+18,16,1,c);R(13,hy+19,14,12,c);R(25,hy+18,2,13,d);R(14,hy+31,12,1,c);return;
       case 'chanel':full(hy+16);return;
       case 'dread':full(hy+12);for(let x=12;x<28;x++)R(x,hy+12,1,12+(x*5%6),x%2?c:d);return;
       case 'cacheado':full(hy+15);for(let x=13;x<27;x+=3)R(x,hy+15,2,1,c);return;
