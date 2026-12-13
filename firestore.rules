@@ -209,7 +209,7 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if signedIn()
         && request.resource.data.keys().hasOnly(["j", "t"])
-        && request.resource.data.j in ["gta7", "ball"]
+        && request.resource.data.j in ["gta7", "ball", "colhei"]
         && id == request.resource.data.j + "_" + request.auth.uid
         && request.resource.data.t is int;
       allow delete: if signedIn() && id == resource.data.j + "_" + request.auth.uid;
@@ -344,6 +344,31 @@ service cloud.firestore {
     match /clubEstado/{doc} {
       allow read: if signedIn();
       allow write: if clubAdm() || (doc == "pos" && signedIn()) || ((doc == "luz" || doc == "som") && clubDj());
+    }
+    // ===== ColheiSimas Feliz (fazendinha, /jogos/colheisimas/) =====
+    // conta = nick+senha no Auth (email <chave>@colheisimas.ofisimas.app); d = save inteiro em JSON
+    match /colhei/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["nick", "chave", "d", "lv", "pop", "t", "sk", "hr", "dog"])
+        && request.resource.data.nick is string && request.resource.data.nick.size() > 0 && request.resource.data.nick.size() <= 16
+        && request.resource.data.chave is string && request.resource.data.chave.matches('^[a-z0-9_-]{2,16}$')
+        && request.resource.data.d is string && request.resource.data.d.size() < 400000
+        && request.resource.data.lv is int && request.resource.data.t is int
+        && (resource == null || request.resource.data.chave == resource.data.chave);
+    }
+    // roubo, ajuda, flor, mordida e pegar produto de bicho: quem faz grava, o dono da fazenda aplica e apaga
+    match /colheiAcao/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["de", "nick", "para", "tipo", "lote", "k", "qtd", "cr", "t"])
+        && request.resource.data.de == request.auth.uid
+        && request.resource.data.para is string && request.resource.data.para != request.auth.uid
+        && request.resource.data.tipo in ["roubo", "ajuda", "flor", "mordida", "bicho"]
+        && request.resource.data.qtd is int && request.resource.data.qtd >= 0 && request.resource.data.qtd <= 10
+        && request.resource.data.lote is int && request.resource.data.nick is string && request.resource.data.nick.size() <= 16
+        && request.resource.data.t == request.time;
+      allow delete: if signedIn() && (resource.data.para == request.auth.uid || resource.data.de == request.auth.uid);
     }
   }
 }
