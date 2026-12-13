@@ -4,7 +4,7 @@
 <script>if(!new URLSearchParams(location.search).get("sala"))location.replace("/simastelas/salas/");</script>
 
 <meta charset="UTF-8">
-<meta name="build" content="1796684323">
+<meta name="build" content="1797129053">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SimasTelas</title>
 <meta name="description" content="Faz live ai primo 🏳️‍🌈 Transmissão de tela em 1080p 60fps.">
@@ -1087,6 +1087,19 @@ $('liveTog').onclick = () => {
 };
 window.addEventListener('resize', () => { clearTimeout(layoutGrid.r); layoutGrid.r = setTimeout(layoutGrid, 150); });
 
+/* tela cheia que funciona em todo lugar:
+   PC/Android/iPad = a tela inteira (com nome e botões); iPhone não deixa elemento ir pra tela cheia,
+   só o <video> pelo player nativo do iOS (webkitEnterFullscreen) */
+function telaCheia(el, video){
+  const fe = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fe) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+  try {
+    if (el.requestFullscreen) { el.requestFullscreen().catch(() => { if (video && video.webkitEnterFullscreen) video.webkitEnterFullscreen(); }); return; }
+    if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); return; }
+    if (video && video.webkitEnterFullscreen) { video.play().catch(()=>{}); video.webkitEnterFullscreen(); return; }
+  } catch (e) {}
+  toast('Esse aparelho não deixa abrir em tela cheia');
+}
 function addTile(id){
   if (tiles.has(id)) return;
   const self = isSelfSid(id);
@@ -1126,7 +1139,9 @@ function addTile(id){
   q('.b-big').onclick = () => setBig(el.classList.contains('isbig') ? 'none' : id);
   q('.swap').onclick = () => setBig(id);
   q('.b-rec').onclick = () => toggleTileRec(t);
-  q('.b-fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : el.requestFullscreen().catch(()=>{});
+  q('.b-fs').onclick = () => telaCheia(el, t.video);
+  // iPhone: ao sair do player nativo o Safari pausa o vídeo; volta a tocar sozinho
+  t.video.addEventListener('webkitendfullscreen', () => { t.video.play().catch(()=>{}); });
   if (self) { const k = bcOfSid(id).kind; q('.flip').onclick = flipCam; q('.fxb').onclick = openFx; q('.stopme').onclick = () => stopBroadcast(k); q('.stopme').textContent = k === 'cam' ? '■ Parar câmera' : '■ Parar tela'; q('.stopme').classList.remove('hidden'); }
   el.addEventListener('click', e => { if (el.classList.contains('floating') || e.target.closest('.tbar, .unmute, .camctl, .stopme, .swap')) return; toggleFocus(id); });
   el.addEventListener('pointerdown', e => {
