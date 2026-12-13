@@ -9,7 +9,7 @@
 <meta property="og:image" content="https://ofisimas.web.app/jogos/colheisimas/capa.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/colheisimas/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/jogos/colheisimas/icone.png"><link rel="apple-touch-icon" href="/jogos/colheisimas/icone.png">
-<meta name="build" content="1797194876">
+<meta name="build" content="1797195481">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -76,7 +76,7 @@ button:focus-visible{outline:3px solid #ffd21f;outline-offset:2px}
 <div id="wrap"><div id="stage">
 <canvas id="cv" width="1024" height="600" aria-label="Fazenda"></canvas>
 <div id="logo">Colhei<span>Simas</span> Feliz</div>
-<div id="hud" title="Teu perfil"><img id="hAv" alt=""><div class="hcol"><div id="hNome"></div><div class="brow"><span class="lvb" id="hLv">1</span><div class="bar"><i id="hXp"></i><b id="hXpT"></b></div></div><div class="brow"><div class="money"><img id="icC" alt="moedas"><span id="hC"></span><img id="icG" alt="diamantes"><span id="hG"></span></div><div class="hpop"><img id="icH" alt="popularidade"><span id="hPop"></span></div></div></div></div>
+<div id="hud" title="Teu perfil"><img id="hAv" alt=""><div class="hcol"><div id="hNome"></div><div class="brow"><span class="lvb" id="hLv">1</span><div class="bar"><i id="hXp"></i><b id="hXpT"></b></div><b id="hEv" hidden style="font-size:11px;color:#fff;background:linear-gradient(#ffcf3f,#f08a00);border-radius:8px;padding:1px 5px;white-space:nowrap" title="evento de XP em dobro">2x XP</b></div><div class="brow"><div class="money"><img id="icC" alt="moedas"><span id="hC"></span><img id="icG" alt="diamantes"><span id="hG"></span></div><div class="hpop"><img id="icH" alt="popularidade"><span id="hPop"></span></div></div></div></div>
 <div id="mis"></div>
 <div id="topr"><button class="rb" id="bSom" aria-label="Som"></button><button class="rb" id="bAj" aria-label="Como jogar">?</button></div>
 <div id="tools"></div>
@@ -416,7 +416,14 @@ function log(msg,k='',t=now()){S.log.unshift({t,msg,k});S.log.length=Math.min(S.
 function stOf(p,t=now()){if(!p.c)return p.seco?'seco':'vazio';return t-p.t0>=CR[p.c].t*1000?'pronto':'cresce'}
 function stage(p,t=now()){const pr=(t-p.t0)/(CR[p.c].t*1000);return pr>=1?3:pr>=.45?2:pr>=.12?1:0}
 function evs(p,t=now()){if(!p.c)return[];const d=CR[p.c].t*1000;return p.ev.filter(e=>!e.ok&&t>=p.t0+e.f*d)}
-function addXp(n,x,y){S.xp+=n;if(x!=null)flt(x,y-14,'+'+n+' XP','#9be7ff');let up=0;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.g++;S.c+=S.lv*50;up=1}if(up)setTimeout(levelUp,400);save()}
+/* ---------- evento 2x XP (troca as datas aqui pro próximo) ---------- */
+const EVENTO={mult:2,ini:Date.parse('2026-12-13T00:00:00-03:00'),fim:Date.parse('2026-12-20T23:59:59-03:00')};
+const evOn=()=>{const t=now();return t>=EVENTO.ini&&t<=EVENTO.fim};
+let fila=[];const prox=()=>closeM();
+function popEvento(){sfx.lvl();modal('EVENTO: XP EM DOBRO!','<div style="text-align:center"><div style="display:inline-grid;place-items:center;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a0,#ffc400 55%,#e08a00);box-shadow:0 0 0 6px #fff,0 0 0 9px #f0a500,0 8px 24px rgba(0,0,0,.25);font-weight:700;font-size:52px;color:#fff;-webkit-text-stroke:2px #b06a00;paint-order:stroke fill">2x</div>'+
+ '<p style="font-size:19px;font-weight:600;margin:14px 0 4px">TODA experiência vale o DOBRO essa semana</p><p>Plantar, colher, regar, dar ração, ajudar e até roubar a colheita dos amigo: tudo conta 2x. Aproveita pra subir de nível e liberar semente nova.</p>'+
+ '<p class="hint">Acaba em <b>'+fmtT(EVENTO.fim-now())+'</b> ('+new Date(EVENTO.fim).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às 23:59).</p><button class="gbtn o" data-a="ok" style="font-size:18px;padding:11px 26px">bora farmar</button></div>',prox)}
+function addXp(n,x,y){if(evOn())n*=EVENTO.mult;S.xp+=n;if(x!=null)flt(x,y-14,'+'+n+' XP','#9be7ff');let up=0;while(S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.g++;S.c+=S.lv*50;up=1}if(up)setTimeout(levelUp,400);save()}
 function addC(n,x,y){S.c+=n;S.st.earn+=Math.max(0,n);if(x!=null)flt(x,y,(n>0?'+':'')+n,'#ffd84a');save()}
 const curMis=()=>{const L=MIS.length,m=MIS[S.m.i%L],k=1+Math.floor(S.m.i/L);return{k:m[0],n:m[1]*k,txt:m[2].replace('{n}',m[1]*k),c:m[3].c*k,g:m[3].g||0}};
 function ev(k,n=1){const m=curMis();if(m.k!=k)return;S.m.p+=n;if(S.m.p>=m.n){S.c+=m.c;S.g+=m.g;S.m.i++;S.m.p=0;sfx.lvl();toast('Missão completa! +'+m.c+' moedas'+(m.g?' e +'+m.g+' diamante':''));log('Missão "'+m.txt+'" completa: +'+m.c+' moedas','good')}hud();save()}
@@ -542,7 +549,7 @@ function loop(t){const dt=Math.min(.1,(t-lt)/1000);lt=t;const F=farm();
 
 /* ---------- interface ---------- */
 $('#icC').src=icoU('coin');$('#icG').src=icoU('gem');$('#icH').src=icoU('heart');
-function hud(){$('#hAv').src=avatarU(S.sk,S.hr,'eu'+S.nome);$('#hNome').textContent=S.nome||'Fazendeiro';$('#hLv').textContent=S.lv;const nd=need(S.lv);$('#hXp').style.width=Math.min(100,S.xp/nd*100)+'%';$('#hXpT').textContent=S.xp+' / '+nd;$('#hC').textContent=S.c.toLocaleString('pt-BR');$('#hG').textContent=S.g;$('#hPop').textContent=S.pop;
+function hud(){$('#hEv').hidden=!evOn();$('#hAv').src=avatarU(S.sk,S.hr,'eu'+S.nome);$('#hNome').textContent=S.nome||'Fazendeiro';$('#hLv').textContent=S.lv;const nd=need(S.lv);$('#hXp').style.width=Math.min(100,S.xp/nd*100)+'%';$('#hXpT').textContent=S.xp+' / '+nd;$('#hC').textContent=S.c.toLocaleString('pt-BR');$('#hG').textContent=S.g;$('#hPop').textContent=S.pop;
  const m=curMis();$('#mis').innerHTML='<img src="'+icoU('missoes')+'" alt=""><span>'+esc(m.txt)+' <b>'+Math.min(S.m.p,m.n)+'/'+m.n+'</b></span>';
  const nb=$('#bb-noticias i');if(nb){nb.textContent=S.unread;nb.style.display=S.unread?'':'none'}}
 const TOOLS=[['mao','Mão: colher e pegar'],['regador','Regador'],['enxada','Enxada: arar'],['pesticida','Pesticida: matar bicho'],['foice','Foice: tirar mato'],['adubo','Adubo turbo'],['semente','Semente']];
@@ -570,7 +577,7 @@ $('#bSom').onclick=()=>{S.som=S.som?0:1;somBtn();save()};
 /* ---------- modais ---------- */
 let mAct=null,mLock=0;
 function modal(t,html,act,lock){$('#mT').textContent=t;$('#mB').innerHTML=html;$('#ov').hidden=false;mAct=act||null;mLock=lock?1:0;$('#mX').hidden=!!lock;$('#tip').style.display='none'}
-function closeM(){if(mLock)return;$('#ov').hidden=true;mAct=null;hud()}
+function closeM(){if(mLock)return;if(fila.length){fila.shift()();return}$('#ov').hidden=true;mAct=null;hud()}
 $('#mX').onclick=closeM;$('#ov').addEventListener('click',e=>{if(e.target.id=='ov')closeM()});
 addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#ov').hidden)closeM();else if(tool=='deco'){tool='mao';moving=null;toolsUI()}}});
 $('#mB').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&mAct){sfx.click();mAct(b.dataset.a,b)}});
@@ -677,19 +684,21 @@ async function checaBuild(){try{const t=await(await fetch(location.pathname+'?b=
 async function abreConta(u){if(entrou)return;NET.uid=u.uid;try{const d=await NET.fs.collection('colhei').doc(u.uid).get();if(entrou)return;if(d.exists){const f=farmDe(d.data());if(f){S=f;S.nome=d.data().nick||S.nome;first=false;return entra()}}}catch(e){console.warn(e);mLock=0;return telaLogin('não deu pra carregar tua fazenda, tenta de novo')}
  S=norm(null);S.nome=(u.email||'').split('@')[0];first=true;entra(true)}
 function entra(novoJ){if(entrou)return;entrou=1;mLock=0;closeM();seedSel=S.seedSel||'rabanete';iniciar();push(1);ouveInbox();carregaPL();presenca();setInterval(carregaPL,120e3);setInterval(()=>{presenca();push()},25e3);
- addEventListener('visibilitychange',()=>{if(document.hidden)push(1);else{carregaPL();presenca()}});setInterval(checaBuild,60e3);if(novoJ)setTimeout(ajuda,300)}
+ addEventListener('visibilitychange',()=>{if(document.hidden)push(1);else{carregaPL();presenca()}});setInterval(checaBuild,60e3);if(novoJ){fila.push(ajuda);setTimeout(prox,300)}}
 
 /* ---------- início ---------- */
 function iniciar(){
 daily();
 const gap=now()-S.last;
 if(!first&&gap>60e3){const n0=S.log.length;if(!ON)tickSocial(Math.min(gap,3*86400e3),S.last);const fresh=S.log.slice(0,Math.max(0,S.log.length-n0)),rd=readyCount(S),ra=S.animals.filter(a=>a.fed&&now()>=a.tr).length;
- if(gap>120e3)modal('Enquanto tu tava fora','<p>Tu sumiu por <b>'+fmtT(gap)+'</b>.</p><div class="kv"><div><b>'+rd+'</b><span>lotes prontos</span></div><div><b>'+ra+'</b><span>bichos com produto</span></div><div><b>'+S.unread+'</b><span>notícias novas</span></div><div><b>'+S.pop+'</b><span>popularidade</span></div></div>'+S.log.slice(0,Math.min(6,S.unread||fresh.length)).map(l=>'<div class="log '+l.k+'"><time>'+ago(l.t)+'</time>'+esc(l.msg)+'</div>').join('')+'<div style="text-align:center;margin-top:10px"><button class="gbtn" data-a="ok">bora trabalhar</button></div>',closeM)}
+ if(gap>120e3)fila.push(()=>modal('Enquanto tu tava fora','<p>Tu sumiu por <b>'+fmtT(gap)+'</b>.</p><div class="kv"><div><b>'+rd+'</b><span>lotes prontos</span></div><div><b>'+ra+'</b><span>bichos com produto</span></div><div><b>'+S.unread+'</b><span>notícias novas</span></div><div><b>'+S.pop+'</b><span>popularidade</span></div></div>'+S.log.slice(0,Math.min(6,S.unread||fresh.length)).map(l=>'<div class="log '+l.k+'"><time>'+ago(l.t)+'</time>'+esc(l.msg)+'</div>').join('')+'<div style="text-align:center;margin-top:10px"><button class="gbtn" data-a="ok">bora trabalhar</button></div>',prox))}
 S.last=now();save();
 setInterval(()=>{daily();if(!ON)tickSocial(60e3,now()-60e3);hud();if(V)vban()},60e3);
 setInterval(()=>{if(hov)hover();hud()},1000);
 somBtn();tools();strip();hud();
-if(first&&!ON)welcome();
+if(evOn())fila.unshift(popEvento);
+if(first&&!ON)fila.push(welcome);
+if(fila.length&&!(ON&&first))prox();
 }
 requestAnimationFrame(loop);
 if(ON){somBtn();tools();hud();telaLogin('');$('#lErr')&&($('#lErr').textContent='');NET.au.onAuthStateChanged(u=>{if(u&&!entrou&&u.email&&u.email.endsWith('@colheisimas.ofisimas.app'))abreConta(u)})}

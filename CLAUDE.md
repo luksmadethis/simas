@@ -215,6 +215,7 @@ Fazendinha social estilo Colheita Feliz do Orkut (lançado 13/12/2026). Um arqui
 - **Galera:** TODO mundo que tem conta aparece na fileira de baixo e em Amigos (não precisa adicionar): `carregaPL` lê a coleção `colhei` inteira a cada 2 min (online primeiro, depois nível). Visitar escuta o doc do outro ao vivo.
 - **Ações entre fazendas:** quem visita grava em `colheiAcao` (`{de, nick, para, tipo: roubo|ajuda|flor|mordida|bicho, lote, k, qtd, cr, t}`); o dono aplica quando tá online ou quando abre o jogo (`ouveInbox`/`aplica`, ids processados em `S.proc`) e apaga. Quem visita já vê as ações pendentes aplicadas (`aplicaVista`). Limites: lote só perde até 30% pra roubo, 1 roubo por lote por pessoa (`S.d.mine`), 25 roubos e 30 ajudas por dia, 5 roubos e 10 ajudas por fazenda; novato (nível <3) protegido; 3 roubos em 1h = fazenda protegida 1h; modo cooperativo no perfil (ninguém rouba e não rouba ninguém).
 - **Atualização sozinha:** `<meta name="build">`, checa a cada 60s e recarrega quando muda (sem modal aberto). Mudou o jogo? troca o número (`date +%s`).
+- **Evento 2x XP** (`EVENTO` = `{mult, ini, fim}` no script, `evOn()`): de 13/12/2026 até 20/12/2026 23:59 (Brasília) toda XP vale em dobro pra TODO mundo (`addXp` multiplica), selo "2x XP" no HUD e popup depois de logar (`popEvento`). Os popups do começo vão numa fila (`fila`; fechar um abre o próximo): evento → "enquanto tu tava fora"/como jogar. Pra outro evento é só trocar as datas e o texto.
 - Regras `colhei`/`colheiAcao` no `firestore.rules`.
 
 ## Ltzin IA (balão de chat)
