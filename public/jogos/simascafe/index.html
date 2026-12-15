@@ -9,7 +9,7 @@
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simascafe/capa.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simascafe/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/jogos/simascafe/icone.png"><link rel="apple-touch-icon" href="/jogos/simascafe/icone.png">
-<meta name="build" content="1797367009">
+<meta name="build" content="1797371031">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -191,7 +191,7 @@ const REC = {
 const GANHO = 3, XP_MULT = 1.5;
 for (const r in REC) { REC[r].p = Math.round(REC[r].p * GANHO); REC[r].xp = Math.round(REC[r].xp * XP_MULT); }
 const REC_ORD = Object.keys(REC);
-const estraga = r => Math.max(10 * MIN, REC[r].t * 2);   // depois de pronta, quanto tempo a comida aguenta no fogão
+const estraga = r => 16 * HORA;   // depois de pronta, a comida aguenta 16h no fogão (pedido do dono, igual pra todas)
 
 /* ---- catálogo: tp = fogao | balcao | mesa | cad | deco | piso | par ---- */
 const CAT = {

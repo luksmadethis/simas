@@ -35,7 +35,7 @@ const REC = {
 const GANHO = 3, XP_MULT = 1.5;
 for (const r in REC) { REC[r].p = Math.round(REC[r].p * GANHO); REC[r].xp = Math.round(REC[r].xp * XP_MULT); }
 const REC_ORD = Object.keys(REC);
-const estraga = r => Math.max(10 * MIN, REC[r].t * 2);   // depois de pronta, quanto tempo a comida aguenta no fogão
+const estraga = r => 16 * HORA;   // depois de pronta, a comida aguenta 16h no fogão (pedido do dono, igual pra todas)
 
 /* ---- catálogo: tp = fogao | balcao | mesa | cad | deco | piso | par ---- */
 const CAT = {
