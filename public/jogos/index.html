@@ -152,6 +152,16 @@ h1{margin:6px 0 4px;font-size:38px;font-weight:900}
         <span class="btn">jogar essa porra →</span>
       </div>
     </a>
+    <a class="jogo" href="/jogos/simascafe/">
+      <img src="/jogos/simascafe/capa.jpg?v=1" alt="SimasCafé" style="display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;background:#000">
+      <div class="info">
+        <h3>☕ SimasCafé <small style="font-size:11px;color:#ffb23f;border:1px solid #ffb23f;border-radius:999px;padding:2px 8px;vertical-align:middle">NOVO</small></h3>
+        <div class="agora" data-j="cafe"><i></i><span>...</span></div>
+        <p>o CAFÉ MANIA da galera. cozinha em tempo real, monta teu café, contrata a galera de garçom (o SIBITO xinga todo cliente) e rouba salgado dos amigo</p>
+        <div class="rec">🍳 fogão · balcão · garçons · decoração · visitas</div>
+        <span class="btn">abrir o café →</span>
+      </div>
+    </a>
     <a class="jogo" href="/jogos/colheisimas/">
       <img src="/jogos/colheisimas/capa.jpg?v=2" alt="ColheiSimas Feliz" style="display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;background:#000">
       <div class="info">
@@ -233,7 +243,7 @@ try { const r = localStorage.getItem('patroa-recorde'); if (r) document.getEleme
   // jogando agora (só os online): gta7 e ball no 'jogando', tank no 'tankOn', club no 'clubOn'
   firebase.auth().onAuthStateChanged(u => { if (u && !window._contaOn) { window._contaOn = 1; contaOn(); setInterval(contaOn, 30000); } });
   async function contaOn() {
-    const fs = firebase.firestore(), ag = Date.now(), n = { gta7: 0, ball: 0, tank: 0, club: 0, colhei: 0 };
+    const fs = firebase.firestore(), ag = Date.now(), n = { gta7: 0, ball: 0, tank: 0, club: 0, colhei: 0, cafe: 0 };
     const pega = async (col, janela, fn) => { try { (await fs.collection(col).where('t', '>', ag - janela).get()).forEach(fn); } catch (e) { } };
     await Promise.all([
       pega('jogando', 70000, d => { const j = d.data().j; if (j in n) n[j]++; }),

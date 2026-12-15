@@ -209,7 +209,7 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if signedIn()
         && request.resource.data.keys().hasOnly(["j", "t"])
-        && request.resource.data.j in ["gta7", "ball", "colhei"]
+        && request.resource.data.j in ["gta7", "ball", "colhei", "cafe"]
         && id == request.resource.data.j + "_" + request.auth.uid
         && request.resource.data.t is int;
       allow delete: if signedIn() && id == resource.data.j + "_" + request.auth.uid;
@@ -367,6 +367,35 @@ service cloud.firestore {
         && request.resource.data.tipo in ["roubo", "ajuda", "flor", "mordida", "bicho"]
         && request.resource.data.qtd is int && request.resource.data.qtd >= 0 && request.resource.data.qtd <= 10
         && request.resource.data.lote is int && request.resource.data.nick is string && request.resource.data.nick.size() <= 16
+        && request.resource.data.t == request.time;
+      allow delete: if signedIn() && (resource.data.para == request.auth.uid || resource.data.de == request.auth.uid);
+    }
+    // ===== SimasCafé (cafeteria, /jogos/simascafe/) =====
+    // conta = nick+senha no Auth (email <chave>@simascafe.ofisimas.app); d = save inteiro em JSON
+    match /cafe/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(["nick", "chave", "nc", "d", "lv", "hum", "t", "lk"])
+        && request.resource.data.nick is string && request.resource.data.nick.size() > 0 && request.resource.data.nick.size() <= 16
+        && request.resource.data.chave is string && request.resource.data.chave.matches('^[a-z0-9_-]{2,16}$')
+        && request.resource.data.nc is string && request.resource.data.nc.size() <= 24
+        && request.resource.data.d is string && request.resource.data.d.size() < 400000
+        && request.resource.data.lk is string && request.resource.data.lk.size() < 600
+        && request.resource.data.lv is int && request.resource.data.t is int
+        && (resource == null || request.resource.data.chave == resource.data.chave);
+    }
+    // gorjeta, ajuda, roubo, xingo do Sibito, recado e contrato: quem faz grava, o dono do café aplica e apaga
+    match /cafeAcao/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(["de", "nick", "para", "tipo", "k", "qtd", "msg", "t"])
+        && request.resource.data.de == request.auth.uid
+        && request.resource.data.para is string && request.resource.data.para != request.auth.uid
+        && request.resource.data.tipo in ["gorjeta", "ajuda", "roubo", "xingo", "recado", "contrato"]
+        && request.resource.data.qtd is int && request.resource.data.qtd >= 0 && request.resource.data.qtd <= 60
+        && request.resource.data.k is string && request.resource.data.k.size() <= 20
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 120
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 16
         && request.resource.data.t == request.time;
       allow delete: if signedIn() && (resource.data.para == request.auth.uid || resource.data.de == request.auth.uid);
     }
