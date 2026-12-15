@@ -37,7 +37,7 @@ function loop(t) {
 }
 
 function iniciar(novoJ) {
-  $('#carr').classList.add('hide');
+  $('#carr').classList.add('hide'); $('#hud').classList.remove('hide'); $('#placa').classList.remove('hide');
   daily(); montaFake();
   const gap = now() - (S.last || now());
   const r = novoJ ? null : simFora(gap);
