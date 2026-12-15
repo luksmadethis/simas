@@ -31,6 +31,9 @@ const REC = {
   moqueca:  { n: 'Moqueca do Matt',          lv: 17, t: 12 * HORA, cu: 820,  q: 36, p: 46,  xp: 95, pas: ['limpando o peixe', 'dendê', 'coentro (sim, coentro)'] },
   galado:   { n: 'Torta de Frango Galado',   lv: 20, t: 24 * HORA, cu: 1200, q: 40, p: 66,  xp: 140, pas: ['caçando o galado', 'montando', 'assando'] }
 };
+// ajuste de economia (15/12/2026: dono achou que o progresso tava lento demais)
+const GANHO = 3, XP_MULT = 1.5;
+for (const r in REC) { REC[r].p = Math.round(REC[r].p * GANHO); REC[r].xp = Math.round(REC[r].xp * XP_MULT); }
 const REC_ORD = Object.keys(REC);
 const estraga = r => Math.max(10 * MIN, REC[r].t * 2);   // depois de pronta, quanto tempo a comida aguenta no fogão
 
@@ -98,7 +101,7 @@ const EXP = { 8: { lv: 3, p: 1000 }, 9: { lv: 5, p: 2500 }, 10: { lv: 7, p: 5000
 const N_MAX = 16, PORTA_X = 3;
 
 /* ---- nível ---- */
-const need = lv => Math.round(50 * Math.pow(lv, 1.6));
+const need = lv => Math.round(35 * Math.pow(lv, 1.5));
 const maxFunc = lv => Math.min(8, 1 + Math.floor((lv + 1) / 3));
 
 /* ---- a galera (garçons contratáveis e clientes famosos) ---- */
@@ -119,7 +122,7 @@ const GALERA = {
   xavier: { n: 'Xavier', look: { sk: '#e9b991', hr: '#3a2a1a', hs: 1, cam: '#2a9de0', cal: '#3a3a3a', chap: 2, ocu: 0 }, fr: ['piscina limpinha', 'orçamento pelo zap', 'casado e feliz'] }
 };
 const GAL_ORD = ['sibito', 'dudu', 'gelado', 'cas', 'ltzin', 'meco', 'poli', 'yori', 'nauj', 'alan', 'matt', 'nerivan', 'luketa', 'xavier'];
-const custoGal = n => 250 + 250 * n;
+const custoGal = n => 150 + 150 * n;
 
 /* ---- falas dos clientes ---- */
 const FALA_ESP = ['cadê minha comida porra', 'demora hein', 'vou dar 1 estrela', 'tô com fome caralho', 'ô garçom!!', 'esqueceram de mim'];

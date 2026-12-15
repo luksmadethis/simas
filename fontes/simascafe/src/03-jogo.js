@@ -16,7 +16,7 @@ function novo() {
   add('mesa1', 5, 6); add('cad1', 4, 6); add('cad1', 6, 6);
   add('mesa1', 6, 2); add('cad1', 6, 3); add('cad1', 7, 2);
   add('planta', 7, 0); add('planta', 0, 7);
-  return { v: 1, nome: '', nc: '', look: Object.assign({}, LOOK0), lv: 1, xp: 0, c: 600, g: 5, hum: 55, N: 8, piso: 'piso0', par: 'par0', it, nid, inv: {}, tem: { piso0: 1, par0: 1 },
+  return { v: 1, nome: '', nc: '', look: Object.assign({}, LOOK0), lv: 1, xp: 0, c: 1500, g: 5, hum: 55, N: 8, piso: 'piso0', par: 'par0', it, nid, inv: {}, tem: { piso0: 1, par0: 1 },
     func: [{ k: 'sibito' }], st: { cook: 0, cr: {}, serv: 0, earn: 0, buy: {}, visit: 0, gorj: 0, hire: 0, exp: 0, ajuda: 0, roubo: 0, perd: 0 },
     m: { i: 0, b: 0 }, d: { day: dayKey(), g: {}, a: {}, r: {}, tot: { a: 0, r: 0 } }, log: [], unread: 0, mural: [], proc: [], last: t, som: 1 };
 }
@@ -76,7 +76,7 @@ function checaMis() { if (VIS) return; const { m, v } = misProg(); if (v >= m.n)
 /* ---------- pessoas ---------- */
 let eid = 1;
 function lookAleat() { return { sk: pick(PELES), hr: pick(CAB_COR), hs: ri(0, 6), cam: pick(ROUPA), cal: pick(CALCA), chap: Math.random() < .15 ? 2 : Math.random() < .03 ? 5 : 0, ocu: Math.random() < .15 ? 1 : 0, bar: Math.random() < .12 ? 1 : 0, fem: Math.random() < .45 ? 1 : 0 }; }
-function pessoaNova(tp, L, x, y, o) { const e = Object.assign({ id: eid++, tp, L, cx: x + .5, cy: y + .5, path: [], spd: tp == 'cli' ? 1.9 : 2.5, dir: 0, st: 'livre', alpha: 1, seed: Math.random() * 10, falaT: now() + rnd(3e3, 12e3) }, o || {}); ENT.push(e); return e; }
+function pessoaNova(tp, L, x, y, o) { const e = Object.assign({ id: eid++, tp, L, cx: x + .5, cy: y + .5, path: [], spd: tp == 'cli' ? 2.2 : 3.1, dir: 0, st: 'livre', alpha: 1, seed: Math.random() * 10, falaT: now() + rnd(3e3, 12e3) }, o || {}); ENT.push(e); return e; }
 function anda(e, dt) { // segue o caminho
   if (!e.path.length) return true;
   const [tx, ty] = e.path[0], gx = tx + .5, gy = ty + .5, dx = gx - e.cx, dy = gy - e.cy, d = Math.hypot(dx, dy), passo = e.spd * dt / 1000;
@@ -103,7 +103,7 @@ function pos(e) { // larga a pessoa num tile livre aleatório perto do meio
   const i = L.length ? pick(L) : PORTA_X; e.cx = i % N + .5; e.cy = ((i / N) | 0) + .5;
 }
 let spawnT = 0;
-function intervaloCliente(F, nCad) { return Math.max(2200, 16000 / (1 + nCad / 3)) / (.5 + (F.hum || 50) / 100); }
+function intervaloCliente(F, nCad) { return Math.max(1400, 9000 / (1 + nCad / 3)) / (.5 + (F.hum || 50) / 100); }
 function comidaTotal(F) { let q = 0; for (const o of F.it) if (o.f && o.f.q > 0) q += o.f.q; return q; }
 function chegaCliente(F) {
   const cads = cadeirasUteis(F).filter(o => !OCC.has(o.i)); if (!cads.length) return;
@@ -147,7 +147,7 @@ function pagar(e) {
   fx(e.cx, e.cy, '+' + v + (gorjeta ? ' gorjeta!' : ''), '#ffd23a');
   if (Math.random() < .35) fala(e, pick(e.fr && Math.random() < .5 ? e.fr : FALA_COME), 2600);
   if (VIS) return;
-  S.c += v; S.st.serv++; S.st.earn += v; S.hum = Math.min(humCap(S), S.hum + .6); sfx.coin(); save(); hud();
+  S.c += v; S.st.serv++; S.st.earn += v; S.hum = Math.min(humCap(S), S.hum + .6); sfx.coin(); addXp(1); save(); hud();
 }
 function tickGarcom(e, dt, F) {
   if (e.st == 'livre') {
@@ -173,7 +173,7 @@ function tickGarcom(e, dt, F) {
     if (!e.cli || e.cli.st != 'espera' || !e.cli.cad) { const outro = ENT.find(c => c.tp == 'cli' && c.st == 'espera' && !c.gar && c.cad); if (outro) { e.cli = outro; outro.gar = e; vaiAoCliente(e, F); } else { devolve(e, F); } return; }
     if (!anda(e, dt)) return;
     const c = e.cli; olhaPra(e, c.cad.x, c.cad.y);
-    c.st = 'come'; c.comida = e.leva; c.eatT = now() + rnd(7e3, 13e3); c.gar = null;
+    c.st = 'come'; c.comida = e.leva; c.eatT = now() + rnd(4.5e3, 8e3); c.gar = null;
     e.leva = null; e.cli = null; e.st = 'livre'; e.path = [];
   }
 }
@@ -230,11 +230,11 @@ function simFora(gap) {
   const ant = { c: S.c, serv: S.st.serv, hum: S.hum };
   let tot = comidaTotal(S);
   if (cads && W && tot) {
-    const porMin = Math.min(cads * .9, W * 2.2) * (.5 + S.hum / 100), cap = Math.floor(porMin * gap / MIN);
+    const porMin = Math.min(cads * 1.6, W * 3.5) * (.5 + S.hum / 100), cap = Math.floor(porMin * gap / MIN);
     let n = Math.min(cap, tot), ganho = 0;
     const bs = S.it.filter(o => o.f && o.f.q > 0);
     for (let k = 0; n > 0 && bs.length; k++) { const b = bs[k % bs.length]; if (!b.f || b.f.q <= 0) { bs.splice(k % bs.length, 1); k--; continue; } b.f.q--; ganho += REC[b.f.r].p; S.st.serv++; n--; if (b.f.q <= 0) b.f = null; }
-    ganho = Math.round(ganho * 1.05); S.c += ganho; S.st.earn += ganho;
+    ganho = Math.round(ganho * 1.05); S.c += ganho; S.st.earn += ganho; S.xp += S.st.serv - ant.serv; while (S.xp >= need(S.lv)) { S.xp -= need(S.lv); S.lv++; S.g += 2; S.c += S.lv * 25; }
     if (cap > tot && gap > 30 * MIN) S.hum = Math.max(10, S.hum - Math.min(6, (cap - tot) / 40)); else S.hum = Math.min(humCap(S), S.hum + Math.min(10, (S.st.serv - ant.serv) * .05));
   } else if (cads && W && gap > 30 * MIN) S.hum = Math.max(10, S.hum - Math.min(8, gap / HORA));
   return { gap, serv: S.st.serv - ant.serv, ganho: S.c - ant.c, hum: S.hum - ant.hum };
