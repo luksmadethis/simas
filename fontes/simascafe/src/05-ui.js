@@ -55,7 +55,7 @@ function clique(sx, sy) {
     const st = estFogao(o);
     if (st == 'vazio') livro(o);
     else if (st == 'prep') toast('o chef tá preparando, calma');
-    else if (st == 'coz') { const falta = durDe(o) - (now() - o.s.t), gg = Math.max(1, Math.ceil(falta / HORA)); pop(sx, sy, '<b>' + esc(REC[o.s.r].n) + '</b><div class="hint">fica pronto em ' + fmtT(falta) + ' · rende ' + REC[o.s.r].q + ' porções</div><div class="pb"><button class="gbtn sm v" data-a="ja"' + (S.g < gg ? ' disabled' : '') + '>terminar agora (' + gg + ' grana)</button><button class="gbtn sm r" data-a="fora">jogar fora</button></div>', a => { if (a == 'ja' && S.g >= gg) { S.g -= gg; o.s.t = now() - durDe(o); sfx.ding(); save(); hud(); } if (a == 'fora') { o.s = null; save(); } }); }
+    else if (st == 'coz') { const falta = durDe(o) - (now() - o.s.t), gg = Math.max(1, Math.ceil(falta / HORA)); pop(sx, sy, '<b>' + esc(REC[o.s.r].n) + '</b><div class="hint">fica pronto em ' + fmtT(falta) + ' · rende ' + REC[o.s.r].q + ' porções' + (C.vel ? '<br>⚡ esse fogão cozinha ' + Math.round(C.vel * 100) + '% mais rápido' : '') + '</div><div class="pb"><button class="gbtn sm v" data-a="ja"' + (S.g < gg ? ' disabled' : '') + '>terminar agora (' + gg + ' grana)</button><button class="gbtn sm r" data-a="fora">jogar fora</button></div>', a => { if (a == 'ja' && S.g >= gg) { S.g -= gg; o.s.t = now() - durDe(o); sfx.ding(); save(); hud(); } if (a == 'fora') { o.s = null; save(); } }); }
     else if (st == 'pronto') { tarefa('serve', o); toast('o chef vai levar a ' + REC[o.s.r].n + ' pro balcão'); }
     else if (st == 'estragou') { tarefa('limpa', o); toast('demorou demais e estragou. o chef vai limpar'); }
   } else if (C.tp == 'balcao') {
@@ -71,9 +71,11 @@ function cliquePessoa(e, sx, sy) {
 
 /* ---------- livro de receitas ---------- */
 function livro(fogao) {
-  const vaz = S.it.filter(o => CAT[o.k].tp == 'fogao' && estFogao(o) == 'vazio');
-  modal('Livro de receitas', (fogao ? '' : '<p class="hint">' + (vaz.length ? 'tem ' + vaz.length + ' fogão vazio. escolhe o que cozinhar' : 'todos os fogões tão ocupados. dá pra olhar o cardápio mesmo assim') + '</p>') + '<div class="grid">' + REC_ORD.map(r => { const R = REC[r], lock = S.lv < R.lv; return '<div class="card' + (lock ? ' lock' : '') + '">' + (lock ? '<span class="tag">nível ' + R.lv + '</span>' : '') + '<img src="' + icoComida(r) + '" alt=""><b>' + esc(R.n) + '</b><div class="sub">⏱ ' + fmtT(R.t) + ' · rende ' + R.q + '<br>vende ' + R.p + ' cada · +' + R.xp + ' XP<br>lucro ' + fmt(R.q * R.p - R.cu) + '</div><button class="gbtn sm" data-a="' + r + '"' + (lock || S.c < R.cu || (!fogao && !vaz.length) ? ' disabled' : '') + '>cozinhar (' + R.cu + ')</button></div>'; }).join('') + '</div>', a => {
-    const R = REC[a]; if (!R || S.lv < R.lv || S.c < R.cu) return; const f = fogao && estFogao(fogao) == 'vazio' ? fogao : S.it.find(o => CAT[o.k].tp == 'fogao' && estFogao(o) == 'vazio'); if (!f) return;
+  const vaz = S.it.filter(o => CAT[o.k].tp == 'fogao' && estFogao(o) == 'vazio').sort((a, b) => (CAT[b.k].vel || 0) - (CAT[a.k].vel || 0));
+  const alvo = fogao || vaz[0] || null, vel = alvo ? CAT[alvo.k].vel || 0 : 0;
+  const topo = alvo ? '<p class="hint">' + (fogao ? '' : 'tem ' + vaz.length + ' fogão vazio. ') + 'vai no <b>' + esc(CAT[alvo.k].n) + '</b>' + (vel ? ' · ⚡ cozinha ' + Math.round(vel * 100) + '% mais rápido (o tempo abaixo já tá com o desconto)' : '') + '</p>' : '<p class="hint">todos os fogões tão ocupados. dá pra olhar o cardápio mesmo assim</p>';
+  modal('Livro de receitas', topo + '<div class="grid">' + REC_ORD.map(r => { const R = REC[r], lock = S.lv < R.lv, tt = R.t * (1 - vel); return '<div class="card' + (lock ? ' lock' : '') + '">' + (lock ? '<span class="tag">nível ' + R.lv + '</span>' : '') + '<img src="' + icoComida(r) + '" alt=""><b>' + esc(R.n) + '</b><div class="sub">⏱ ' + fmtT(tt) + (vel ? ' <s style="opacity:.6">' + fmtT(R.t) + '</s>' : '') + ' · rende ' + R.q + '<br>vende ' + R.p + ' cada · +' + R.xp + ' XP<br>lucro ' + fmt(R.q * R.p - R.cu) + '</div><button class="gbtn sm" data-a="' + r + '"' + (lock || S.c < R.cu || !alvo ? ' disabled' : '') + '>cozinhar (' + R.cu + ')</button></div>'; }).join('') + '</div>', a => {
+    const R = REC[a]; if (!R || S.lv < R.lv || S.c < R.cu) return; const f = alvo && estFogao(alvo) == 'vazio' ? alvo : S.it.find(o => CAT[o.k].tp == 'fogao' && estFogao(o) == 'vazio'); if (!f) return;
     S.c -= R.cu; f.s = { r: a, t: now(), prep: 1 }; tarefa('prep', f, { r: a }); save(); hud(); closeM(); sfx.cook();
   });
 }
