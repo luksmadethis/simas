@@ -80,9 +80,9 @@ function cliqueVisita(o, sx, sy) {
     });
   } else if (C.tp == 'balcao' && o.f && o.f.q > 0) {
     const pode = (S.d.r[u] || 0) < R_MAX && S.d.tot.r < R_DIA, temSib = (VIS.S.func || []).some(x => x.k == 'sibito');
-    pop(sx, sy, '<b>' + esc(REC[o.f.r].n) + '</b><div class="hint">' + o.f.q + ' porções.' + (temSib ? ' o Sibito trabalha aqui, cuidado' : '') + '</div><div class="pb"><button class="gbtn sm r" data-a="rb"' + (pode ? '' : ' disabled') + '>roubar uma (' + REC[o.f.r].p + ' moedas)</button></div>', a => {
+    pop(sx, sy, '<b>' + esc(REC[o.f.r].n) + '</b><div class="hint">' + o.f.q + ' porções.' + (temSib ? ' a Sibito trabalha aqui, cuidado' : '') + '</div><div class="pb"><button class="gbtn sm r" data-a="rb"' + (pode ? '' : ' disabled') + '>roubar uma (' + REC[o.f.r].p + ' moedas)</button></div>', a => {
       if (a != 'rb' || !pode) return; S.d.r[u] = (S.d.r[u] || 0) + 1; S.d.tot.r++;
-      if (temSib && Math.random() < .35) { const multa = 15; S.c = Math.max(0, S.c - multa); manda(f, 'xingo', { qtd: multa }); const sib = ENT.find(e => e.gk == 'sibito'); if (sib) fala(sib, 'TÁ ROUBANDO PORRA?? PAGA AÍ ' + multa + ' CARALHO', 4500); sfx.xingo(); toast('o Sibito te pegou roubando e cobrou ' + multa + ' moedas'); }
+      if (temSib && Math.random() < .35) { const multa = 15; S.c = Math.max(0, S.c - multa); manda(f, 'xingo', { qtd: multa }); const sib = ENT.find(e => e.gk == 'sibito'); if (sib) fala(sib, 'TÁ ROUBANDO PORRA?? PAGA AÍ ' + multa + ' CARALHO', 4500); sfx.xingo(); toast('a Sibito te pegou roubando e cobrou ' + multa + ' moedas'); }
       else { const v = REC[o.f.r].p; S.c += v; S.st.roubo++; addXp(2); o.f.q--; if (o.f.q <= 0) o.f = null; manda(f, 'roubo', { k: String(o.i), qtd: 1 }); fx(o.x + .5, o.y + .5, '+' + v, '#ffd23a'); sfx.coin(); }
       save(); hud(); faixa();
     });
@@ -94,7 +94,7 @@ function aplica(a) {
   if (a.tipo == 'gorjeta') { const v = clamp(a.qtd | 0, 0, 20); S.c += v; log(nk + ' passou no teu café e deixou ' + v + ' de gorjeta', 'good', t); }
   else if (a.tipo == 'ajuda') { if (it && it.s && !it.s.prep) it.s.t -= clamp(a.qtd | 0, 0, 30) * MIN; log(nk + ' deu uma mão na cozinha' + (it && it.s ? ' (' + REC[it.s.r].n + ')' : ''), 'good', t); }
   else if (a.tipo == 'roubo') { if (it && it.f && it.f.q > 0) { it.f.q--; if (it.f.q <= 0) it.f = null; } log(nk + ' roubou um salgado do teu balcão, safado', 'bad', t); }
-  else if (a.tipo == 'xingo') { const v = clamp(a.qtd | 0, 0, 15); S.c += v; log('o Sibito pegou ' + nk + ' roubando, xingou até a 5ª geração e cobrou ' + v + ' moedas pra ti', 'good', t); }
+  else if (a.tipo == 'xingo') { const v = clamp(a.qtd | 0, 0, 15); S.c += v; log('a Sibito pegou ' + nk + ' roubando, xingou até a 5ª geração e cobrou ' + v + ' moedas pra ti', 'good', t); }
   else if (a.tipo == 'recado') { S.mural.unshift({ n: nk, m: String(a.msg || '').slice(0, 120), t }); S.mural.length = Math.min(S.mural.length, 30); log(nk + ' deixou um recado: "' + String(a.msg || '').slice(0, 60) + '"', 'info', t); }
   else if (a.tipo == 'contrato') log(nk + ' te contratou como garçom no café dele', 'info', t);
   save(); hud();

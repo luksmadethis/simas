@@ -17,7 +17,7 @@ function dayKey(t = now()) { const d = new Date(t - 3 * HORA); return d.getUTCFu
 const REC = {
   cafe:     { n: 'Cafezinho Coado na Raiva', lv: 1,  t: 1 * MIN,   cu: 8,    q: 10, p: 3,   xp: 2,  pas: ['moendo o grão', 'coando na raiva'] },
   paoq:     { n: 'Pão de Queijo da Vó',      lv: 1,  t: 5 * MIN,   cu: 25,   q: 12, p: 5,   xp: 4,  pas: ['sovando', 'enrolando bolinha'] },
-  coxinha:  { n: 'Coxinha do Sibito',        lv: 2,  t: 15 * MIN,  cu: 60,   q: 16, p: 8,   xp: 8,  pas: ['desfiando o frango', 'modelando', 'fritando'] },
+  coxinha:  { n: 'Coxinha da Sibito',        lv: 2,  t: 15 * MIN,  cu: 60,   q: 16, p: 8,   xp: 8,  pas: ['desfiando o frango', 'modelando', 'fritando'] },
   misto:    { n: 'Misto Quente Prensado',    lv: 3,  t: 30 * MIN,  cu: 90,   q: 18, p: 10,  xp: 12, pas: ['montando', 'prensando'] },
   tapioca:  { n: 'Tapioca da Indonésia',     lv: 4,  t: 45 * MIN,  cu: 110,  q: 20, p: 11,  xp: 15, pas: ['peneirando', 'recheando'] },
   pastel:   { n: 'Pastel de Vento',          lv: 5,  t: 1 * HORA,  cu: 140,  q: 22, p: 13,  xp: 18, pas: ['abrindo a massa', 'enchendo de ar', 'fritando'] },
@@ -103,13 +103,13 @@ const maxFunc = lv => Math.min(8, 1 + Math.floor((lv + 1) / 3));
 
 /* ---- a galera (garçons contratáveis e clientes famosos) ---- */
 const GALERA = {
-  sibito: { n: 'Sibito', look: { sk: '#e0ac7e', hr: '#1e130c', hs: 1, cam: '#2c2c2c', cal: '#3a2a20', chap: 0, ocu: 0, bar: 1, av: 1 }, fr: ['anda logo caralho', 'quer café? toma e vaza', 'aqui não tem wifi não porra', 'tá olhando o quê?', 'pediu, comeu, pagou, sumiu', 'mais um cliente chato do caralho', 'o café do porto era melhor', 'não, não tem leite vegetal', 'cardápio é esse, chora', 'se reclamar cuspo', 'puta que pariu que fila'] },
+  sibito: { n: 'Sibito', look: { sk: '#e0ac7e', hr: '#2a160c', hs: 5, cam: '#2c2c2c', cal: '#3a2a20', chap: 0, ocu: 0, av: 1, fem: 1 }, fr: ['anda logo caralho', 'quer café? toma e vaza', 'aqui não tem wifi não porra', 'tá olhando o quê?', 'pediu, comeu, pagou, sumiu', 'mais um cliente chato do caralho', 'o café do porto era melhor', 'não, não tem leite vegetal', 'cardápio é esse, chora', 'se reclamar cuspo', 'puta que pariu que fila'] },
   dudu: { n: 'Dudu', look: { sk: '#f1c9a0', hr: '#4a2c17', hs: 2, cam: '#2b6fd6', cal: '#2d3a5a', chap: 2, ocu: 0 }, fr: ['aqui pagou papai', 'bora bora bora', 'quem é o pai?', 'hoje tem golpe nas vovó'] },
   gelado: { n: 'Gelado', look: { sk: '#f3d0b0', hr: '#c99a3a', hs: 0, cam: '#ffd23a', cal: '#4a4a4a', chap: 0, ocu: 1 }, fr: ['paga nada primo', 'tá NA COLA', 'gyn do gelado sai já', 'segurança sou eu'] },
   cas: { n: 'Cas', look: { sk: '#d8a27a', hr: '#2a1a10', hs: 0, cam: '#7b3fbf', cal: '#222', chap: 0, ocu: 0 }, fr: ['aí é brincadeira dj cas', 'a Ana não pode saber que eu tô aqui', 'tum tum tum', 'cadê o botijão'] },
   ltzin: { n: 'Ltzin', look: { sk: '#c98d62', hr: '#111', hs: 3, cam: '#e8452b', cal: '#1d1d1d', chap: 3, ocu: 1 }, fr: ['Depende...', 'Depende...', 'o rei de Recife chegou', 'depende do cliente'] },
   meco: { n: 'Meco', look: { sk: '#8d5a3a', hr: '#111', hs: 2, cam: '#1ea65a', cal: '#2b2b2b', chap: 2, ocu: 0 }, fr: ['solta o grave', 'BH É NÓIS', 'cadê meu paredão'] },
-  poli: { n: 'Poli', look: { sk: '#f4cfae', hr: '#7a3b1c', hs: 4, cam: '#ff6fae', cal: '#4a3a6a', chap: 0, ocu: 0 }, fr: ['vou samplear esse barulho', 'tá no ar a Poli FM', 'que linda barriga'] },
+  poli: { n: 'Poli', look: { sk: '#f4cfae', hr: '#7a3b1c', hs: 6, cam: '#ff6fae', cal: '#4a3a6a', chap: 0, ocu: 0 }, fr: ['vou samplear esse barulho', 'tá no ar a Poli FM', 'que linda barriga'] },
   yori: { n: 'Yori', look: { sk: '#e8b68a', hr: '#2a1a10', hs: 1, cam: '#ff8c00', cal: '#3a4a2a', chap: 2, ocu: 0 }, fr: ['tem manga na Hilux', 'Juazeiro manda lembrança', 'trilha depois?'] },
   nauj: { n: 'Nauj', look: { sk: '#f0c49a', hr: '#5a3216', hs: 0, cam: '#00b4c8', cal: '#24324a', chap: 0, ocu: 1 }, fr: ['bora pro Rio', 'tá calor demais', 'pede um mate'] },
   alan: { n: 'Alan', look: { sk: '#eac099', hr: '#3a2210', hs: 3, cam: '#3a3a3a', cal: '#1a1a1a', chap: 2, ocu: 0 }, fr: ['racha de skate depois', 'manobrei a bandeja', 'kickflip no balcão'] },
@@ -123,7 +123,7 @@ const custoGal = n => 250 + 250 * n;
 
 /* ---- falas dos clientes ---- */
 const FALA_ESP = ['cadê minha comida porra', 'demora hein', 'vou dar 1 estrela', 'tô com fome caralho', 'ô garçom!!', 'esqueceram de mim'];
-const FALA_COME = ['hmm que delícia', 'melhor que o Café do Porto', 'isso aqui é bom pra porra', 'vou voltar amanhã', 'nota 10', 'o Sibito é grosso mas a comida é boa', 'tá aprovado', 'quem fez isso merece aumento'];
+const FALA_COME = ['hmm que delícia', 'melhor que o Café do Porto', 'isso aqui é bom pra porra', 'vou voltar amanhã', 'nota 10', 'a Sibito é grossa mas a comida é boa', 'tá aprovado', 'quem fez isso merece aumento'];
 const FALA_RAIVA = ['nunca mais volto', 'que espelunca', 'vou no concorrente', 'demorou demais, fui'];
 
 /* ---- missões em sequência (depois repete com meta maior) ---- */
@@ -136,7 +136,7 @@ const MIS = [
   { t: 'Visita o café de alguém da galera', k: 'visit', n: 1, c: 100, xp: 20 },
   { t: 'Contrata mais um garçom', k: 'hire', n: 1, c: 150, xp: 30, g: 1 },
   { t: 'Atende 60 clientes', k: 'serv', n: 60, c: 250, xp: 50 },
-  { t: 'Faz 2 Coxinha do Sibito', k: 'cook_coxinha', n: 2, c: 200, xp: 40 },
+  { t: 'Faz 2 Coxinha da Sibito', k: 'cook_coxinha', n: 2, c: 200, xp: 40 },
   { t: 'Deixa o humor em 80', k: 'hum', n: 80, c: 250, xp: 50, g: 1 },
   { t: 'Dá gorjeta no café de 2 amigos', k: 'gorj', n: 2, c: 200, xp: 40 },
   { t: 'Cozinha 15 pratos', k: 'cook', n: 15, c: 400, xp: 80 },

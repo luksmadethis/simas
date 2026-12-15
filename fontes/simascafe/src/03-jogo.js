@@ -75,7 +75,7 @@ function checaMis() { if (VIS) return; const { m, v } = misProg(); if (v >= m.n)
 
 /* ---------- pessoas ---------- */
 let eid = 1;
-function lookAleat() { return { sk: pick(PELES), hr: pick(CAB_COR), hs: ri(0, 4), cam: pick(ROUPA), cal: pick(CALCA), chap: Math.random() < .15 ? 2 : Math.random() < .03 ? 5 : 0, ocu: Math.random() < .15 ? 1 : 0, bar: Math.random() < .12 ? 1 : 0 }; }
+function lookAleat() { return { sk: pick(PELES), hr: pick(CAB_COR), hs: ri(0, 6), cam: pick(ROUPA), cal: pick(CALCA), chap: Math.random() < .15 ? 2 : Math.random() < .03 ? 5 : 0, ocu: Math.random() < .15 ? 1 : 0, bar: Math.random() < .12 ? 1 : 0, fem: Math.random() < .45 ? 1 : 0 }; }
 function pessoaNova(tp, L, x, y, o) { const e = Object.assign({ id: eid++, tp, L, cx: x + .5, cy: y + .5, path: [], spd: tp == 'cli' ? 1.9 : 2.5, dir: 0, st: 'livre', alpha: 1, seed: Math.random() * 10, falaT: now() + rnd(3e3, 12e3) }, o || {}); ENT.push(e); return e; }
 function anda(e, dt) { // segue o caminho
   if (!e.path.length) return true;

@@ -45,7 +45,7 @@ function iniciar(novoJ) {
   V = S; ajustaTela(); trocaVista();
   $('#bSom').textContent = S.som ? '🔊' : '🔇';
   if (r && r.gap > 2 * MIN) fila.push(() => enquantoFora(r));
-  if (novoJ) fila.push(() => modal('Bem-vindo ao SimasCafé ☕', '<p>Esse é teu café. Já tem 2 fogão, 2 balcão, umas mesinha e o <b>Sibito</b> de garçom (ele xinga todo mundo, mas trabalha).</p><p>Começa assim: <b>clica num fogão</b> e faz um <b>Cafezinho Coado na Raiva</b>. Fica pronto em 1 minuto.</p><div style="text-align:center"><button class="gbtn" data-a="ok">bora</button> <button class="gbtn o" data-a="aj">como joga?</button></div>', a => { if (a == 'ok') closeM(); else ajuda(); }));
+  if (novoJ) fila.push(() => modal('Bem-vindo ao SimasCafé ☕', '<p>Esse é teu café. Já tem 2 fogão, 2 balcão, umas mesinha e a <b>Sibito</b> de garçonete (ela xinga todo mundo, mas trabalha).</p><p>Começa assim: <b>clica num fogão</b> e faz um <b>Cafezinho Coado na Raiva</b>. Fica pronto em 1 minuto.</p><div style="text-align:center"><button class="gbtn" data-a="ok">bora</button> <button class="gbtn o" data-a="aj">como joga?</button></div>', a => { if (a == 'ok') closeM(); else ajuda(); }));
   prox();
 }
 
@@ -71,6 +71,9 @@ function modoCapa() {
   montaGente();
   // enche as mesas de cliente comendo
   for (const cad of cadeirasUteis(F)) { if (Math.random() < .2) continue; const e = pessoaNova('cli', lookAleat(), cad.x, cad.y, { st: 'come', cad, alpha: 1, tW: now(), eatT: now() + 9e9, comida: pick(['cafe', 'paoq', 'coxinha', 'acai', 'feijoada', 'picanha', 'gyn']) }); OCC.set(cad.i, e); const o = dirCad(cad, F); e.dir = o < 0 ? 0 : o; }
+  const ok = alcanca(F), livres = []; for (let i = 0; i < F.N * F.N; i++) if (ok[i]) livres.push([i % F.N, (i / F.N) | 0]);
+  const poe = (e, tx, ty) => { if (!e || !livres.length) return; livres.sort((a, b) => Math.hypot(a[0] - tx, a[1] - ty) - Math.hypot(b[0] - tx, b[1] - ty)); const [x, y] = livres.shift(); e.cx = x + .5; e.cy = y + .5; e.path = []; e.spd = 0; e.dir = 0; };
+  ENT.filter(e => e.tp == 'gar' || e.tp == 'chef').forEach((e, i) => poe(e, [6, 2, 9, 4, 8, 3][i % 6], [6, 3, 2, 8, 9, 5][i % 6]));
   const sib = ENT.find(e => e.gk == 'sibito'); if (sib) { fala(sib, 'quer café? toma e vaza', 9e9); }
   const lt = ENT.find(e => e.gk == 'ltzin'); if (lt) fala(lt, 'Depende...', 9e9);
   const lg = $('#logo'); lg.style.cssText = 'top:22px;font-size:88px;-webkit-text-stroke:5px #5a2c0c;text-shadow:0 7px 0 #3d1c06,0 12px 22px rgba(0,0,0,.45)';
