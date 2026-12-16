@@ -9,7 +9,7 @@
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simascafe/capa.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simascafe/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/jogos/simascafe/icone.png"><link rel="apple-touch-icon" href="/jogos/simascafe/icone.png">
-<meta name="build" content="1797389972">
+<meta name="build" content="1797390523">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -831,6 +831,39 @@ function montaGente() {
   for (const f of F.func || []) { const g = f.k ? GALERA[f.k] : null; if (!g && !f.uid) continue; const L = g ? Object.assign({}, g.look, { av: 1 }) : Object.assign({}, f.look || LOOK0, { av: 1 }); const e = pessoaNova('gar', L, 2, 2, { nome: g ? g.n : f.n, gk: f.k || null, fr: g ? g.fr : ['bora trabalhar', 'mesa 3 saindo', 'tô no corre'] }); pos(e); }
   spawnT = now() + 1500;
 }
+let decoT0 = 0;
+function reajusta() { // saiu do modo decorar: mantém todo mundo e só arruma quem ficou em lugar que mudou
+  const F = S, pausa = decoT0 ? now() - decoT0 : 0; decoT0 = 0; mapa(F); for (const o of F.it) o._fila = 0;
+  const N = F.N, ok = alcanca(F), noLivre = e => { const [x, y] = tileDe(e); if (x >= 0 && y >= 0 && x < N && y < N && ok[y * N + x]) return; let m = null, md = 1e9; for (let i = 0; i < N * N; i++) if (ok[i]) { const d = Math.abs(i % N + .5 - e.cx) + Math.abs(((i / N) | 0) + .5 - e.cy); if (d < md) { md = d; m = i; } } if (m != null) { e.cx = m % N + .5; e.cy = ((m / N) | 0) + .5; } else pos(e); };
+  OCC.clear(); const uteis = cadeirasUteis(F);
+  const senta = (e, cad) => { e.cad = cad; OCC.set(cad.i, e); e.cx = cad.x + .5; e.cy = cad.y + .5; e.path = []; const o = dirCad(cad, F); e.dir = o < 0 ? 0 : o; };
+  for (const e of ENT.filter(e => e.tp == 'cli')) {
+    if (e.tW) e.tW += pausa; if (e.eatT) e.eatT += pausa;
+    if (e.st == 'sai') { noLivre(e); e.path = rota(F, ...tileDe(e), (a, b) => a == PORTA_X && b == 0) || []; continue; }
+    const tem = e.cad && F.it.includes(e.cad) && uteis.includes(e.cad) && !OCC.has(e.cad.i);
+    if (e.st == 'entra') { if (tem) { OCC.set(e.cad.i, e); noLivre(e); if (!vaiPara(e, (x, y) => x == e.cad.x && y == e.cad.y)) { OCC.delete(e.cad.i); saiCliente(e); } } else { e.cad = null; noLivre(e); saiCliente(e); } continue; }
+    if (tem) { senta(e, e.cad); continue; }
+    if (e.st == 'come') { pagar(e); e.cad = null; noLivre(e); saiCliente(e); continue; } // já tinha comida: paga antes de sair
+    const outra = uteis.find(c => !OCC.has(c.i));
+    if (outra) senta(e, outra); else { e.cad = null; noLivre(e); saiCliente(e); }
+  }
+  for (const e of ENT) {
+    if (e.tp == 'gar') { noLivre(e);
+      if (e.st == 'pega') { const b = e.balc; if (F.it.includes(b) && b.f && b.f.q > 0) { const [x, y] = tileDe(e); const p = rota(F, x, y, (a, bb) => Math.abs(a - b.x) + Math.abs(bb - b.y) == 1 && livre(F, a, bb)); if (p) { e.path = p; continue; } } if (e.cli) e.cli.gar = null; e.cli = null; e.st = 'livre'; e.path = []; }
+      else if (e.st == 'leva') { if (e.cli && e.cli.st == 'espera' && e.cli.cad) vaiAoCliente(e, F); else { if (e.cli) e.cli.gar = null; devolve(e, F); } }
+      else e.path = [];
+    } else if (e.tp == 'chef') { noLivre(e); const tk = e.task; e.path = []; if (tk && tk.ate) tk.ate += pausa;
+      if (tk && !F.it.includes(tk.it)) { e.task = null; }
+      else if (tk && tk.fase == 'vai') { const it = tk.it; vaiPara(e, (a, b) => Math.abs(a - it.x) + Math.abs(b - it.y) == 1 && livre(F, a, b)); tk.ini = now(); }
+      e.fila = (e.fila || []).filter(f => F.it.includes(f.it)); for (const f of e.fila) f.it._fila = 1; if (e.task) e.task.it._fila = 1;
+    }
+  }
+}
+function refazGarcons() { // contratou/demitiu: só troca os garçons, cliente e chef continuam
+  if (VIS) return;
+  for (const e of ENT.filter(e => e.tp == 'gar')) { if (e.cli) e.cli.gar = null; devolve(e, S); ENT.splice(ENT.indexOf(e), 1); }
+  mapa(S); for (const f of S.func || []) { const g = f.k ? GALERA[f.k] : null; if (!g && !f.uid) continue; const L = g ? Object.assign({}, g.look, { av: 1 }) : Object.assign({}, f.look || LOOK0, { av: 1 }); const e = pessoaNova('gar', L, 2, 2, { nome: g ? g.n : f.n, gk: f.k || null, fr: g ? g.fr : ['bora trabalhar', 'mesa 3 saindo', 'tô no corre'] }); pos(e); }
+}
 function pos(e) { // larga a pessoa num tile livre aleatório perto do meio
   const N = V.N, ok = alcanca(V), L = []; for (let i = 0; i < N * N; i++) if (ok[i]) L.push(i);
   const i = L.length ? pick(L) : PORTA_X; e.cx = i % N + .5; e.cy = ((i / N) | 0) + .5;
@@ -1268,8 +1301,8 @@ function compra(k) {
 
 /* ---------- modo decorar ---------- */
 let modoDeco = 0;
-function entraDeco() { if (VIS) return; modoDeco = 1; escondePop(); tools(); decoBar(); $('#faixa').classList.remove('hide'); $('#faixa').innerHTML = '🔨 <span><b>modo decorar</b>: clica num móvel pra mudar de lugar ou 🔄 girar (tecla R). os cliente esperam lá fora</span><button class="gbtn sm v" id="fdOk">pronto</button>'; $('#fdOk').onclick = saiDeco; for (const e of ENT) if (e.tp == 'gar') { if (e.leva) devolve(e, S); e.st = 'livre'; e.cli = null; e.path = []; } ENT.splice(0, ENT.length, ...ENT.filter(e => e.tp != 'cli')); OCC.clear(); }
-function saiDeco() { if (colocando) cancelaColocar(); modoDeco = 0; $('#deco').classList.add('hide'); $('#faixa').classList.add('hide'); tools(); montaGente(); save(); checaMis(); }
+function entraDeco() { if (VIS) return; modoDeco = 1; escondePop(); tools(); decoBar(); $('#faixa').classList.remove('hide'); $('#faixa').innerHTML = '🔨 <span><b>modo decorar</b>: clica num móvel pra mudar de lugar ou 🔄 girar (tecla R). o café fica pausado até tu sair</span><button class="gbtn sm v" id="fdOk">pronto</button>'; $('#fdOk').onclick = saiDeco; decoT0 = now(); }
+function saiDeco() { if (colocando) cancelaColocar(); modoDeco = 0; $('#deco').classList.add('hide'); $('#faixa').classList.add('hide'); tools(); reajusta(); save(); checaMis(); }
 function decoBar() {
   if (!modoDeco) return; const ks = Object.keys(S.inv).filter(k => S.inv[k] > 0);
   $('#deco').classList.remove('hide');
@@ -1339,9 +1372,9 @@ function garcons(tab) {
   else { const L = (ON ? NET.PL : []).filter(f => !S.func.some(x => x.uid == f.uid)); html += !ON ? '<p class="hint">só funciona no site, com a galera que tem conta</p>' : L.length ? L.map(f => '<div class="row"><img class="a" src="' + retrato(Object.assign({}, f.look, { av: 1 })) + '" alt=""><div class="grow"><b>' + esc(f.n) + '</b><div class="sub">nível ' + f.lv + ' · ' + esc(f.nc || '') + '</div></div><button class="gbtn sm v" data-a="ami:' + f.uid + '"' + (n >= max ? ' disabled' : '') + '>contratar (de graça)</button></div>').join('') : '<p class="hint">ninguém mais tem café ainda. chama a galera!</p>'; }
   modal('Garçons', html, a => {
     if (a.startsWith('t:')) return garcons(a.slice(2));
-    if (a.startsWith('dem:')) { const f = S.func[+a.slice(4)]; if (!f) return; S.func.splice(+a.slice(4), 1); toast(f.k == 'sibito' ? 'a Sibito saiu xingando até a tua mãe' : (f.k ? GALERA[f.k].n : f.n) + ' foi demitido'); save(); montaGente(); hud(); return garcons(t); }
-    if (a.startsWith('gal:')) { const k = a.slice(4), cg = custoGal(S.func.filter(f => f.k).length); if (S.func.length >= max || S.c < cg) return; S.c -= cg; S.func.push({ k }); S.st.hire++; sfx.coin(); save(); montaGente(); hud(); checaMis(); toast(GALERA[k].n + ' contratado!'); return garcons(t); }
-    if (a.startsWith('ami:')) { const f = NET.PL.find(x => x.uid == a.slice(4)); if (!f || S.func.length >= max) return; S.func.push({ uid: f.uid, n: f.n, look: f.look }); S.st.hire++; manda(f, 'contrato', {}); sfx.coin(); save(); montaGente(); hud(); checaMis(); toast(f.n + ' agora é teu garçom'); return garcons(t); }
+    if (a.startsWith('dem:')) { const f = S.func[+a.slice(4)]; if (!f) return; S.func.splice(+a.slice(4), 1); toast(f.k == 'sibito' ? 'a Sibito saiu xingando até a tua mãe' : (f.k ? GALERA[f.k].n : f.n) + ' foi demitido'); save(); refazGarcons(); hud(); return garcons(t); }
+    if (a.startsWith('gal:')) { const k = a.slice(4), cg = custoGal(S.func.filter(f => f.k).length); if (S.func.length >= max || S.c < cg) return; S.c -= cg; S.func.push({ k }); S.st.hire++; sfx.coin(); save(); refazGarcons(); hud(); checaMis(); toast(GALERA[k].n + ' contratado!'); return garcons(t); }
+    if (a.startsWith('ami:')) { const f = NET.PL.find(x => x.uid == a.slice(4)); if (!f || S.func.length >= max) return; S.func.push({ uid: f.uid, n: f.n, look: f.look }); S.st.hire++; manda(f, 'contrato', {}); sfx.coin(); save(); refazGarcons(); hud(); checaMis(); toast(f.n + ' agora é teu garçom'); return garcons(t); }
   });
 }
 
@@ -1413,7 +1446,7 @@ async function carregaPL() {
   if (!ON || !NET.uid || now() - plT < 5000) return; plT = now();
   try { const q = await NET.fs.collection('cafe').get(); const L = []; q.forEach(doc => { if (doc.id == NET.uid) return; const x = doc.data(); if (!x.nick) return; let look = null; try { look = JSON.parse(x.lk || 'null'); } catch (e) { } L.push({ uid: doc.id, n: x.nick, nc: x.nc || 'Café do ' + x.nick, lv: x.lv || 1, hum: x.hum || 50, t: x.t || 0, look: Object.assign({}, LOOK0, look || {}) }); }); NET.PL = L;
     // atualiza a cara dos amigos contratados
-    let mud = 0; for (const f of S.func) if (f.uid) { const p = L.find(x => x.uid == f.uid); if (p && JSON.stringify(p.look) != JSON.stringify(f.look)) { f.look = p.look; f.n = p.n; mud = 1; } } if (mud && !VIS) { save(); montaGente(); }
+    let mud = 0; for (const f of S.func) if (f.uid) { const p = L.find(x => x.uid == f.uid); if (p && JSON.stringify(p.look) != JSON.stringify(f.look)) { f.look = p.look; f.n = p.n; mud = 1; } } if (mud && !VIS) { save(); refazGarcons(); }
     strip(); } catch (e) { console.warn('lista', e); }
 }
 function strip() {
@@ -1547,7 +1580,7 @@ function loop(t) {
   const gap = now() - lastReal; lastReal = now();
   if (gap > 8000 && S && !VIS && !MODO_CAPA) { const r = simFora(gap); if (r && r.serv) toast('enquanto a aba tava fechada: ' + r.serv + ' clientes, +' + fmt(r.ganho) + ' moedas'); montaGente(); hud(); }
   if (V) {
-    if (!modoDeco) tickGente(dt, t); else for (const e of ENT) if (e.tp != 'cli') { if (e.tp == 'chef') tickChef(e, dt, V); else anda(e, dt); }
+    if (!modoDeco) tickGente(dt, t);
     tickRua(dt); frame(t);
   }
   seg += dt; if (seg > 1000) { seg = 0; if (S && !MODO_CAPA) { daily(); hud(); checaMis(); } }

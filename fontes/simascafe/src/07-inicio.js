@@ -29,7 +29,7 @@ function loop(t) {
   const gap = now() - lastReal; lastReal = now();
   if (gap > 8000 && S && !VIS && !MODO_CAPA) { const r = simFora(gap); if (r && r.serv) toast('enquanto a aba tava fechada: ' + r.serv + ' clientes, +' + fmt(r.ganho) + ' moedas'); montaGente(); hud(); }
   if (V) {
-    if (!modoDeco) tickGente(dt, t); else for (const e of ENT) if (e.tp != 'cli') { if (e.tp == 'chef') tickChef(e, dt, V); else anda(e, dt); }
+    if (!modoDeco) tickGente(dt, t);
     tickRua(dt); frame(t);
   }
   seg += dt; if (seg > 1000) { seg = 0; if (S && !MODO_CAPA) { daily(); hud(); checaMis(); } }

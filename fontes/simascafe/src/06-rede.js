@@ -27,7 +27,7 @@ async function carregaPL() {
   if (!ON || !NET.uid || now() - plT < 5000) return; plT = now();
   try { const q = await NET.fs.collection('cafe').get(); const L = []; q.forEach(doc => { if (doc.id == NET.uid) return; const x = doc.data(); if (!x.nick) return; let look = null; try { look = JSON.parse(x.lk || 'null'); } catch (e) { } L.push({ uid: doc.id, n: x.nick, nc: x.nc || 'Café do ' + x.nick, lv: x.lv || 1, hum: x.hum || 50, t: x.t || 0, look: Object.assign({}, LOOK0, look || {}) }); }); NET.PL = L;
     // atualiza a cara dos amigos contratados
-    let mud = 0; for (const f of S.func) if (f.uid) { const p = L.find(x => x.uid == f.uid); if (p && JSON.stringify(p.look) != JSON.stringify(f.look)) { f.look = p.look; f.n = p.n; mud = 1; } } if (mud && !VIS) { save(); montaGente(); }
+    let mud = 0; for (const f of S.func) if (f.uid) { const p = L.find(x => x.uid == f.uid); if (p && JSON.stringify(p.look) != JSON.stringify(f.look)) { f.look = p.look; f.n = p.n; mud = 1; } } if (mud && !VIS) { save(); refazGarcons(); }
     strip(); } catch (e) { console.warn('lista', e); }
 }
 function strip() {

@@ -103,8 +103,8 @@ function compra(k) {
 
 /* ---------- modo decorar ---------- */
 let modoDeco = 0;
-function entraDeco() { if (VIS) return; modoDeco = 1; escondePop(); tools(); decoBar(); $('#faixa').classList.remove('hide'); $('#faixa').innerHTML = '🔨 <span><b>modo decorar</b>: clica num móvel pra mudar de lugar ou 🔄 girar (tecla R). os cliente esperam lá fora</span><button class="gbtn sm v" id="fdOk">pronto</button>'; $('#fdOk').onclick = saiDeco; for (const e of ENT) if (e.tp == 'gar') { if (e.leva) devolve(e, S); e.st = 'livre'; e.cli = null; e.path = []; } ENT.splice(0, ENT.length, ...ENT.filter(e => e.tp != 'cli')); OCC.clear(); }
-function saiDeco() { if (colocando) cancelaColocar(); modoDeco = 0; $('#deco').classList.add('hide'); $('#faixa').classList.add('hide'); tools(); montaGente(); save(); checaMis(); }
+function entraDeco() { if (VIS) return; modoDeco = 1; escondePop(); tools(); decoBar(); $('#faixa').classList.remove('hide'); $('#faixa').innerHTML = '🔨 <span><b>modo decorar</b>: clica num móvel pra mudar de lugar ou 🔄 girar (tecla R). o café fica pausado até tu sair</span><button class="gbtn sm v" id="fdOk">pronto</button>'; $('#fdOk').onclick = saiDeco; decoT0 = now(); }
+function saiDeco() { if (colocando) cancelaColocar(); modoDeco = 0; $('#deco').classList.add('hide'); $('#faixa').classList.add('hide'); tools(); reajusta(); save(); checaMis(); }
 function decoBar() {
   if (!modoDeco) return; const ks = Object.keys(S.inv).filter(k => S.inv[k] > 0);
   $('#deco').classList.remove('hide');
@@ -174,9 +174,9 @@ function garcons(tab) {
   else { const L = (ON ? NET.PL : []).filter(f => !S.func.some(x => x.uid == f.uid)); html += !ON ? '<p class="hint">só funciona no site, com a galera que tem conta</p>' : L.length ? L.map(f => '<div class="row"><img class="a" src="' + retrato(Object.assign({}, f.look, { av: 1 })) + '" alt=""><div class="grow"><b>' + esc(f.n) + '</b><div class="sub">nível ' + f.lv + ' · ' + esc(f.nc || '') + '</div></div><button class="gbtn sm v" data-a="ami:' + f.uid + '"' + (n >= max ? ' disabled' : '') + '>contratar (de graça)</button></div>').join('') : '<p class="hint">ninguém mais tem café ainda. chama a galera!</p>'; }
   modal('Garçons', html, a => {
     if (a.startsWith('t:')) return garcons(a.slice(2));
-    if (a.startsWith('dem:')) { const f = S.func[+a.slice(4)]; if (!f) return; S.func.splice(+a.slice(4), 1); toast(f.k == 'sibito' ? 'a Sibito saiu xingando até a tua mãe' : (f.k ? GALERA[f.k].n : f.n) + ' foi demitido'); save(); montaGente(); hud(); return garcons(t); }
-    if (a.startsWith('gal:')) { const k = a.slice(4), cg = custoGal(S.func.filter(f => f.k).length); if (S.func.length >= max || S.c < cg) return; S.c -= cg; S.func.push({ k }); S.st.hire++; sfx.coin(); save(); montaGente(); hud(); checaMis(); toast(GALERA[k].n + ' contratado!'); return garcons(t); }
-    if (a.startsWith('ami:')) { const f = NET.PL.find(x => x.uid == a.slice(4)); if (!f || S.func.length >= max) return; S.func.push({ uid: f.uid, n: f.n, look: f.look }); S.st.hire++; manda(f, 'contrato', {}); sfx.coin(); save(); montaGente(); hud(); checaMis(); toast(f.n + ' agora é teu garçom'); return garcons(t); }
+    if (a.startsWith('dem:')) { const f = S.func[+a.slice(4)]; if (!f) return; S.func.splice(+a.slice(4), 1); toast(f.k == 'sibito' ? 'a Sibito saiu xingando até a tua mãe' : (f.k ? GALERA[f.k].n : f.n) + ' foi demitido'); save(); refazGarcons(); hud(); return garcons(t); }
+    if (a.startsWith('gal:')) { const k = a.slice(4), cg = custoGal(S.func.filter(f => f.k).length); if (S.func.length >= max || S.c < cg) return; S.c -= cg; S.func.push({ k }); S.st.hire++; sfx.coin(); save(); refazGarcons(); hud(); checaMis(); toast(GALERA[k].n + ' contratado!'); return garcons(t); }
+    if (a.startsWith('ami:')) { const f = NET.PL.find(x => x.uid == a.slice(4)); if (!f || S.func.length >= max) return; S.func.push({ uid: f.uid, n: f.n, look: f.look }); S.st.hire++; manda(f, 'contrato', {}); sfx.coin(); save(); refazGarcons(); hud(); checaMis(); toast(f.n + ' agora é teu garçom'); return garcons(t); }
   });
 }
 

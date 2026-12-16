@@ -108,6 +108,39 @@ function montaGente() {
   for (const f of F.func || []) { const g = f.k ? GALERA[f.k] : null; if (!g && !f.uid) continue; const L = g ? Object.assign({}, g.look, { av: 1 }) : Object.assign({}, f.look || LOOK0, { av: 1 }); const e = pessoaNova('gar', L, 2, 2, { nome: g ? g.n : f.n, gk: f.k || null, fr: g ? g.fr : ['bora trabalhar', 'mesa 3 saindo', 'tô no corre'] }); pos(e); }
   spawnT = now() + 1500;
 }
+let decoT0 = 0;
+function reajusta() { // saiu do modo decorar: mantém todo mundo e só arruma quem ficou em lugar que mudou
+  const F = S, pausa = decoT0 ? now() - decoT0 : 0; decoT0 = 0; mapa(F); for (const o of F.it) o._fila = 0;
+  const N = F.N, ok = alcanca(F), noLivre = e => { const [x, y] = tileDe(e); if (x >= 0 && y >= 0 && x < N && y < N && ok[y * N + x]) return; let m = null, md = 1e9; for (let i = 0; i < N * N; i++) if (ok[i]) { const d = Math.abs(i % N + .5 - e.cx) + Math.abs(((i / N) | 0) + .5 - e.cy); if (d < md) { md = d; m = i; } } if (m != null) { e.cx = m % N + .5; e.cy = ((m / N) | 0) + .5; } else pos(e); };
+  OCC.clear(); const uteis = cadeirasUteis(F);
+  const senta = (e, cad) => { e.cad = cad; OCC.set(cad.i, e); e.cx = cad.x + .5; e.cy = cad.y + .5; e.path = []; const o = dirCad(cad, F); e.dir = o < 0 ? 0 : o; };
+  for (const e of ENT.filter(e => e.tp == 'cli')) {
+    if (e.tW) e.tW += pausa; if (e.eatT) e.eatT += pausa;
+    if (e.st == 'sai') { noLivre(e); e.path = rota(F, ...tileDe(e), (a, b) => a == PORTA_X && b == 0) || []; continue; }
+    const tem = e.cad && F.it.includes(e.cad) && uteis.includes(e.cad) && !OCC.has(e.cad.i);
+    if (e.st == 'entra') { if (tem) { OCC.set(e.cad.i, e); noLivre(e); if (!vaiPara(e, (x, y) => x == e.cad.x && y == e.cad.y)) { OCC.delete(e.cad.i); saiCliente(e); } } else { e.cad = null; noLivre(e); saiCliente(e); } continue; }
+    if (tem) { senta(e, e.cad); continue; }
+    if (e.st == 'come') { pagar(e); e.cad = null; noLivre(e); saiCliente(e); continue; } // já tinha comida: paga antes de sair
+    const outra = uteis.find(c => !OCC.has(c.i));
+    if (outra) senta(e, outra); else { e.cad = null; noLivre(e); saiCliente(e); }
+  }
+  for (const e of ENT) {
+    if (e.tp == 'gar') { noLivre(e);
+      if (e.st == 'pega') { const b = e.balc; if (F.it.includes(b) && b.f && b.f.q > 0) { const [x, y] = tileDe(e); const p = rota(F, x, y, (a, bb) => Math.abs(a - b.x) + Math.abs(bb - b.y) == 1 && livre(F, a, bb)); if (p) { e.path = p; continue; } } if (e.cli) e.cli.gar = null; e.cli = null; e.st = 'livre'; e.path = []; }
+      else if (e.st == 'leva') { if (e.cli && e.cli.st == 'espera' && e.cli.cad) vaiAoCliente(e, F); else { if (e.cli) e.cli.gar = null; devolve(e, F); } }
+      else e.path = [];
+    } else if (e.tp == 'chef') { noLivre(e); const tk = e.task; e.path = []; if (tk && tk.ate) tk.ate += pausa;
+      if (tk && !F.it.includes(tk.it)) { e.task = null; }
+      else if (tk && tk.fase == 'vai') { const it = tk.it; vaiPara(e, (a, b) => Math.abs(a - it.x) + Math.abs(b - it.y) == 1 && livre(F, a, b)); tk.ini = now(); }
+      e.fila = (e.fila || []).filter(f => F.it.includes(f.it)); for (const f of e.fila) f.it._fila = 1; if (e.task) e.task.it._fila = 1;
+    }
+  }
+}
+function refazGarcons() { // contratou/demitiu: só troca os garçons, cliente e chef continuam
+  if (VIS) return;
+  for (const e of ENT.filter(e => e.tp == 'gar')) { if (e.cli) e.cli.gar = null; devolve(e, S); ENT.splice(ENT.indexOf(e), 1); }
+  mapa(S); for (const f of S.func || []) { const g = f.k ? GALERA[f.k] : null; if (!g && !f.uid) continue; const L = g ? Object.assign({}, g.look, { av: 1 }) : Object.assign({}, f.look || LOOK0, { av: 1 }); const e = pessoaNova('gar', L, 2, 2, { nome: g ? g.n : f.n, gk: f.k || null, fr: g ? g.fr : ['bora trabalhar', 'mesa 3 saindo', 'tô no corre'] }); pos(e); }
+}
 function pos(e) { // larga a pessoa num tile livre aleatório perto do meio
   const N = V.N, ok = alcanca(V), L = []; for (let i = 0; i < N * N; i++) if (ok[i]) L.push(i);
   const i = L.length ? pick(L) : PORTA_X; e.cx = i % N + .5; e.cy = ((i / N) | 0) + .5;
