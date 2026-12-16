@@ -9,7 +9,7 @@
 <meta property="og:image" content="https://ofisimas.web.app/jogos/simascafe/capa.jpg?v=2"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://ofisimas.web.app/jogos/simascafe/"><meta property="og:type" content="website"><meta property="og:site_name" content="Simas"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/jogos/simascafe/icone.png"><link rel="apple-touch-icon" href="/jogos/simascafe/icone.png">
-<meta name="build" content="1797387258">
+<meta name="build" content="1797389972">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -1273,14 +1273,33 @@ function saiDeco() { if (colocando) cancelaColocar(); modoDeco = 0; $('#deco').c
 function decoBar() {
   if (!modoDeco) return; const ks = Object.keys(S.inv).filter(k => S.inv[k] > 0);
   $('#deco').classList.remove('hide');
-  $('#deco').innerHTML = '<b style="flex:none;font-size:13px;color:#8a3d10">guardados:</b>' + (ks.length ? ks.map(k => '<button class="dv' + (colocando && colocando.k == k && !colocando.it ? ' on' : '') + '" data-k="' + k + '" title="' + esc(CAT[k].n) + '"><img src="' + icoItem(k) + '" alt="">×' + S.inv[k] + '</button>').join('') : '<span class="hint">nada guardado. compra na loja ou guarda um móvel</span>') + '<span style="flex:1"></span>' + (colocando ? '<button class="gbtn sm a" id="dvR" title="girar (tecla R)">🔄 girar</button>' : '') + (colocando ? '<button class="gbtn sm o" id="dvG">' + (colocando.it ? 'guardar esse' : 'cancelar') + '</button>' : '') + '<button class="gbtn sm" id="dvL">🏪 loja</button>';
+  $('#deco').innerHTML = '<b style="flex:none;font-size:13px;color:#8a3d10">guardados:</b>' + (ks.length ? ks.map(k => '<button class="dv' + (colocando && colocando.k == k && !colocando.it ? ' on' : '') + '" data-k="' + k + '" title="' + esc(CAT[k].n) + '"><img src="' + icoItem(k) + '" alt="">×' + S.inv[k] + '</button>').join('') : '<span class="hint">nada guardado. compra na loja ou guarda um móvel</span>') + '<span style="flex:1"></span>' + (colocando ? '<button class="gbtn sm a" id="dvR" title="girar (tecla R)">🔄 girar</button>' : '') + (colocando ? '<button class="gbtn sm r" id="dvV">💰 vender (' + precoVenda(colocando.k).txt + ')</button>' : '') + (colocando ? '<button class="gbtn sm o" id="dvG">' + (colocando.it ? 'guardar esse' : 'cancelar') + '</button>' : '') + '<button class="gbtn sm" id="dvL">🏪 loja</button>';
   $('#deco').querySelectorAll('.dv').forEach(b => b.onclick = () => { sfx.click(); if (colocando) cancelaColocar(); colocando = { k: b.dataset.k }; decoBar(); });
   const gr = $('#dvR'); if (gr) gr.onclick = () => girar();
+  const vv = $('#dvV'); if (vv) vv.onclick = () => vende();
   const g = $('#dvG'); if (g) g.onclick = () => { sfx.click(); if (colocando.it) guarda(colocando.it); else cancelaColocar(); };
   $('#dvL').onclick = () => loja();
 }
 function pegaItem(o) { if (colocando) return; colocando = { k: o.k, it: o, r: CAT[o.k].tp == 'cad' ? (orCad(o, S) < 0 ? 0 : orCad(o, S)) : o.r | 0, x: o.x, y: o.y, ok: true }; sfx.click(); decoBar(); }
 function girar() { if (!colocando) return; colocando.r = ((colocando.r | 0) + 1) % 4; sfx.click(); if (colocando.x != null) colocando.ok = podeColocar(colocando, colocando.x, colocando.y); }
+const VENDA = .5; // vende pela metade do que custou
+function precoVenda(k) { const C = CAT[k]; if (C.g) { const v = Math.max(1, Math.floor(C.g * VENDA)); return { g: v, c: 0, txt: v + ' grana' }; } const v = Math.floor((C.p || 0) * VENDA); return { g: 0, c: v, txt: fmt(v) + ' moedas' }; }
+function vende() {
+  const cl = colocando; if (!cl) return; const C = CAT[cl.k], o = cl.it, pv = precoVenda(cl.k);
+  if (o) {
+    if (C.tp == 'fogao' && o.s && estFogao(o) != 'vazio') { toast('esvazia o fogão antes de vender'); sfx.no(); return; }
+    if (o.f && o.f.q > 0) { toast('o balcão tem comida, deixa vender antes'); sfx.no(); return; }
+    const sobra = S.it.filter(x => x !== o && CAT[x.k].tp == C.tp).length + (S.inv && Object.keys(S.inv).filter(k => CAT[k].tp == C.tp).reduce((a, k) => a + S.inv[k], 0));
+    if ((C.tp == 'fogao' || C.tp == 'balcao') && !sobra) { toast('não dá pra vender teu único ' + (C.tp == 'fogao' ? 'fogão' : 'balcão') + ', gênio'); sfx.no(); return; }
+  } else if (!(S.inv[cl.k] > 0)) return;
+  modal('Vender móvel', '<div style="text-align:center"><img src="' + icoItem(cl.k) + '" alt="" style="width:110px;height:92px"><p>Vender <b>' + esc(C.n) + '</b> por <b>' + pv.txt + '</b>?<br><span class="hint">é metade do que custou. não tem volta</span></p><button class="gbtn r" data-a="sim">vender</button> <button class="gbtn o" data-a="nao">deixa quieto</button></div>', a => {
+    if (a == 'nao') return closeM();
+    if (a != 'sim') return;
+    if (o) { S.it = S.it.filter(x => x !== o); mapa(S); } else { S.inv[cl.k]--; if (!S.inv[cl.k]) delete S.inv[cl.k]; }
+    S.c += pv.c; S.g += pv.g; if (C.hum) S.hum = Math.min(S.hum, humCap(S));
+    colocando = null; sfx.coin(); toast('vendeu ' + C.n + ' por ' + pv.txt); save(); hud(); closeM(); decoBar();
+  });
+}
 function cancelaColocar() { colocando = null; decoBar(); cv.style.cursor = 'default'; }
 function guarda(o) { if (CAT[o.k].tp == 'fogao' && o.s && estFogao(o) != 'vazio') { toast('esvazia o fogão antes de guardar'); return; } if (o.f && o.f.q > 0) { toast('o balcão tem comida, deixa vender antes'); return; } S.it = S.it.filter(x => x !== o); S.inv[o.k] = (S.inv[o.k] || 0) + 1; colocando = null; mapa(S); save(); decoBar(); }
 function podeColocar(cl, x, y) {
