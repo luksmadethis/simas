@@ -90,10 +90,20 @@ function fala(e, s, ms) { e.fala = { s, ate: now() + (ms || 3500) }; }
 function fx(cx, cy, s, cor) { const p = P(cx, cy, 60); FX.push({ x: p[0], y: p[1], s, cor: cor || '#ffd23a', t0: performance.now() }); }
 function olhaPra(e, x, y) { const dx = x + .5 - e.cx, dy = y + .5 - e.cy; if (Math.abs(dx) > Math.abs(dy)) e.dir = dx > 0 ? 0 : 2; else e.dir = dy > 0 ? 1 : 3; }
 
+function terminaChef() { // o chef vai sumir (troca de tela, decorar, aba fechada): termina na hora o que ele tava fazendo, senão o fogão travava em "preparando"
+  const ch = ENT.find(e => e.tp == 'chef'); if (!ch || ch.dono !== S) return;
+  const tks = (ch.task ? [ch.task] : []).concat(ch.fila || []);
+  for (const tk of tks) { const it = tk.it; it._fila = 0;
+    if (tk.tp == 'prep' && it.s && it.s.prep) { it.s.prep = 0; it.s.t = now(); }
+    else if (tk.fase == 'leva' && tk.r) { const b = S.it.includes(tk.b) && (!tk.b.f || tk.b.f.q <= 0 || tk.b.f.r == tk.r) ? tk.b : balcaoPra(S, tk.r); if (b) { if (b.f && b.f.r == tk.r && b.f.q > 0) b.f.q += REC[tk.r].q; else b.f = { r: tk.r, q: REC[tk.r].q }; S.st.cook++; S.st.cr[tk.r] = (S.st.cr[tk.r] || 0) + 1; addXp(REC[tk.r].xp); } }
+  }
+  ch.task = null; ch.fila = []; save();
+}
 function montaGente() {
-  ENT.length = 0; OCC.clear(); mapa(V);
+  terminaChef();
+  ENT.length = 0; OCC.clear(); mapa(V); for (const o of V.it) o._fila = 0;
   const F = V, chefL = VIS ? VIS.f.look : S.look;
-  const ch = pessoaNova('chef', chefL, 1, 1, { nome: VIS ? VIS.f.n : (S.nome || 'chef'), spd: 2.4, fila: [] });
+  const ch = pessoaNova('chef', chefL, 1, 1, { nome: VIS ? VIS.f.n : (S.nome || 'chef'), spd: 2.4, fila: [], dono: V });
   pos(ch);
   for (const f of F.func || []) { const g = f.k ? GALERA[f.k] : null; if (!g && !f.uid) continue; const L = g ? Object.assign({}, g.look, { av: 1 }) : Object.assign({}, f.look || LOOK0, { av: 1 }); const e = pessoaNova('gar', L, 2, 2, { nome: g ? g.n : f.n, gk: f.k || null, fr: g ? g.fr : ['bora trabalhar', 'mesa 3 saindo', 'tô no corre'] }); pos(e); }
   spawnT = now() + 1500;
@@ -185,9 +195,9 @@ function tarefa(tp, it, extra) { const ch = ENT.find(e => e.tp == 'chef'); if (!
 function tickChef(e, dt, F) {
   if (e.task) {
     const tk = e.task;
-    if (tk.fase == 'vai') { if (!anda(e, dt)) return; tk.fase = 'faz'; tk.ate = now() + tk.dur; olhaPra(e, tk.it.x, tk.it.y); if (tk.txt) fala(e, tk.txt, tk.dur); return; }
+    if (tk.fase == 'vai') { tk.ini = tk.ini || now(); if (!anda(e, dt) && now() - tk.ini < 15e3) return; e.path = []; tk.fase = 'faz'; tk.ate = now() + tk.dur; olhaPra(e, tk.it.x, tk.it.y); if (tk.txt) fala(e, tk.txt, tk.dur); return; }
     if (tk.fase == 'faz') { e.mexe = 1; if (now() < tk.ate) return; e.mexe = 0; fimTarefa(e, tk, F); return; }
-    if (tk.fase == 'leva') { if (!anda(e, dt)) return; fimLeva(e, tk, F); return; }
+    if (tk.fase == 'leva') { tk.ini2 = tk.ini2 || now(); if (!anda(e, dt) && now() - tk.ini2 < 15e3) return; e.path = []; fimLeva(e, tk, F); return; }
     return;
   }
   if (e.fila && e.fila.length) {
@@ -197,6 +207,7 @@ function tickChef(e, dt, F) {
     tk.fase = 'vai'; tk.dur = tk.tp == 'prep' ? REC[tk.r].pas.length * 900 : 700; tk.txt = tk.tp == 'prep' ? REC[tk.r].pas.join('... ') + '...' : tk.tp == 'limpa' ? 'eca, que nojo' : null;
     e.path = p || []; e.task = tk; return;
   }
+  if (F === S) { const esq = F.it.find(o => o.s && o.s.prep && CAT[o.k].tp == 'fogao'); if (esq) { e.fila.push({ tp: 'prep', it: esq, r: esq.s.r }); esq._fila = 1; return; } }
   if (!e.path.length && Math.random() < dt / 4000) { const [x, y] = tileDe(e); const L = vizLivre(F, x, y); if (L.length) e.path = [pick(L)]; }
   anda(e, dt);
 }

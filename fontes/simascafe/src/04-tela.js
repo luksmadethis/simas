@@ -104,13 +104,13 @@ function frame(t) {
   for (const o of F.it) if (CAT[o.k].chao && o !== (colocando && colocando.it)) dDeco(c, o.k, o.x, o.y, t);
   // tudo em ordem de profundidade
   const L = [];
-  for (const o of F.it) { if (CAT[o.k].chao || (colocando && o === colocando.it)) continue; L.push({ k: o.x + o.y + 1, f: () => dItem(c, o, t, F) }); if (CAT[o.k].tp == 'cad') { const d = dirCad(o, F); if (encostoNaFrente(d)) L.push({ k: o.x + o.y + 1.03, f: () => dCadEncosto(c, o, d) }); } }
+  for (const o of F.it) { if (CAT[o.k].chao || (colocando && o === colocando.it)) continue; L.push({ k: o.x + o.y + 1, f: () => dItem(c, o, t, F) }); if (CAT[o.k].tp == 'cad') { const d = orCad(o, F); if (encostoNaFrente(d)) L.push({ k: o.x + o.y + 1.03, f: () => dCadEncosto(c, o, d) }); } }
   for (const e of ENT) {
     const sent = e.tp == 'cli' && (e.st == 'espera' || e.st == 'come') && e.cad;
     const k = sent ? e.cad.x + e.cad.y + 1.01 : e.cx + e.cy + .02;
     L.push({ k, f: () => { const p = sent ? P(e.cad.x + .5, e.cad.y + .5) : P(e.cx, e.cy); pessoa(c, p[0], p[1], e.L, e.dir, t, sent ? 'senta' : (e.path.length ? 'anda' : 'parado'), { seed: e.seed, alpha: e.alpha, leva: e.leva, mexe: e.mexe, cara: e.raiva || (e.st == 'espera' && now() - e.tW > 30e3) ? -1 : 0, come: e.st == 'come' }); if (e.st == 'come' && e.comida && e.cad) { const o = dirCad(e.cad, F), ds = D4[o < 0 ? 0 : o], q = P(e.cad.x + .5 + ds[0] * .62, e.cad.y + .5 + ds[1] * .62, 26); comida(c, e.comida, q[0], q[1], .55); } } });
   }
-  if (colocando && colocando.x != null) { const o = Object.assign({}, colocando.it || { k: colocando.k, i: -1 }, { x: colocando.x, y: colocando.y }); if (!CAT[o.k].chao) L.push({ k: o.x + o.y + 1.05, f: () => { c.globalAlpha = .75; dItem(c, o, t, F); c.globalAlpha = 1; } }); }
+  if (colocando && colocando.x != null) { const o = Object.assign({}, colocando.it || { k: colocando.k, i: -1 }, { x: colocando.x, y: colocando.y, r: colocando.r }); if (!CAT[o.k].chao) L.push({ k: o.x + o.y + 1.05, f: () => { c.globalAlpha = .75; dItem(c, o, t, F); if (CAT[o.k].tp == 'cad' && encostoNaFrente(orCad(o, F))) dCadEncosto(c, o, orCad(o, F)); c.globalAlpha = 1; } }); }
   L.sort((a, b) => a.k - b.k); for (const d of L) d.f();
   // marcação do tile (decorar)
   if (colocando && colocando.x != null) { const ok = colocando.ok; poly(c, [P(colocando.x, colocando.y, 1), P(colocando.x + 1, colocando.y, 1), P(colocando.x + 1, colocando.y + 1, 1), P(colocando.x, colocando.y + 1, 1)], ok ? 'rgba(60,220,90,.35)' : 'rgba(240,60,50,.4)', ok ? '#2a9a3a' : '#c0392b'); if (CAT[colocando.k].chao) { c.globalAlpha = .7; dDeco(c, colocando.k, colocando.x, colocando.y, t); c.globalAlpha = 1; } }

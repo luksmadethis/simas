@@ -1,13 +1,21 @@
 /* ================= desenho: isométrico, pessoas, móveis e comida ================= */
 const TW = 64, TH = 32, WH = 104;
-const P = (x, y, z = 0) => [(x - y) * TW / 2, (x + y) * TH / 2 - z];
-function poly(c, pts, fill, stroke) { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.stroke(); } }
+// giro do móvel: ROT = quantos quartos de volta, RC = centro (em tile). +y vira +x a cada volta.
+let ROT = 0, RC = [.5, .5];
+function rotPt(x, y) { let dx = x - RC[0], dy = y - RC[1]; for (let i = 0; i < ROT; i++) { const t = dx; dx = dy; dy = -t; } return [RC[0] + dx, RC[1] + dy]; }
+const P0 = (x, y, z = 0) => [(x - y) * TW / 2, (x + y) * TH / 2 - z];
+const P = (x, y, z = 0) => { if (!ROT) return P0(x, y, z); const r = P0(...rotPt(x, y), z); r.o = P0(x, y, z); return r; };
+function area(pts, k) { let a = 0; for (let i = 0; i < pts.length; i++) { const p = k ? pts[i].o : pts[i], q = k ? pts[(i + 1) % pts.length].o : pts[(i + 1) % pts.length]; a += p[0] * q[1] - q[0] * p[1]; } return a; }
+function vis(nx, ny) { let a = nx, b = ny; for (let i = 0; i < ROT; i++) { const t = a; a = b; b = -t; } return a > 0 || b > 0; } // a face com essa normal ainda aparece depois do giro?
+function giro(it, fn) { const r0 = ROT, c0 = RC; ROT = (it.r | 0) % 4; RC = [it.x + .5, it.y + .5]; try { fn(); } finally { ROT = r0; RC = c0; } }
+function poly(c, pts, fill, stroke) { if (ROT && pts[0].o && pts.length > 2) { const a1 = area(pts), a0 = area(pts, 1); if (Math.abs(a0) > .01 && Math.sign(a1) != Math.sign(a0)) return; } c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.strokeStyle = stroke; c.stroke(); } }
 function shade(hex, f) { // f>0 clareia, f<0 escurece
   let n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255;
   if (f > 0) { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; } else { r *= 1 + f; g *= 1 + f; b *= 1 + f; }
   return '#' + ((1 << 24) | (Math.round(r) << 16) | (Math.round(g) << 8) | Math.round(b)).toString(16).slice(1);
 }
 function box(c, x0, y0, x1, y1, z0, z1, top, left, right, line) {
+  if (ROT) { const a = rotPt(x0, y0), b = rotPt(x1, y1), r0 = ROT; ROT = 0; try { box(c, Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), z0, z1, top, left, right, line); } finally { ROT = r0; } return; }
   left = left || shade(top, -.16); right = right || shade(top, -.32);
   const a = P(x0, y1, z1), b = P(x1, y1, z0), d = P(x1, y0, z1), e = P(x1, y1, z0);
   let g = c.createLinearGradient(0, a[1], 0, b[1] + .01); g.addColorStop(0, shade(left, .07)); g.addColorStop(1, shade(left, -.12));
@@ -28,8 +36,8 @@ function sombraPe(c, x0, y0, x1, y1, a) { // sombra macia no chão (só usada de
 /* ---------- sprites: móvel parado vira imagem guardada uma vez ---------- */
 function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 const SPR = new Map(), SS = 2.6, SW = 120, SH = 200, SOX = 60, SOY = 160;
-function sprite(key, fn) { let s = SPR.get(key); if (!s) { s = mkCanvas(Math.ceil(SW * SS), Math.ceil(SH * SS)); const c = s.getContext('2d'); c.scale(SS, SS); c.translate(SOX, SOY); fn(c); SPR.set(key, s); } return s; }
-function blit(c, spr, x, y) { const p = P(x, y); c.drawImage(spr, p[0] - SOX, p[1] - SOY, SW, SH); }
+function sprite(key, fn) { key += '|' + ROT; let s = SPR.get(key); if (!s) { s = mkCanvas(Math.ceil(SW * SS), Math.ceil(SH * SS)); const c = s.getContext('2d'); c.scale(SS, SS); c.translate(SOX, SOY); const c0 = RC; RC = [.5, .5]; try { fn(c); } finally { RC = c0; } SPR.set(key, s); } return s; }
+function blit(c, spr, x, y) { const p = P0(x, y); c.drawImage(spr, p[0] - SOX, p[1] - SOY, SW, SH); }
 function ell(c, x, y, rx, ry, fill, stroke, lw) { c.beginPath(); c.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), 0, 0, 7); if (fill) { c.fillStyle = fill; c.fill(); } if (stroke) { c.lineWidth = lw || 1; c.strokeStyle = stroke; c.stroke(); } }
 function cil(c, x, y, rx, h, cor) { // cilindro em pé, base em (x,y)
   const ry = rx / 2; c.fillStyle = shade(cor, -.25); c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI); c.lineTo(x - rx, y - h); c.ellipse(x, y - h, rx, ry, 0, Math.PI, 0, true); c.closePath(); c.fill();
@@ -173,9 +181,9 @@ function corpoFogao(c, k) {
   const gv = c.createLinearGradient(0, P(.3, .9, 21)[1], 0, P(.3, .9, 9)[1]); gv.addColorStop(0, '#4a5060'); gv.addColorStop(1, '#22252e');
   poly(c, [P(.27, .9, 9), P(.73, .9, 9), P(.73, .9, 21), P(.27, .9, 21)], gv);
   poly(c, [P(.32, .9, 18), P(.42, .9, 20), P(.36, .9, 11), P(.3, .9, 10)], 'rgba(255,255,255,.12)');
-  c.strokeStyle = '#c9ced6'; c.lineWidth = 1.6; let a = P(.26, .9, 23.5), b = P(.74, .9, 23.5); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
-  for (const v of [.3, .5, .7]) { const p = P(.9, v, 26); ell(c, p[0], p[1], 2.7, 2.7, '#2a2a2e'); ell(c, p[0] - .6, p[1] - .6, 1.1, 1.1, C.det || '#9aa'); }
-  if (C.det) { a = P(.1, .9, 30); b = P(.9, .9, 30); c.strokeStyle = C.det; c.lineWidth = 2; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+  let a, b; if (vis(0, 1)) { c.strokeStyle = '#c9ced6'; c.lineWidth = 1.6; a = P(.26, .9, 23.5); b = P(.74, .9, 23.5); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
+  if (vis(1, 0)) for (const v of [.3, .5, .7]) { const p = P(.9, v, 26); ell(c, p[0], p[1], 2.7, 2.7, '#2a2a2e'); ell(c, p[0] - .6, p[1] - .6, 1.1, 1.1, C.det || '#9aa'); }
+  if (C.det && vis(0, 1)) { a = P(.1, .9, 30); b = P(.9, .9, 30); c.strokeStyle = C.det; c.lineWidth = 2; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
 }
 function dFogao(c, it, t, st) {
   const x = it.x, y = it.y;
@@ -214,11 +222,13 @@ function dBalcao(c, it, t) {
   if (C.neon) { const cor = Math.floor(t / 600) % 2 ? '#ff4fd8' : '#3ad9ff'; for (const [a, b] of [[P(x + .07, y + .93, 27), P(x + .93, y + .93, 27)], [P(x + .93, y + .07, 27), P(x + .93, y + .93, 27)], [P(x + .07, y + .93, 6), P(x + .93, y + .93, 6)], [P(x + .93, y + .07, 6), P(x + .93, y + .93, 6)]]) { c.strokeStyle = cor; c.globalAlpha = .35; c.lineWidth = 5; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); c.globalAlpha = 1; c.lineWidth = 2; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); } }
   if (it.f && it.f.q > 0) { const n = Math.min(3, Math.ceil(it.f.q / 6)); blit(c, sprite('pl' + it.f.r + n, c2 => pilha(c2, it.f.r, n)), x, y); }
 }
-function dirCad(it, V) { // pra que lado fica a mesa: 0 +x, 1 +y, 2 -x, 3 -y, -1 nenhuma
-  const ds = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-  for (let d = 0; d < 4; d++) { const o = itemEm(V, it.x + ds[d][0], it.y + ds[d][1]); if (o && CAT[o.k].tp == 'mesa') return d; }
+const temMesa = (it, V, d) => { const ds = [[1, 0], [0, 1], [-1, 0], [0, -1]], o = itemEm(V, it.x + ds[d][0], it.y + ds[d][1]); return !!(o && CAT[o.k].tp == 'mesa'); };
+function dirCad(it, V) { // pra que lado fica a mesa: 0 +x, 1 +y, 2 -x, 3 -y, -1 nenhuma. giro manual (it.r) só vale se tiver mesa naquele lado
+  if (it.r != null && temMesa(it, V, it.r)) return it.r;
+  for (let d = 0; d < 4; d++) if (temMesa(it, V, d)) return d;
   return -1;
 }
+const orCad = (it, V) => { const d = dirCad(it, V); return d >= 0 ? d : it.r != null ? it.r : -1; }; // pra onde a cadeira aponta no desenho
 function rawCadBase(c, k, o) {
   const C = CAT[k], x = 0, y = 0, cor = C.cor;
   sombraPe(c, .22, .22, .8, .8, .28);
@@ -274,8 +284,8 @@ const DECO = {
   palm(c, x, y, t) { box(c, x + .3, y + .3, x + .7, y + .7, 0, 14, '#d9a066'); const m = P(x + .5, y + .5, 14); c.strokeStyle = '#8a5a2a'; c.lineWidth = 5; c.beginPath(); c.moveTo(m[0], m[1]); c.quadraticCurveTo(m[0] + 6, m[1] - 30, m[0] + 2, m[1] - 58); c.stroke(); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + Math.sin(t / 1100) * .06; c.strokeStyle = i % 2 ? '#2e8b3a' : '#45a84a'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(m[0] + 2, m[1] - 58); c.quadraticCurveTo(m[0] + 2 + Math.cos(a) * 16, m[1] - 70 + Math.sin(a) * 6, m[0] + 2 + Math.cos(a) * 28, m[1] - 50 + Math.sin(a) * 9); c.stroke(); } },
   quadro(c, x, y) { const m = P(x + .5, y + .5, 0); c.strokeStyle = '#7a4a20'; c.lineWidth = 3; c.beginPath(); c.moveTo(m[0] - 12, m[1]); c.lineTo(m[0] - 3, m[1] - 50); c.moveTo(m[0] + 12, m[1]); c.lineTo(m[0] + 3, m[1] - 50); c.moveTo(m[0], m[1] - 2); c.lineTo(m[0], m[1] - 40); c.stroke(); rr(c, m[0] - 17, m[1] - 56, 34, 28, 2, '#5a3416'); const cs = ['#e40303', '#ff8c00', '#ffed00', '#008026', '#24408e', '#732982']; cs.forEach((k, i) => { c.fillStyle = k; c.fillRect(m[0] - 15, m[1] - 54 + i * 4, 30, 4); }); c.fillStyle = '#fff'; c.font = '700 8px Fredoka,sans-serif'; c.textAlign = 'center'; c.fillText('SIMAS', m[0], m[1] - 38); },
   tv(c, x, y, t) { box(c, x + .2, y + .2, x + .8, y + .8, 0, 16, '#6a4528'); box(c, x + .26, y + .26, x + .74, y + .74, 16, 44, '#3a3a40'); const a = P(x + .26, y + .74, 19), b = P(x + .74, y + .74, 19), b2 = P(x + .74, y + .74, 41), a2 = P(x + .26, y + .74, 41); poly(c, [[a[0] + 3, a[1] - 3], [b[0] - 3, b[1] - 3], [b2[0] - 3, b2[1] + 3], [a2[0] + 3, a2[1] + 3]], Math.floor(t / 2000) % 4 ? '#3fae3f' : '#e8e8e8'); c.fillStyle = '#fff'; const k = (t / 1500) % 1; c.fillRect(a[0] + 6 + k * 20, a[1] - 12 + k * 5, 2.5, 2.5); const p = P(x + .5, y + .5, 44); c.strokeStyle = '#222'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0] - 9, p[1] - 14); c.moveTo(p[0], p[1]); c.lineTo(p[0] + 9, p[1] - 14); c.stroke(); },
-  juke(c, x, y, t) { box(c, x + .2, y + .25, x + .8, y + .75, 0, 46, '#8a2a3a'); const m = P(x + .5, y + .75, 46); ell(c, m[0] + 6, m[1] - 4, 16, 10, '#b23a4a'); const cs = ['#ff4040', '#ffd23a', '#3ae06a', '#3a9aff', '#d23aff']; for (let i = 0; i < 5; i++) { const a = P(x + .26 + i * .12, y + .75, 10 + ((i + Math.floor(t / 250)) % 5) * 0), b = P(x + .26 + i * .12, y + .75, 40); c.strokeStyle = cs[(i + Math.floor(t / 300)) % 5]; c.lineWidth = 3; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); } if (Math.floor(t / 400) % 2) { c.fillStyle = '#fff'; c.font = '700 12px sans-serif'; c.fillText('♪', m[0] + 14, m[1] - 22 - (t / 40) % 10); } },
-  fliper(c, x, y, t) { box(c, x + .22, y + .25, x + .78, y + .75, 0, 58, '#1d2a6a'); const a = P(x + .26, y + .75, 32), b = P(x + .74, y + .75, 32), b2 = P(x + .74, y + .75, 52), a2 = P(x + .26, y + .75, 52); poly(c, [a, b, b2, a2], '#000'); for (let i = 0; i < 4; i++) { const k = ((t / 600 + i * .25) % 1); c.fillStyle = ['#ff3a3a', '#ffd23a', '#3aff6a', '#3a9aff'][i]; const p = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - 6 - i * 3]; c.fillRect(p[0], p[1], 3, 3); } box(c, x + .22, y + .75, x + .78, y + .9, 20, 26, '#2a3a8a'); const p = P(x + .4, y + .82, 27); ell(c, p[0], p[1], 2.5, 2.5, '#ff3a3a'); },
+  juke(c, x, y, t) { box(c, x + .2, y + .25, x + .8, y + .75, 0, 46, '#8a2a3a'); const m = P(x + .5, y + .75, 46); ell(c, m[0] + 6, m[1] - 4, 16, 10, '#b23a4a'); const cs = ['#ff4040', '#ffd23a', '#3ae06a', '#3a9aff', '#d23aff']; if (vis(0, 1)) for (let i = 0; i < 5; i++) { const a = P(x + .26 + i * .12, y + .75, 10 + ((i + Math.floor(t / 250)) % 5) * 0), b = P(x + .26 + i * .12, y + .75, 40); c.strokeStyle = cs[(i + Math.floor(t / 300)) % 5]; c.lineWidth = 3; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); } if (Math.floor(t / 400) % 2) { c.fillStyle = '#fff'; c.font = '700 12px sans-serif'; c.fillText('♪', m[0] + 14, m[1] - 22 - (t / 40) % 10); } },
+  fliper(c, x, y, t) { box(c, x + .22, y + .25, x + .78, y + .75, 0, 58, '#1d2a6a'); const a = P(x + .26, y + .75, 32), b = P(x + .74, y + .75, 32), b2 = P(x + .74, y + .75, 52), a2 = P(x + .26, y + .75, 52); poly(c, [a, b, b2, a2], '#000'); if (vis(0, 1)) for (let i = 0; i < 4; i++) { const k = ((t / 600 + i * .25) % 1); c.fillStyle = ['#ff3a3a', '#ffd23a', '#3aff6a', '#3a9aff'][i]; const p = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k - 6 - i * 3]; c.fillRect(p[0], p[1], 3, 3); } box(c, x + .22, y + .75, x + .78, y + .9, 20, 26, '#2a3a8a'); const p = P(x + .4, y + .82, 27); ell(c, p[0], p[1], 2.5, 2.5, '#ff3a3a'); },
   fonte(c, x, y, t) { const m = P(x + .5, y + .5, 0); ell(c, m[0], m[1], 30, 15, '#9aa3ad'); ell(c, m[0], m[1] - 8, 30, 15, '#c3cbd3'); ell(c, m[0], m[1] - 8, 25, 12.5, '#4aa8e8'); ell(c, m[0] - 6, m[1] - 9, 8, 3, '#8fd0ff'); const f = (t / 600) % 1; ell(c, m[0] + Math.cos(t / 900) * 14, m[1] - 8 + Math.sin(t / 900) * 6, 3, 1.5, '#ff8c2a'); rr(c, m[0] - 3, m[1] - 34, 6, 26, 2, '#c3cbd3'); ell(c, m[0], m[1] - 34, 8, 4, '#c3cbd3'); c.strokeStyle = 'rgba(150,210,255,.85)'; c.lineWidth = 2; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(m[0], m[1] - 36); c.quadraticCurveTo(m[0] + s * 12, m[1] - 46, m[0] + s * (16 + f * 2), m[1] - 12); c.stroke(); } },
   estat(c, x, y, t) { box(c, x + .25, y + .25, x + .75, y + .75, 0, 22, '#e8e2d8'); const m = P(x + .5, y + .5, 22); const g = '#e8b830', gs = '#b88a10'; ell(c, m[0], m[1] - 14, 13, 12, g); ell(c, m[0] + 9, m[1] - 28, 8, 8, g); poly(c, [[m[0] + 16, m[1] - 29], [m[0] + 23, m[1] - 27], [m[0] + 16, m[1] - 25]], '#ff9a2a'); ell(c, m[0] + 11, m[1] - 30, 1.6, 1.6, '#3a2a00'); poly(c, [[m[0] + 6, m[1] - 36], [m[0] + 9, m[1] - 42], [m[0] + 12, m[1] - 36]], '#e83a2a'); poly(c, [[m[0] - 12, m[1] - 18], [m[0] - 24, m[1] - 30], [m[0] - 18, m[1] - 12]], gs); },
   natal(c, x, y, t) { box(c, x + .32, y + .32, x + .68, y + .68, 0, 12, '#b2342a'); const m = P(x + .5, y + .5, 12); for (let i = 0; i < 4; i++) { const w = 26 - i * 5, yy = m[1] - 4 - i * 14; poly(c, [[m[0] - w, yy], [m[0] + w, yy], [m[0], yy - 22]], i % 2 ? '#1f7a33' : '#2a9a40'); } const cs = ['#ff3a3a', '#ffd23a', '#3a9aff', '#ff6ad2']; for (let i = 0; i < 12; i++) { const k = i / 12, w = 24 - k * 20, yy = m[1] - 8 - k * 52; ell(c, m[0] + Math.sin(i * 2.4) * w * .8, yy, 2.2, 2.2, Math.floor(t / 400 + i) % 3 ? cs[i % 4] : '#fff'); } c.fillStyle = '#ffe23a'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 3 : 7; c.lineTo(m[0] + Math.cos(a) * r, m[1] - 66 + Math.sin(a) * r); } c.fill(); },
@@ -288,14 +298,15 @@ function dDeco(c, k, x, y, t) {
   if (DECO_ANIM.has(k)) { blit(c, sprite('sh' + k, c2 => sombraPe(c2, .2, .2, .82, .82, .3)), x, y); DECO[k](c, x, y, t); }
   else blit(c, sprite('dc' + k, c2 => { if (!CAT[k].chao) sombraPe(c2, .25, .25, .78, .78, .3); DECO[k](c2, 0, 0, 0); }), x, y);
 }
-function dItem(c, it, t, V) {
+function dItemSo(c, it, t, V) {
   const C = CAT[it.k];
   if (C.tp == 'fogao') dFogao(c, it, t, estFogao(it));
   else if (C.tp == 'balcao') dBalcao(c, it, t);
   else if (C.tp == 'mesa') dMesa(c, it);
-  else if (C.tp == 'cad') { const o = dirCad(it, V); dCadBase(c, it, o); if (!encostoNaFrente(o)) dCadEncosto(c, it, o); }
+  else if (C.tp == 'cad') { const o = orCad(it, V); dCadBase(c, it, o); if (!encostoNaFrente(o)) dCadEncosto(c, it, o); }
   else if (DECO[it.k]) dDeco(c, it.k, it.x, it.y, t);
 }
+function dItem(c, it, t, V) { if (it.r && CAT[it.k].tp != 'cad') giro(it, () => dItemSo(c, it, t, V)); else dItemSo(c, it, t, V); }
 function icoItem(k) { // ícone pra loja / inventário
   if (ICO['i' + k]) return ICO['i' + k];
   const cv = document.createElement('canvas'); cv.width = 96; cv.height = 80; const c = cv.getContext('2d'); const C = CAT[k];

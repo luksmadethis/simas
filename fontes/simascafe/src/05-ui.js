@@ -21,7 +21,7 @@ function prox() { if (!$('#ov').classList.contains('hide') || !fila.length) retu
 $('#bx').onclick = () => { sfx.click(); closeM(); };
 $('#ov').addEventListener('click', ev => { if (ev.target.id == 'ov' && !mLock) closeM(); const b = ev.target.closest('[data-a]'); if (b && !b.disabled && mCb) { sfx.click(); mCb(b.dataset.a, b); } });
 const mAct = a => mCb && mCb(a);
-addEventListener('keydown', ev => { if (ev.key == 'Escape') { if (!$('#ov').classList.contains('hide')) closeM(); else if (colocando) cancelaColocar(); else if (modoDeco) saiDeco(); escondePop(); } });
+addEventListener('keydown', ev => { if ((ev.key == 'r' || ev.key == 'R') && modoDeco && colocando && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) { girar(); return; } if (ev.key == 'Escape') { if (!$('#ov').classList.contains('hide')) closeM(); else if (colocando) cancelaColocar(); else if (modoDeco) saiDeco(); escondePop(); } });
 
 /* ---------- popzinho em cima do que clicou ---------- */
 let popCb = null;
@@ -103,18 +103,19 @@ function compra(k) {
 
 /* ---------- modo decorar ---------- */
 let modoDeco = 0;
-function entraDeco() { if (VIS) return; modoDeco = 1; escondePop(); tools(); decoBar(); $('#faixa').classList.remove('hide'); $('#faixa').innerHTML = '🔨 <span><b>modo decorar</b>: clica num móvel pra mudar de lugar. os cliente esperam lá fora</span><button class="gbtn sm v" id="fdOk">pronto</button>'; $('#fdOk').onclick = saiDeco; for (const e of ENT) if (e.tp == 'gar') { if (e.leva) devolve(e, S); e.st = 'livre'; e.cli = null; e.path = []; } ENT.splice(0, ENT.length, ...ENT.filter(e => e.tp != 'cli')); OCC.clear(); }
+function entraDeco() { if (VIS) return; modoDeco = 1; escondePop(); tools(); decoBar(); $('#faixa').classList.remove('hide'); $('#faixa').innerHTML = '🔨 <span><b>modo decorar</b>: clica num móvel pra mudar de lugar ou 🔄 girar (tecla R). os cliente esperam lá fora</span><button class="gbtn sm v" id="fdOk">pronto</button>'; $('#fdOk').onclick = saiDeco; for (const e of ENT) if (e.tp == 'gar') { if (e.leva) devolve(e, S); e.st = 'livre'; e.cli = null; e.path = []; } ENT.splice(0, ENT.length, ...ENT.filter(e => e.tp != 'cli')); OCC.clear(); }
 function saiDeco() { if (colocando) cancelaColocar(); modoDeco = 0; $('#deco').classList.add('hide'); $('#faixa').classList.add('hide'); tools(); montaGente(); save(); checaMis(); }
 function decoBar() {
   if (!modoDeco) return; const ks = Object.keys(S.inv).filter(k => S.inv[k] > 0);
   $('#deco').classList.remove('hide');
-  $('#deco').innerHTML = '<b style="flex:none;font-size:13px;color:#8a3d10">guardados:</b>' + (ks.length ? ks.map(k => '<button class="dv' + (colocando && colocando.k == k && !colocando.it ? ' on' : '') + '" data-k="' + k + '" title="' + esc(CAT[k].n) + '"><img src="' + icoItem(k) + '" alt="">×' + S.inv[k] + '</button>').join('') : '<span class="hint">nada guardado. compra na loja ou guarda um móvel</span>') + '<span style="flex:1"></span>' + (colocando ? '<button class="gbtn sm o" id="dvG">' + (colocando.it ? 'guardar esse' : 'cancelar') + '</button>' : '') + '<button class="gbtn sm" id="dvL">🏪 loja</button>';
+  $('#deco').innerHTML = '<b style="flex:none;font-size:13px;color:#8a3d10">guardados:</b>' + (ks.length ? ks.map(k => '<button class="dv' + (colocando && colocando.k == k && !colocando.it ? ' on' : '') + '" data-k="' + k + '" title="' + esc(CAT[k].n) + '"><img src="' + icoItem(k) + '" alt="">×' + S.inv[k] + '</button>').join('') : '<span class="hint">nada guardado. compra na loja ou guarda um móvel</span>') + '<span style="flex:1"></span>' + (colocando ? '<button class="gbtn sm a" id="dvR" title="girar (tecla R)">🔄 girar</button>' : '') + (colocando ? '<button class="gbtn sm o" id="dvG">' + (colocando.it ? 'guardar esse' : 'cancelar') + '</button>' : '') + '<button class="gbtn sm" id="dvL">🏪 loja</button>';
   $('#deco').querySelectorAll('.dv').forEach(b => b.onclick = () => { sfx.click(); if (colocando) cancelaColocar(); colocando = { k: b.dataset.k }; decoBar(); });
+  const gr = $('#dvR'); if (gr) gr.onclick = () => girar();
   const g = $('#dvG'); if (g) g.onclick = () => { sfx.click(); if (colocando.it) guarda(colocando.it); else cancelaColocar(); };
   $('#dvL').onclick = () => loja();
 }
-function pegaItem(o) { if (colocando) return; if (CAT[o.k].tp == 'fogao' && o.s && estFogao(o) != 'vazio' && !confirmMover(o)) return; colocando = { k: o.k, it: o }; sfx.click(); decoBar(); }
-function confirmMover() { return true; } // fogão leva o que tá cozinhando junto
+function pegaItem(o) { if (colocando) return; colocando = { k: o.k, it: o, r: CAT[o.k].tp == 'cad' ? (orCad(o, S) < 0 ? 0 : orCad(o, S)) : o.r | 0, x: o.x, y: o.y, ok: true }; sfx.click(); decoBar(); }
+function girar() { if (!colocando) return; colocando.r = ((colocando.r | 0) + 1) % 4; sfx.click(); if (colocando.x != null) colocando.ok = podeColocar(colocando, colocando.x, colocando.y); }
 function cancelaColocar() { colocando = null; decoBar(); cv.style.cursor = 'default'; }
 function guarda(o) { if (CAT[o.k].tp == 'fogao' && o.s && estFogao(o) != 'vazio') { toast('esvazia o fogão antes de guardar'); return; } if (o.f && o.f.q > 0) { toast('o balcão tem comida, deixa vender antes'); return; } S.it = S.it.filter(x => x !== o); S.inv[o.k] = (S.inv[o.k] || 0) + 1; colocando = null; mapa(S); save(); decoBar(); }
 function podeColocar(cl, x, y) {
@@ -135,11 +136,11 @@ function podeColocar(cl, x, y) {
 }
 function colocar() {
   const cl = colocando, x = cl.x, y = cl.y;
-  if (cl.it) { cl.it.x = x; cl.it.y = y; }
-  else { if (!(S.inv[cl.k] > 0)) { cancelaColocar(); return; } S.inv[cl.k]--; if (!S.inv[cl.k]) delete S.inv[cl.k]; S.it.push({ i: S.nid++, k: cl.k, x, y }); if (CAT[cl.k].tp == 'deco') { S.hum = Math.min(humCap(S), S.hum + (CAT[cl.k].hum || 0) * .5); } }
+  if (cl.it) { cl.it.x = x; cl.it.y = y; if (cl.r != null) cl.it.r = cl.r; }
+  else { if (!(S.inv[cl.k] > 0)) { cancelaColocar(); return; } S.inv[cl.k]--; if (!S.inv[cl.k]) delete S.inv[cl.k]; S.it.push({ i: S.nid++, k: cl.k, x, y, r: cl.r | 0 }); if (CAT[cl.k].tp == 'deco') { S.hum = Math.min(humCap(S), S.hum + (CAT[cl.k].hum || 0) * .5); } }
   sfx.click(); mapa(S); save(); hud();
   const k = cl.k; colocando = null;
-  if (!cl.it && S.inv[k] > 0) colocando = { k }; // continua pondo o mesmo tipo
+  if (!cl.it && S.inv[k] > 0) colocando = { k, r: cl.r }; // continua pondo o mesmo tipo (e virado igual)
   decoBar();
 }
 
