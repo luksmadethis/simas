@@ -57,8 +57,9 @@ function humCap(F) { let s = 0; for (const o of F.it) s += CAT[o.k].hum || 0; re
 /* ---------- fogão ---------- */
 const durDe = (it) => REC[it.s.r].t * (1 - (CAT[it.k].vel || 0));
 function estFogao(it) { if (!it.s) return 'vazio'; if (it.s.prep) return 'prep'; const e = now() - it.s.t, d = durDe(it); if (e < d) return 'coz'; if (e < d + estraga(it.s.r)) return 'pronto'; return 'estragou'; }
-function balcaoPra(F, r) { // balcão que aceita o prato r: com o mesmo prato e espaço, senão vazio
-  const bs = F.it.filter(o => CAT[o.k].tp == 'balcao');
+function balcaoPra(F, r, de) { // balcão que aceita o prato r: primeiro um que já tem esse prato (e cabe mais), senão um vazio; entre eles, o mais perto de `de` (fogão)
+  const d = o => de ? Math.abs(o.x - de.x) + Math.abs(o.y - de.y) : 0;
+  const bs = F.it.filter(o => CAT[o.k].tp == 'balcao').sort((a, b) => d(a) - d(b));
   return bs.find(o => o.f && o.f.r == r && o.f.q > 0 && o.f.q + REC[r].q <= REC[r].q * 3) || bs.find(o => !o.f || o.f.q <= 0) || null;
 }
 
@@ -95,7 +96,7 @@ function terminaChef() { // o chef vai sumir (troca de tela, decorar, aba fechad
   const tks = (ch.task ? [ch.task] : []).concat(ch.fila || []);
   for (const tk of tks) { const it = tk.it; it._fila = 0;
     if (tk.tp == 'prep' && it.s && it.s.prep) { it.s.prep = 0; it.s.t = now(); }
-    else if (tk.fase == 'leva' && tk.r) { const b = S.it.includes(tk.b) && (!tk.b.f || tk.b.f.q <= 0 || tk.b.f.r == tk.r) ? tk.b : balcaoPra(S, tk.r); if (b) { if (b.f && b.f.r == tk.r && b.f.q > 0) b.f.q += REC[tk.r].q; else b.f = { r: tk.r, q: REC[tk.r].q }; S.st.cook++; S.st.cr[tk.r] = (S.st.cr[tk.r] || 0) + 1; addXp(REC[tk.r].xp); } }
+    else if (tk.fase == 'leva' && tk.r) { const b = S.it.includes(tk.b) && (!tk.b.f || tk.b.f.q <= 0 || tk.b.f.r == tk.r) ? tk.b : balcaoPra(S, tk.r, tk.it); if (b) { if (b.f && b.f.r == tk.r && b.f.q > 0) b.f.q += REC[tk.r].q; else b.f = { r: tk.r, q: REC[tk.r].q }; S.st.cook++; S.st.cr[tk.r] = (S.st.cr[tk.r] || 0) + 1; addXp(REC[tk.r].xp); } }
   }
   ch.task = null; ch.fila = []; save();
 }
@@ -221,7 +222,7 @@ function tickGarcom(e, dt, F) {
   }
 }
 function vaiAoCliente(e, F) { const c = e.cli, [x, y] = tileDe(e); const p = rota(F, x, y, (a, b) => Math.abs(a - c.cad.x) + Math.abs(b - c.cad.y) == 1 && livre(F, a, b)); if (p) { e.path = p; e.st = 'leva'; } else { c.gar = null; devolve(e, F); } }
-function devolve(e, F) { if (!VIS && e.leva) { const b = balcaoPra(F, e.leva); if (b) { if (b.f && b.f.r == e.leva) b.f.q++; else b.f = { r: e.leva, q: 1 }; save(); } } e.leva = null; e.cli = null; e.st = 'livre'; }
+function devolve(e, F) { if (!VIS && e.leva) { const [gx, gy] = tileDe(e), b = balcaoPra(F, e.leva, { x: gx, y: gy }); if (b) { if (b.f && b.f.r == e.leva) b.f.q++; else b.f = { r: e.leva, q: 1 }; save(); } } e.leva = null; e.cli = null; e.st = 'livre'; }
 
 /* ---------- chef: fila de tarefas ---------- */
 function tarefa(tp, it, extra) { const ch = ENT.find(e => e.tp == 'chef'); if (!ch) return; if (ch.fila.some(f => f.it == it)) return; ch.fila.push(Object.assign({ tp, it }, extra || {})); it._fila = 1; }
@@ -250,7 +251,7 @@ function fimTarefa(e, tk, F) {
   if (tk.tp == 'limpa') { it.s = null; e.task = null; sfx.click(); save(); return; }
   if (tk.tp == 'serve') {
     if (estFogao(it) != 'pronto') { e.task = null; return; }
-    const r = it.s.r, b = balcaoPra(F, r);
+    const r = it.s.r, b = balcaoPra(F, r, it);
     if (!b) { toast('não tem balcão livre pra pôr a ' + REC[r].n + '. compra outro balcão ou espera esvaziar'); sfx.no(); e.task = null; return; }
     it.s = null; e.leva = r; save();
     const [x, y] = tileDe(e); const p = rota(F, x, y, (a, bb) => Math.abs(a - b.x) + Math.abs(bb - b.y) == 1 && livre(F, a, bb));
@@ -260,7 +261,7 @@ function fimTarefa(e, tk, F) {
 }
 function fimLeva(e, tk, F) {
   const b = tk.b, r = tk.r; olhaPra(e, b.x, b.y);
-  let alvo = F.it.includes(b) && (!b.f || b.f.q <= 0 || b.f.r == r) ? b : balcaoPra(F, r);
+  let alvo = F.it.includes(b) && (!b.f || b.f.q <= 0 || b.f.r == r) ? b : balcaoPra(F, r, tk.it);
   if (!alvo) { toast('sumiu o balcão, a comida foi pro lixo'); e.leva = null; e.task = null; return; }
   if (alvo.f && alvo.f.r == r && alvo.f.q > 0) alvo.f.q += REC[r].q; else alvo.f = { r, q: REC[r].q };
   e.leva = null; e.task = null; S.st.cook++; S.st.cr[r] = (S.st.cr[r] || 0) + 1;
